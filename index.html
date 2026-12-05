@@ -496,7 +496,7 @@ const D = {
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
  toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
  bal_lost:["Gastar do cofre também reduz os juros e o bônus: {0} a menos que esse dinheiro deixou de render.","Spending from the piggy bank also lowers interest and bonus: {0} less that money no longer earns.","Gastar de la hucha también reduce los intereses y el bono: {0} menos que ese dinero ya no genera."],
- bal_prob:["Saldo provável","Expected balance","Saldo probable"], sv_plan:["plano {0}","plan {0}","plan {0}"], undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
+ bal_prob:["Saldo provável","Expected balance","Saldo probable"], f_span:["Duração do plano","Plan length","Duración del plan"], f_span_h:["Quantos meses o plano cobre. Juros, bônus, gráfico e previsão passam a valer para todo o período.","How many months the plan covers. Interest, bonus, chart and forecast cover the whole period.","Cuántos meses cubre el plan. Intereses, bono, gráfico y previsión valen para todo el período."], span_opt:["{0} ano(s) · {1} meses","{0} year(s) · {1} months","{0} año(s) · {1} meses"], sv_plan:["plano {0}","plan {0}","plan {0}"], undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
  rm_done:["Removido","Removed","Eliminado"], rs_done:["Meses restaurados","Months reset","Meses restablecidos"], wipe_done:["Dados apagados","Data erased","Datos borrados"],
  bk_remind:["Faz tempo que você não guarda um backup. Seus dados ficam só neste aparelho.","It's been a while since your last backup. Your data lives only on this device.","Hace tiempo que no haces una copia. Tus datos están solo en este dispositivo."],
  bk_remind_btn:["Fazer backup agora","Back up now","Hacer copia ahora"], bk_saved:["Backup salvo","Backup saved","Copia guardada"],
@@ -557,10 +557,10 @@ const todayYM = () => { const d = new Date(); return d.getFullYear() + "-" + Str
 const DEFAULTS = {
   filha:"Maria Luiza", pai:"",
   mesada:50, save:50, bonusPct:10, bonusCap:10, bonusGifts:true, base:"acc", tae:1.15, initial:0,
-  start:todayYM(), months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], seen:null, years:[], raise:0, cats:[], kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
+  start:todayYM(), span:12, months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], seen:null, years:[], raise:0, cats:[], kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
   lang:"pt", theme:"classic", cPai:"#1F5C5A", cFilha:"#E8735A"
 };
-const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","start","months","goals","withdrawals","expenses","gifts","seen","years","raise","cats","btnFilha","cFilha"];
+const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","start","span","months","goals","withdrawals","expenses","gifts","seen","years","raise","cats","btnFilha","cFilha"];
 const pickKid = o => { const r = {}; CHILD_KEYS.forEach(k=>{ r[k] = structuredClone(o[k]); }); return r; };
 /* as antigas «retiradas» viram gastos (com o sonho, se houver) */
 function migrateWd(r){
@@ -601,8 +601,10 @@ function save(){ syncKid(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }
 /* ---------- idioma ---------- */
 const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loc = () => LANGS[S.lang] || LANGS.pt;
+const PLAN_KEYS = new Set(["greet_dad_p","plan12","forecast","chart_aria","months_h","wd_cost","fam_months","fam_forecast","fam_plan12","xl_fc","sim_p","sim_bal","sim_more_p","dream_no","b_year_d","b_year_e","ny_p","ny_kid"]);
 function t(k, ...a){
   const e = D[k]; let s = e ? (e[LIDX[S.lang]] ?? e[0]) : k;
+  if(e && NM()!==12 && PLAN_KEYS.has(k)) s = s.replace(/\b12 (meses|months|mês)/g, NM()+" $1").replace(/\b12\b(?= (meses|months))/g, NM());
   s = s.replace(/\{(\d)\}/g, (m,i)=> a[i] ?? "");
   return s.replace(/\{d\}/g, esc((S.pai || D.dad[LIDX[S.lang]]).toLowerCase())).replace(/\{k\}/g, esc(S.filha));
 }
@@ -622,6 +624,9 @@ function applyTheme(){
   r.setProperty("--teal", c.pai); r.setProperty("--coral", c.filha);
 }
 
+/* duração do plano em meses: 12, 24, 36, 48 ou 60 */
+const spanOf = s => Math.min(60, Math.max(12, Math.round((s.span||12)/12)*12));
+const NM = () => spanOf(S);
 /* ---------- cálculo (espelha a planilha Excel) ---------- */
 function calc(s, forceSaved, extra){
   const r = Math.pow(1 + s.tae/100, 1/12) - 1;
@@ -629,7 +634,7 @@ function calc(s, forceSaved, extra){
   const rows = [];
   let tot = {received:0, saved:0, savedNet:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
   const gf = (s.gifts || []).concat(extra || []);
-  for(let i=0;i<12;i++){
+  for(let i=0, N=spanOf(s);i<N;i++){
     const o = (forceSaved==null && s.months[i]) || {};
     const received = o.received ?? s.mesada;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
@@ -673,9 +678,10 @@ function currentIdx(){ return idxOf(S.start); }
 function vaultNow(rec, cc){
   let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
-  let now = nx < 12 ? (nx > 0 ? cc.rows[nx-1].bal : rec.initial) : cc.rows[last].bal;
-  if(nx < 12){
-    const cur = Math.max(nx, Math.min(11, idxOf(rec.start)));
+  const N = spanOf(rec);
+  let now = nx < N ? (nx > 0 ? cc.rows[nx-1].bal : rec.initial) : cc.rows[last].bal;
+  if(nx < N){
+    const cur = Math.max(nx, Math.min(N-1, idxOf(rec.start)));
     for(let k=nx; k<=cur; k++) now += cc.rows[k].giftV - cc.rows[k].expV;
     now = Math.max(0, now);
   }
@@ -724,7 +730,7 @@ function status(){
   let last = -1; c.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
   const now = vaultNow(S, c), noExp = vaultNow(S, calc({...S, expenses:[]})), confirmed = nx > 0 ? c.rows[nx-1].bal : S.initial;
-  const curK = Math.max(nx, Math.min(11, currentIdx()));
+  const curK = Math.max(nx, Math.min(NM()-1, currentIdx()));
   const spentOut = c.rows.filter(r=>r.i<=curK).reduce((a,r)=>a+r.withdrawn,0), lostGain = Math.max(0, noExp - now - spentOut);
   const done = c.rows.filter(r=>r.done);
   return {c, last, now, confirmed, spentOut, lostGain,
@@ -815,16 +821,17 @@ function chart(c){
   const W=640,H=260,L=52,R=14,T=14,B=30;
   const pts = [{i:-1,bal:S.initial,cum:S.initial,dcum:S.initial}].concat(c.rows);
   const max = Math.max(10, ...pts.map(p=>p.bal)) * 1.08;
-  const x = k => L + (W-L-R) * (k/12);
+  const n = c.rows.length, x = k => L + (W-L-R) * (k/n);
   const y = v => T + (H-T-B) * (1 - v/max);
   const line = key => pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(" ");
   const area = pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p.bal).toFixed(1)}`).join(" ")
-    + " " + pts.slice().reverse().map((p,k)=>`L${x(12-k).toFixed(1)} ${y(p.dcum).toFixed(1)}`).join(" ") + "Z";
+    + " " + pts.slice().reverse().map((p,k)=>`L${x(n-k).toFixed(1)} ${y(p.dcum).toFixed(1)}`).join(" ") + "Z";
   let grid="";
   for(let g=0;g<=4;g++){ const v=max*g/4; grid += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E0D0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6B7775">${money0(v)}</text>`; }
-  let xl=""; for(let k=1;k<=12;k++){ if(k%2===0||k===1||k===12) xl += `<text x="${x(k)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6B7775">${monthShort(k-1)}</text>`; }
+  const stp = n<=12 ? 2 : n<=24 ? 3 : n<=36 ? 4 : 6;
+  let xl=""; for(let k=1;k<=n;k++){ if(k%stp===0||k===1||k===n) xl += `<text x="${x(k)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6B7775">${monthShort(k-1)}</text>`; }
   const dots = c.rows.filter(r=>r.done).map(r=>`<circle cx="${x(r.i+1)}" cy="${y(r.bal)}" r="5" fill="${col.pai}" stroke="#fff" stroke-width="2"/>`).join("");
-  const end = c.rows[11];
+  const end = c.rows[n-1];
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
@@ -842,12 +849,12 @@ const TABS = [["inicio","t_inicio"],["familia","t_familia"],["meses","t_meses"],
 
 function viewInicio(){
   const st = status(), c = st.c, p = c.final>0 ? st.now/c.final : 0;
-  const ci = currentIdx(); const cur = (ci>=0&&ci<12) ? c.rows[ci] : null;
+  const ci = currentIdx(); const cur = (ci>=0&&ci<c.rows.length) ? c.rows[ci] : null;
   const doneN = c.rows.filter(r=>r.done).length;
   const greet = isPai()
     ? `<h1>${t("greet", dadName())}</h1><p>${t("greet_dad_p", doneN)}</p>`
     : `<h1>${t("greet", esc(S.filha))}</h1><p>${st.now>0 ? t("greet_kid_on") : t("greet_kid_off")}</p>`;
-  const allDone = doneN===12 || currentIdx()>=12;
+  const allDone = doneN===c.rows.length || currentIdx()>=c.rows.length;
   const nyCard = allDone ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>${t("ny_h")}</b><br>${isPai()?t("ny_p", money(c.final)):t("ny_kid")}</div>${isPai()?`<button class="btn" data-act="newyear">${t("ny_btn")}</button>`:""}</div>` : "";
   const stale = isPai() && doneN>0 && (!S.lastBackup || Date.now()-new Date(S.lastBackup) > 30*864e5);
   const bkCard = stale ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div>${t("bk_remind")}</div><button class="btn small" data-act="export">${t("bk_remind_btn")}</button></div>` : "";
@@ -859,7 +866,7 @@ function viewInicio(){
       <p class="sub" style="margin-top:10px">${t("month_bonus", money(cur.bonus))}</p>
       ${cur.done?`<span class="tag ok">${t("deposited")}</span>`:""}
     </div>` : `
-    <div class="card"><h3>${t("plan12")}</h3><p class="sub">${t("plan12_p", monthLong(0), monthLong(11))}</p>
+    <div class="card"><h3>${t("plan12")}</h3><p class="sub">${t("plan12_p", monthLong(0), monthLong(c.rows.length-1))}</p>
     <p class="sub">${t("plan12_hint")}</p></div>`;
   return `${bkCard}${nyCard}
   <div class="hero">
@@ -950,7 +957,7 @@ function viewMeses(){
 }
 function giftsCard(ci){
   const gifts = (S.gifts||[]).slice().sort((a,b)=>a.i-b.i);
-  const sel = Math.max(0, Math.min(11, ci));
+  const sel = Math.max(0, Math.min(NM()-1, ci));
   const list = gifts.map(g=>`<div class="goal"><div><h4>${g.from ? esc(g.from) : t("gf_default")}${g.note?" · "+esc(g.note):""}</h4><div class="when">${monthLong(g.i)} · ${g.vault===false ? t("gf_spend") : t("gf_in_vault")}</div></div>
     <div class="price">+${money(g.amount)}<br><button class="x" data-act="delgift" data-id="${g.id}">${t("remove")}</button></div></div>`).join("");
   const gTot = gifts.reduce((a,g)=>a+g.amount,0);
@@ -979,7 +986,7 @@ function viewSonhos(){
       reach ? t("dream_reach", monthLong(reach.i), money(g.price-st.now)) : t("dream_no", money(g.price-c.final));
     let dl = "";
     if(!bought && g.by!=null && c.rows[g.by]){
-      const nx = Math.min(12, st.last+1), proj = c.rows[g.by].bal, lab = monthLong(g.by);
+      const nx = Math.min(NM(), st.last+1), proj = c.rows[g.by].bal, lab = monthLong(g.by);
       if(st.now>=g.price || proj>=g.price) dl = t("goal_ok", lab);
       else if(g.by < nx) dl = t("goal_past", lab);
       else {
@@ -999,7 +1006,7 @@ function viewSonhos(){
     <form class="addgoal" id="goalForm">
       <input type="text" id="gName" placeholder="${esc(t("dream_name_ph"))}" maxlength="60" required aria-label="${esc(t("dream_aria"))}">
       <input type="number" id="gPrice" placeholder="${esc(t("price_ph"))}" min="1" step="0.01" required aria-label="${esc(t("price_ph"))}">
-      <select id="gBy" aria-label="${esc(t("goal_by_aria"))}"><option value="">${t("goal_by_none")}</option>${S.goals.length>=0?Array.from({length:12},(_,i)=>`<option value="${i}">${monthLong(i)}</option>`).join(""):""}</select>
+      <select id="gBy" aria-label="${esc(t("goal_by_aria"))}"><option value="">${t("goal_by_none")}</option>${S.goals.length>=0?Array.from({length:NM()},(_,i)=>`<option value="${i}">${monthLong(i)}</option>`).join(""):""}</select>
       <button class="btn coral" type="submit">${t("add_dream")}</button>
     </form>
   </div>
@@ -1029,7 +1036,7 @@ function viewSimulador(){
 }
 let simGift = {amount:50, i:null, vault:true};
 function simGiftOut(){
-  const i = simGift.i ?? Math.max(0, Math.min(11, currentIdx())), amt = Math.max(0, simGift.amount||0);
+  const i = simGift.i ?? Math.max(0, Math.min(NM()-1, currentIdx())), amt = Math.max(0, simGift.amount||0);
   const base = calc(S, sim==null?S.save:sim), withG = calc(S, sim==null?S.save:sim, [{i, amount:amt, vault:true}]);
   const diff = withG.final - base.final;
   return `<div class="pill teal"><b>${money(withG.final)}</b><span>${t("gf_sim_total")}</span></div>
@@ -1037,7 +1044,7 @@ function simGiftOut(){
     <div class="pill coral"><b>${diff-amt>=0.005?"+"+money(diff-amt):"—"}</b><span>${t("gf_sim_grow")}</span></div>`;
 }
 function simGiftCard(){
-  const sel = simGift.i ?? Math.max(0, Math.min(11, currentIdx()));
+  const sel = simGift.i ?? Math.max(0, Math.min(NM()-1, currentIdx()));
   return `<div class="card stack"><h3>${t(isPai() ? "gf_sim_h" : "gf_sim_h_kid")}</h3><p class="sub">${t("gf_sim_p")}</p>
     <div class="addgoal" style="margin-top:0">
       <select id="sgMonth" aria-label="${esc(t("gf_month_aria"))}">${calc(S).rows.map(r=>`<option value="${r.i}" ${r.i===sel?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select>
@@ -1139,6 +1146,7 @@ function viewAjustes(){
       ${f("tae",t("f_tae"),S.tae,'type="number" step="0.01" min="0"',t("f_tae_h"))}
       ${f("initial",t("f_init"),S.initial,'type="number" step="0.01" min="0"')}
       ${f("start",t("f_start"),S.start,'type="month"')}
+      <label class="f">${t("f_span")}<select id="s_span">${[12,24,36,48,60].map(m=>`<option value="${m}" ${NM()===m?"selected":""}>${t("span_opt", m/12, m)}</option>`).join("")}</select><small>${t("f_span_h")}</small></label>
     </div>
     <div class="row" style="margin-top:18px"><button class="btn" type="submit">${t("save_set")}</button></div>
   </form>
@@ -1439,27 +1447,27 @@ function viewProj(){
 }
 
 /* ---------- vários anos ---------- */
-function rangeLabel(start){
+function rangeLabel(start, n){
   const [y,m] = start.split("-").map(Number), f = d => cap(d.toLocaleDateString(loc(),{month:"short",year:"numeric"}).replace(".",""));
-  return f(new Date(y,m-1,1)) + " – " + f(new Date(y,m+10,1));
+  return f(new Date(y,m-1,1)) + " – " + f(new Date(y,m-2+(n||12),1));
 }
 function startNewYear(){
   const c = calc(S), open = c.rows.filter(r=>!r.done).length, snap = snapS();
   if(!confirm(t("ny_confirm", money(c.final)) + (open ? t("ny_unconf", open) : ""))) return;
-  S.years.push({start:S.start, final:c.final, saved:c.tot.saved, bonus:c.tot.bonus, interest:c.tot.interest, withdrawn:c.tot.withdrawn,
+  S.years.push({start:S.start, span:NM(), final:c.final, saved:c.tot.saved, bonus:c.tot.bonus, interest:c.tot.interest, withdrawn:c.tot.withdrawn,
     dreams:S.goals.filter(g=>boughtGoal(g.id)).map(g=>g.name)});
   S.goals = S.goals.filter(g=>!boughtGoal(g.id)).map(g=>({...g, by:null}));
   S.initial = Math.round(c.final*100)/100;
-  const [y,m] = S.start.split("-").map(Number), d = new Date(y, m-1+12, 1);
+  const [y,m] = S.start.split("-").map(Number), d = new Date(y, m-1+NM(), 1);
   S.start = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
   S.months = {}; S.withdrawals = []; S.expenses = []; S.gifts = []; sim = null; spMonth = null;
   save(); tab = "inicio"; render(); toastUndo(t("ny_done", rangeLabel(S.start)), snap);
 }
 function viewHistory(){
   if(!(S.years||[]).length) return "";
-  const rows = S.years.slice().reverse().map(y=>`<tr><td><b>${rangeLabel(y.start)}</b>${y.dreams.length?`<br><small style="color:var(--muted)">${t("hist_dreams", esc(y.dreams.join(", ")))}</small>`:""}</td>
+  const rows = S.years.slice().reverse().map(y=>`<tr><td><b>${rangeLabel(y.start, y.span)}</b>${y.dreams.length?`<br><small style="color:var(--muted)">${t("hist_dreams", esc(y.dreams.join(", ")))}</small>`:""}</td>
     <td>${money(y.saved)}</td><td>${money(y.bonus)}</td><td>${money(y.interest)}</td><td>${y.withdrawn>0?"−"+money(y.withdrawn):"—"}</td><td><b>${money(y.final)}</b></td></tr>`).join("");
-  const cardsH = S.years.slice().reverse().map(y=>`<div class="mcard"><div class="mc-head"><b>${rangeLabel(y.start)}</b></div>
+  const cardsH = S.years.slice().reverse().map(y=>`<div class="mcard"><div class="mc-head"><b>${rangeLabel(y.start, y.span)}</b></div>
     <div class="mc-bal"><small>${t("th_bal")}</small><strong>${money(y.final)}</strong></div>
     <div class="mc-grid"><div><small>${t("th_saved")}</small><b>${money(y.saved)}</b></div><div><small>${t("th_bonus")}</small><b class="bonus">${money(y.bonus)}</b></div><div><small>${t("th_int")}</small><b>${money(y.interest)}</b></div><div><small>${t("th_wd")}</small><b>${y.withdrawn>0?"−"+money(y.withdrawn):"—"}</b></div></div>
     ${y.dreams.length?`<small style="color:var(--muted)">${t("hist_dreams", esc(y.dreams.join(", ")))}</small>`:""}</div>`).join("");
@@ -1476,7 +1484,7 @@ const catList = () => CATS.map(k=>({id:k, name:t("cat_"+k), own:false})).concat(
 const catOf = e => catList().some(c=>c.id===e.cat) ? e.cat : "other";
 const catName = id => (catList().find(c=>c.id===id) || {name:t("cat_other")}).name;
 function viewGastos(){
-  const c = calc(S), ci = Math.max(0, Math.min(11, currentIdx())), st = status(), pai = isPai();
+  const c = calc(S), ci = Math.max(0, Math.min(NM()-1, currentIdx())), st = status(), pai = isPai();
   const totalOut = c.tot.withdrawn, without = calc({...S, expenses:[]}).final, lostGain = Math.max(0, without - c.final - totalOut);
   const freeGoals = S.goals.filter(g=>!boughtGoal(g.id));
   const costTxt = totalOut>0 ? t("wd_cost", money(totalOut), money(without-c.final), money(lostGain)) : t("wd_cost_none");
@@ -1536,7 +1544,7 @@ function badges(){
     {id:"100", ok:st.now>=100, g:"100"}, {id:"500", ok:st.now>=500, g:"500"},
     {id:"dream", ok:S.goals.some(g=>boughtGoal(g.id)), g:"★"}, {id:"budget", ok:budget, g:"✓"},
     {id:"tracker", ok:ex.length>=10, g:"10"}, {id:"patient", ok:done.length>=6 && (S.expenses||[]).length===0, g:"6"},
-    {id:"year", ok:done.length===12, g:"12"}
+    {id:"year", ok:done.length>=12, g:"12"}
   ];
 }
 function viewBadges(){
@@ -1577,7 +1585,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.19";
+const APP_VERSION = "2026-12-05.20";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1830,7 +1838,7 @@ function bind(){
     S.filha = g("filha").trim() || DEFAULTS.filha;
     S.mesada = num("mesada"); S.save = num("save"); S.bonusPct = num("bonusPct"); if(S.bonusPct > 100){ S.bonusPct = 100; toast(t("bpct_cap")); } S.bonusCap = num("bonusCap");
     if(S.save > S.mesada){ S.save = S.mesada; toast(t("save_cap", money(S.mesada))); }
-    S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = g("start") || todayYM();
+    S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = g("start") || todayYM(); S.span = parseInt(g("span"),10) || 12;
     sim = null; save(); render(); if(!document.getElementById("toast").classList.contains("show")) toast(t("set_saved"));
   });
   document.querySelectorAll("[data-inv]").forEach(el=>el.addEventListener("input", e=>{
@@ -1845,7 +1853,7 @@ function bind(){
     const amt = parseFloat(document.getElementById("eAmt").value);
     if(!(amt>0)) return;
     const gsel = document.getElementById("eGoal"), gid = gsel && gsel.value ? +gsel.value : null, gl = gid ? S.goals.find(x=>x.id===gid) : null;
-    S.expenses.push({id:newId(), i:spMonth ?? Math.max(0,Math.min(11,currentIdx())), cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim() || (gl ? gl.name : ""), goal:gid});
+    S.expenses.push({id:newId(), i:spMonth ?? Math.max(0,Math.min(NM()-1,currentIdx())), cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim() || (gl ? gl.name : ""), goal:gid});
     save(); render(); toast(t("sp_added"));
   });
   const ec = document.getElementById("eCat");
