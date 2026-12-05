@@ -210,7 +210,8 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .sheet button+button{border-top:.5px solid rgba(60,60,67,.25)}
 .sheet button:active{background:rgba(60,60,67,.12)}
 .sheet button svg{width:24px;height:24px;flex:none}
-.sheet button.on{font-weight:700}
+.sheet button.on{font-weight:800;background:var(--teal-soft)}
+.sheet button.on::after{content:"";margin-left:auto;width:9px;height:9px;border-radius:50%;background:var(--teal)}
 .sheet button.cancel{justify-content:center;font-weight:700}
 @keyframes slideup{from{transform:translateY(110%)}to{transform:none}}
 @keyframes fadebd{from{opacity:0}to{opacity:1}}
@@ -219,7 +220,9 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(60,60,67,.3);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:#5F646C;padding:4px 0;cursor:pointer;transition:transform .12s}
   .tabbar button:active{transform:scale(.9)}
-  .tabbar button.on{color:var(--teal)}
+  .tabbar button.on{color:var(--teal);font-weight:800}
+  .tabbar button svg{box-sizing:content-box;padding:4px 14px;border-radius:16px;transition:background .2s}
+  .tabbar button.on svg{background:var(--teal-soft)}
   .tabbar svg{width:26px;height:26px}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
@@ -1517,7 +1520,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.4";
+const APP_VERSION = "2026-12-05.5";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
