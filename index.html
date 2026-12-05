@@ -615,7 +615,7 @@ function applyTheme(){
 /* ---------- cálculo (espelha a planilha Excel) ---------- */
 function calc(s, forceSaved, extra){
   const r = Math.pow(1 + s.tae/100, 1/12) - 1;
-  let bal = s.initial, cum = s.initial, gbal = 0;
+  let bal = s.initial, cum = s.initial, dcum = s.initial, gbal = 0;
   const rows = [];
   let tot = {received:0, saved:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
   const gf = (s.gifts || []).concat(extra || []);
@@ -645,7 +645,8 @@ function calc(s, forceSaved, extra){
     const bonus = Math.min(s.bonusCap, s.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
     cum = Math.max(0, cum - fromBal) + dep;
-    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, open, withdrawn:out, expV:over, gift:gvAll+gx, giftV:gvAll, done:!!(s.months[i] && s.months[i].done)});
+    dcum = Math.max(0, dcum - fromBal) + savedNet;
+    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, dcum, open, withdrawn:out, expV:over, gift:gvAll+gx, giftV:gvAll, done:!!(s.months[i] && s.months[i].done)});
     tot.gifts += gvAll + gx;
     tot.received+=received; tot.saved+=saved; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=out;
   }
@@ -802,13 +803,13 @@ function scene(p){
 function chart(c){
   const col = colors();
   const W=640,H=260,L=52,R=14,T=14,B=30;
-  const pts = [{i:-1,bal:S.initial,cum:S.initial}].concat(c.rows);
+  const pts = [{i:-1,bal:S.initial,cum:S.initial,dcum:S.initial}].concat(c.rows);
   const max = Math.max(10, ...pts.map(p=>p.bal)) * 1.08;
   const x = k => L + (W-L-R) * (k/12);
   const y = v => T + (H-T-B) * (1 - v/max);
   const line = key => pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(" ");
   const area = pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p.bal).toFixed(1)}`).join(" ")
-    + " " + pts.slice().reverse().map((p,k)=>`L${x(12-k).toFixed(1)} ${y(p.cum).toFixed(1)}`).join(" ") + "Z";
+    + " " + pts.slice().reverse().map((p,k)=>`L${x(12-k).toFixed(1)} ${y(p.dcum).toFixed(1)}`).join(" ") + "Z";
   let grid="";
   for(let g=0;g<=4;g++){ const v=max*g/4; grid += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E0D0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6B7775">${money0(v)}</text>`; }
   let xl=""; for(let k=1;k<=12;k++){ if(k%2===0||k===1||k===12) xl += `<text x="${x(k)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6B7775">${monthShort(k-1)}</text>`; }
@@ -817,10 +818,11 @@ function chart(c){
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
-    <path d="${line("cum")}" fill="none" stroke="#6B7775" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <path d="${line("dcum")}" fill="none" stroke="#6B7775" stroke-width="2.5" stroke-dasharray="5 5"/>
     <path d="${line("bal")}" fill="none" stroke="${col.pai}" stroke-width="3.5" stroke-linejoin="round"/>
     ${dots}
     <text x="${x(12)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="13" font-weight="800" fill="${col.pai}">${money(end.bal)}</text>
+    <text x="${x(12)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="13" font-weight="800" fill="#6B7775">${money(end.dcum)}</text>
   </svg>
   <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff")}</span></div>`;
 }
@@ -1560,7 +1562,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.13";
+const APP_VERSION = "2026-12-05.14";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
