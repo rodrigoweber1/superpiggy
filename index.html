@@ -841,8 +841,7 @@ function viewInicio(){
       <p class="sub">${t("month_plan", money(cur.received), money(cur.saved), money(cur.spent))}</p>
       <div class="bar coral" aria-hidden="true"><i style="width:${cur.received?cur.saved/cur.received*100:0}%"></i></div>
       <p class="sub" style="margin-top:10px">${t("month_bonus", money(cur.bonus))}</p>
-      ${isPai()&&!cur.done?`<button class="btn small" data-act="confirm" data-i="${ci}">${t("confirm_as", monthShort(ci))}</button>`:""}
-      ${cur.done?`<span class="tag ok">${t("deposited")}</span>${isPai()?` <button class="x" data-act="unconfirm" data-i="${ci}">${t("unconfirm").toLowerCase()}</button>`:""}`:""}
+      ${cur.done?`<span class="tag ok">${t("deposited")}</span>`:""}
     </div>` : `
     <div class="card"><h3>${t("plan12")}</h3><p class="sub">${t("plan12_p", monthLong(0), monthLong(11))}</p>
     <p class="sub">${t("plan12_hint")}</p></div>`;
@@ -1555,7 +1554,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.8";
+const APP_VERSION = "2026-12-05.9";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
