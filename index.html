@@ -322,7 +322,7 @@ const D = {
  th_int:["Juros","Interest","Intereses"], th_bonus:["Bônus","Bonus","Bono"], th_wd:["Saiu do cofre","Left the piggy bank","Salió de la hucha"], th_bal:["Saldo","Balance","Saldo"], total:["Total","Total","Total"],
  aria_allow:["Coins de {0}","Allowance for {0}","Paga de {0}"], aria_saved:["Poupado em {0}","Saved in {0}","Ahorrado en {0}"],
  confirm:["Confirmar","Confirm","Confirmar"], unconfirm:["Desfazer","Undo","Deshacer"], toast_unconfirmed:["{0}: confirmação desfeita","{0}: confirmation undone","{0}: confirmación deshecha"],
- months_note:["As Coins entram no início do mês e já rende juros do banco desde o primeiro dia. O bônus do pai é pago no fim do mês. Os gastos saem do cofre no início do mês.","The allowance is deposited at the start of the month and earns bank interest from day one. Dad's bonus is paid at month-end. Spending comes out of the piggy bank at the start of the month.","La paga se ingresa al inicio del mes y genera intereses desde el primer día. El bono del padre se paga a fin de mes. Los gastos salen de la hucha al inicio del mes."],
+ months_note:["Os juros do banco são calculados sobre o saldo do início do mês. As Coins e o bônus do pai entram no fim do mês e passam a render a partir do mês seguinte. Os gastos saem do cofre no início do mês.","Bank interest is calculated on the balance at the start of the month. The allowance and Dad's bonus come in at month-end and start earning the following month. Spending comes out of the piggy bank at the start of the month.","Los intereses se calculan sobre el saldo del inicio del mes. La paga y el bono del padre entran a fin de mes y empiezan a generar intereses el mes siguiente. Los gastos salen de la hucha al inicio del mes."],
  toast_confirmed:["{0} confirmado","{0} confirmed","{0} confirmado"],
  confirm_reset:["Restaurar as Coins e a poupança de todos os meses para o valor do plano? As confirmações são mantidas.","Restore allowance and savings for all months to the plan values? Confirmations are kept.","¿Restaurar la paga y el ahorro de todos los meses a los valores del plan? Las confirmaciones se mantienen."],
  dreams_h:["Os sonhos de {k}","{k}'s dreams","Los sueños de {k}"],
@@ -663,12 +663,12 @@ function calc(s, forceSaved, extra){
     const open = bal - fromBal;
     if(bal > 0) gbal *= open / bal;
     bal = open;
-    /* a mesada entra no início do mês e rende juros desde o 1.º dia; o bônus é pago no fim do mês */
+    /* como na planilha: juros sobre o saldo do início do mês; a mesada e o bônus entram no fim do mês */
     /* presentes e outros recebimentos: os que vão para o cofre rendem juros como a poupança */
     const gv = gvAll - fromGv, savedNet = saved - fromSaved;
     const dep = savedNet + gv;
-    const interest = (bal + dep) * r;
-    gbal = gbal + gv + (gbal + gv) * r;
+    const interest = bal * r;
+    gbal = gbal + gv + gbal * r;
     const base0 = s.base==="month" ? savedNet : bal + interest + dep;
     const base = (s.bonusGifts===false && s.base!=="month") ? Math.max(0, base0 - gbal) : base0;
     const bonus = Math.min(s.bonusCap, s.bonusPct/100 * base);
@@ -1399,7 +1399,7 @@ function projectYears(p, kid){
     const f = Math.pow(1 + p.raise/100, y), m = p.mesada*f, sv = Math.min(p.save*f, m), cap = p.bonusCap*f;
     const Y = {allow:0, bonus:0, saved:0, spent:0, interest:0};
     for(let k=0;k<12;k++){
-      const interest = (bal + sv) * r, base = kid.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
+      const interest = bal * r, base = kid.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
       bal += sv + interest + bonus; Y.allow += m; Y.bonus += bonus; Y.saved += sv; Y.spent += m - sv; Y.interest += interest;
     }
     Y.bal = bal; out.push(Y);
@@ -1581,7 +1581,7 @@ function timeTo(price, bonusOn){
   const sv = Math.min(S.save, S.mesada); if(sv<=0) return null;
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, saved = 0, bonusT = 0, intT = 0;
   for(let n=1;n<=240;n++){
-    const interest = (bal + sv) * r, base = S.base==="month" ? sv : bal + interest + sv;
+    const interest = bal * r, base = S.base==="month" ? sv : bal + interest + sv;
     const bonus = bonusOn ? Math.min(S.bonusCap, S.bonusPct/100 * base) : 0;
     bal += sv + interest + bonus; saved += sv; bonusT += bonus; intT += interest;
     if(bal >= price - 1e-9) return {n, saved, bonus:bonusT, interest:intT, bal};
@@ -1601,7 +1601,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.25";
+const APP_VERSION = "2026-12-05.26";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
