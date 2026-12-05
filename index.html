@@ -236,6 +236,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 }
 @media print{.updbar{display:none!important}header.top,.noprint,nav,.sheet{display:none!important}body{background:#fff}.card{box-shadow:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.svplan{display:block;font-weight:600;font-size:.72rem;color:var(--muted,#6B7775);margin-top:2px}
 </style>
 </head>
 <body>
@@ -486,7 +487,7 @@ const D = {
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
  toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
  bal_lost:["Gastar do cofre também reduz os juros e o bônus: {0} a menos que esse dinheiro deixou de render.","Spending from the piggy bank also lowers interest and bonus: {0} less that money no longer earns.","Gastar de la hucha también reduce los intereses y el bono: {0} menos que ese dinero ya no genera."],
- undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
+ sv_plan:["plano {0}","plan {0}","plan {0}"], undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
  rm_done:["Removido","Removed","Eliminado"], rs_done:["Meses restaurados","Months reset","Meses restablecidos"], wipe_done:["Dados apagados","Data erased","Datos borrados"],
  bk_remind:["Faz tempo que você não guarda um backup. Seus dados ficam só neste aparelho.","It's been a while since your last backup. Your data lives only on this device.","Hace tiempo que no haces una copia. Tus datos están solo en este dispositivo."],
  bk_remind_btn:["Fazer backup agora","Back up now","Hacer copia ahora"], bk_saved:["Backup salvo","Backup saved","Copia guardada"],
@@ -617,7 +618,7 @@ function calc(s, forceSaved, extra){
   const r = Math.pow(1 + s.tae/100, 1/12) - 1;
   let bal = s.initial, cum = s.initial, dcum = s.initial, gbal = 0;
   const rows = [];
-  let tot = {received:0, saved:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
+  let tot = {received:0, saved:0, savedNet:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
   const gf = (s.gifts || []).concat(extra || []);
   for(let i=0;i<12;i++){
     const o = (forceSaved==null && s.months[i]) || {};
@@ -646,9 +647,9 @@ function calc(s, forceSaved, extra){
     bal = bal + interest + dep + bonus;
     cum = Math.max(0, cum - fromBal) + dep;
     dcum = Math.max(0, dcum - fromBal) + savedNet;
-    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, dcum, open, withdrawn:out, expV:over, gift:gvAll+gx, giftV:gvAll, done:!!(s.months[i] && s.months[i].done)});
+    rows.push({i, received, saved, savedNet, spent, interest, base, bonus, bal, cum, dcum, open, withdrawn:out, expV:over, gift:gvAll+gx, giftV:gvAll, done:!!(s.months[i] && s.months[i].done)});
     tot.gifts += gvAll + gx;
-    tot.received+=received; tot.saved+=saved; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=out;
+    tot.received+=received; tot.saved+=saved; tot.savedNet+=savedNet; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=out;
   }
   return {rows, tot, final:bal};
 }
@@ -887,7 +888,8 @@ function viewMeses(){
   const cards = [];
   const rows = c.rows.map(r=>{
     const rec = pai ? `<input type="number" step="0.01" min="0" value="${r.received}" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthLong(r.i)))}">` : money(r.received);
-    const sav = pai ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
+    const cut = r.savedNet < r.saved - 0.004;
+    const sav = cut ? `<b>${money(r.savedNet)}</b><small class="svplan">${t("sv_plan", money(r.saved))}</small>` : pai ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
     const st = r.done ? `<span class="tag ok">${t("deposited")}</span>${pai?` <button class="x" data-act="unconfirm" data-i="${r.i}">${t("unconfirm").toLowerCase()}</button>`:""}` :
       (pai ? `<button class="btn small ghost" data-act="confirm" data-i="${r.i}">${t("confirm")}</button>` : `<span class="tag wait">${t("on_way")}</span>`);
     cards.push(`<div class="mcard ${r.done?"done":""} ${r.i===ci?"now":""}">
@@ -906,7 +908,7 @@ function viewMeses(){
       <div class="mc-head"><b>${t("total")}</b></div>
       <div class="mc-bal"><small>${t("th_bal")}</small><strong>${money(c.final)}</strong></div>
       <div class="mc-grid">
-        <div><small>${t("th_allow")}</small><b>${money(c.tot.received)}</b></div><div><small>${t("th_saved")}</small><b>${money(c.tot.saved)}</b></div><div><small>${t("th_spent")}</small><b>${money(c.tot.spent)}</b></div>
+        <div><small>${t("th_allow")}</small><b>${money(c.tot.received)}</b></div><div><small>${t("th_saved")}</small><b>${money(c.tot.savedNet)}</b></div><div><small>${t("th_spent")}</small><b>${money(c.tot.spent)}</b></div>
         <div><small>${t("th_int")}</small><b>${money(c.tot.interest)}</b></div><div><small>${t("th_bonus")}</small><b class="bonus">${money(c.tot.bonus)}</b></div><div><small>${t("th_wd")}</small><b>${wdTxt(c.tot.withdrawn)}</b></div>
         ${c.tot.gifts>0?`<div><small>${t("th_gift")}</small><b>${money(c.tot.gifts)}</b></div>`:""}
       </div></div>`);
@@ -932,7 +934,7 @@ function viewMeses(){
   <div class="card"><div class="tablewrap only-desk"><table>
     <thead><tr><th>${t("th_month")}</th><th>${t("th_allow")}</th><th>${t("th_gift")}</th><th>${t("th_saved")}</th><th>${t("th_spent")}</th><th>${t("th_int")}</th><th>${t("th_bonus")}</th><th>${t("th_wd")}</th><th>${t("th_bal")}</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td>${t("total")}</td><td>${money(c.tot.received)}</td><td>${money(c.tot.gifts)}</td><td>${money(c.tot.saved)}</td><td>${money(c.tot.spent)}</td><td>${money(c.tot.interest)}</td><td>${money(c.tot.bonus)}</td><td>${wdTxt(c.tot.withdrawn)}</td><td>${money(c.final)}</td><td></td></tr></tfoot>
+    <tfoot><tr><td>${t("total")}</td><td>${money(c.tot.received)}</td><td>${money(c.tot.gifts)}</td><td>${money(c.tot.savedNet)}</td><td>${money(c.tot.spent)}</td><td>${money(c.tot.interest)}</td><td>${money(c.tot.bonus)}</td><td>${wdTxt(c.tot.withdrawn)}</td><td>${money(c.final)}</td><td></td></tr></tfoot>
   </table></div>
   <div class="only-mob">${cards.join("")}</div>
   <p class="sub" style="margin:12px 0 0">${t("months_note")}</p></div>`;
@@ -1562,7 +1564,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.14";
+const APP_VERSION = "2026-12-05.15";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
