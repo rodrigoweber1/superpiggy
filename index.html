@@ -445,7 +445,7 @@ const D = {
  kids_p:["Cada filho tem seu próprio plano, cofre, metas e gastos. Escolha um para ver ou editar.","Each child has their own plan, piggy bank, goals and spending. Pick one to view or edit.","Cada hijo tiene su propio plan, hucha, metas y gastos. Elige uno para ver o editar."],
  kid_add_ph:["Nome do filho ou da filha","Child's name","Nombre del hijo o la hija"], kid_add:["Adicionar","Add","Añadir"],
  kid_added:["{0} adicionado(a)","{0} added","{0} añadido(a)"], kid_dup:["Já existe um filho com esse nome","A child with that name already exists","Ya existe un hijo con ese nombre"],
- kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
+ kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
  kid_remove_confirm:["Remover {0} e todos os dados dessa criança? Dá para desfazer logo em seguida.","Remove {0} and all of this child's data? You can undo right after.","¿Quitar a {0} y todos sus datos? Puedes deshacerlo justo después."],
  kid_last:["É preciso manter pelo menos um filho","At least one child is required","Debe quedar al menos un hijo"],
  kid_look_h:["Visual de {0}","{0}'s look","Aspecto de {0}"], plan_of:["Plano de {0}","{0}'s plan","Plan de {0}"], ny_of:["Novo ano de {0}","{0}'s new year","Nuevo año de {0}"],
@@ -1140,6 +1140,7 @@ function viewAjustes(){
   const kidsCard = `<div class="card stack"><h3>${t("kids_h")}</h3><p class="sub">${t("kids_p")}</p>
     <div class="swatches" role="group" aria-label="${esc(t("kids_aria"))}">${S.children.map((c,i)=>`<button type="button" class="sw ${i===S.cur?"on":""}" data-act="switchkid" data-i="${i}" aria-pressed="${i===S.cur}">${esc(i===S.cur?S.filha:c.filha)}</button>`).join("")}</div>
     <form class="addgoal" id="kidForm" style="margin-top:14px"><input type="text" id="kidNew" placeholder="${esc(t("kid_add_ph"))}" maxlength="40" required aria-label="${esc(t("kid_add_ph"))}"><button class="btn coral" type="submit">${t("kid_add")}</button></form>
+    ${S.children.length>1 ? `<div class="row" style="margin-top:14px"><button class="btn small" type="button" data-act="syncplan">${t("kid_sync", esc(S.filha))}</button><small style="flex-basis:100%;color:var(--muted)">${t("kid_sync_h")}</small></div>` : ""}
     ${S.children.length>1 ? `<div class="row" style="margin-top:14px"><button class="btn ghost small" type="button" data-act="rmkid" style="color:var(--red)">${t("kid_remove", esc(S.filha))}</button></div>` : ""}</div>`;
   return head + secs + kidsCard + kidLook() + `
   <form class="card stack" id="setForm"><h3>${t("plan_of", esc(S.filha))}</h3>
@@ -1593,7 +1594,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.21";
+const APP_VERSION = "2026-12-05.22";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1904,6 +1905,14 @@ document.addEventListener("click", e=>{
   else if(a==="openkid"){ tab = "inicio"; if(+el.dataset.i===S.cur) render(); else switchKid(+el.dataset.i); }
   else if(a==="switchkid"){ switchKid(+el.dataset.i); }
   else if(a==="setsec"){ setSec = el.dataset.v; render(); }
+  else if(a==="syncplan"){
+    if(S.children.length>1 && confirm(t("kid_sync_c", S.filha))){
+      withUndo(t("kid_synced"), ()=>{
+        syncKid(); const K = ["mesada","save","bonusPct","bonusCap","bonusGifts","base","tae"];
+        S.children = S.children.map((c,i)=>{ if(i===S.cur) return c; freezeDone(c); K.forEach(k=>{ c[k] = S[k]; }); return c; });
+        S.children.forEach((c,i)=>{ if(i!==S.cur){ const cap = c.mesada; if(c.save > cap) c.save = cap; } });
+      });
+    } }
   else if(a==="rmkid"){ if(S.children.length<2){ toast(t("kid_last")); } else if(confirm(t("kid_remove_confirm", S.filha))){ const nm = S.filha; withUndo(t("kid_removed", nm), removeCurKid); } }
   else if(a==="dismississue"){ dataIssue = null; render(); }
   else if(a==="restorefile"){ const i = document.createElement("input"); i.type = "file"; i.accept = ".json,.xlsx,application/json"; i.onchange = () => { if(i.files[0]) importFile(i.files[0]); }; i.click(); }
