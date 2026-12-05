@@ -169,7 +169,11 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .kidsrow[hidden]{display:none}
 .fields.five{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
 .fields.five label.f{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
-.kidsrow{display:flex;gap:8px;overflow-x:auto;padding-top:0;padding-bottom:10px}
+.kidsrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.kidsrow::-webkit-scrollbar{display:none}
+.people{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
+.people .who{flex:none}
+@media (max-width:760px){.people:has(#kids:not([hidden])){flex:1 1 100%}}
 .kid{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
 .kid.on{background:var(--coral);color:#fff;border-color:transparent}
 @media (pointer:coarse),(max-width:760px){
@@ -256,12 +260,14 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
       <div><span id="brandName"></span></div>
     </div>
     <nav id="nav"></nav>
-    <div class="who" role="group" id="who">
-      <button id="btnPai" class="pai" type="button"></button>
-      <button id="btnFilha" class="filha" type="button"></button>
+    <div class="people">
+      <div class="who" role="group" id="who">
+        <button id="btnPai" class="pai" type="button"></button>
+        <button id="btnFilha" class="filha" type="button"></button>
+      </div>
+      <div class="kidsrow" id="kids" role="group" hidden></div>
     </div>
   </div>
-  <div class="wrap kidsrow" id="kids" role="group" hidden></div>
 </header>
 <main><div class="wrap" id="view"></div></main>
 <div class="cover" id="cover" role="dialog" aria-modal="true" aria-label="SuperPiggy" hidden></div>
@@ -1593,7 +1599,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.23";
+const APP_VERSION = "2026-12-05.24";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
