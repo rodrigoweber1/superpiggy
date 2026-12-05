@@ -1112,7 +1112,6 @@ function viewAjustes(){
     <div style="font-weight:700;font-size:.88rem">${t("theme_label")}</div>
     <div class="fields" style="margin-bottom:14px">
       <label class="f">${t("bt_dad")}<input type="text" data-btn="btnPai" value="${esc(S.btnPai||"")}" placeholder="${esc(D.dad[LIDX[S.lang]])}" maxlength="14"></label>
-      ${isPai() ? `<label class="f">${t("f_dad")}<input type="text" data-pai="1" value="${esc(S.pai)}" placeholder="${esc(D.dad[LIDX[S.lang]])}" maxlength="20"></label>` : ""}
     </div>
     <label class="f" style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" data-cover="1" ${S.cover!==false?"checked":""} style="width:auto;display:inline-block;margin:0"> ${t("cv_set")}</label>
     <label class="f" style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" data-coversound="1" ${S.coverSound!==false?"checked":""} style="width:auto;display:inline-block;margin:0"> ${t("cv_sound")}</label>
@@ -1594,7 +1593,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.22";
+const APP_VERSION = "2026-12-05.23";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
