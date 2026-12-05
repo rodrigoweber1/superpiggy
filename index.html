@@ -237,6 +237,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 @media print{.updbar{display:none!important}header.top,.noprint,nav,.sheet{display:none!important}body{background:#fff}.card{box-shadow:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .svplan{display:block;font-weight:600;font-size:.72rem;color:var(--muted,#6B7775);margin-top:2px}
+.projv{font-style:italic;opacity:.85}
 </style>
 </head>
 <body>
@@ -487,7 +488,7 @@ const D = {
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
  toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
  bal_lost:["Gastar do cofre também reduz os juros e o bônus: {0} a menos que esse dinheiro deixou de render.","Spending from the piggy bank also lowers interest and bonus: {0} less that money no longer earns.","Gastar de la hucha también reduce los intereses y el bono: {0} menos que ese dinero ya no genera."],
- sv_plan:["plano {0}","plan {0}","plan {0}"], undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
+ bal_prob:["Saldo provável","Expected balance","Saldo probable"], sv_plan:["plano {0}","plan {0}","plan {0}"], undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
  rm_done:["Removido","Removed","Eliminado"], rs_done:["Meses restaurados","Months reset","Meses restablecidos"], wipe_done:["Dados apagados","Data erased","Datos borrados"],
  bk_remind:["Faz tempo que você não guarda um backup. Seus dados ficam só neste aparelho.","It's been a while since your last backup. Your data lives only on this device.","Hace tiempo que no haces una copia. Tus datos están solo en este dispositivo."],
  bk_remind_btn:["Fazer backup agora","Back up now","Hacer copia ahora"], bk_saved:["Backup salvo","Backup saved","Copia guardada"],
@@ -721,7 +722,7 @@ function status(){
   return {c, last, now, confirmed, spentOut, lostGain,
     bonusSoFar: done.reduce((a,r)=>a+r.bonus,0),
     interestSoFar: done.reduce((a,r)=>a+r.interest,0),
-    savedSoFar: done.reduce((a,r)=>a+r.saved,0),
+    savedSoFar: done.reduce((a,r)=>a+r.savedNet,0),
     withdrawnSoFar: c.rows.filter(r=>r.i<=nx).reduce((a,r)=>a+r.withdrawn,0)};
 }
 
@@ -894,7 +895,7 @@ function viewMeses(){
       (pai ? `<button class="btn small ghost" data-act="confirm" data-i="${r.i}">${t("confirm")}</button>` : `<span class="tag wait">${t("on_way")}</span>`);
     cards.push(`<div class="mcard ${r.done?"done":""} ${r.i===ci?"now":""}">
       <div class="mc-head"><b>${monthLong(r.i)}</b><span>${st}</span></div>
-      <div class="mc-bal"><small>${t("th_bal")}</small><strong>${money(r.bal)}</strong></div>
+      <div class="mc-bal"><small>${t(r.done?"th_bal":"bal_prob")}</small><strong>${r.done?money(r.bal):"≈ "+money(r.bal)}</strong></div>
       <div class="mc-grid">
         <div><small>${t("th_allow")}</small>${rec}</div><div><small>${t("th_saved")}</small>${sav}</div><div><small>${t("th_spent")}</small><b>${money(r.spent)}</b></div>
         <div><small>${t("th_int")}</small><b>${money(r.interest)}</b></div><div><small>${t("th_bonus")}</small><b class="bonus">${money(r.bonus)}</b></div><div><small>${t("th_wd")}</small><b>${wdTxt(r.withdrawn)}</b></div>
@@ -902,7 +903,7 @@ function viewMeses(){
       </div></div>`);
     return `<tr class="${r.done?"done":""} ${r.i===ci?"now":""}">
       <td><b>${monthLong(r.i)}</b></td><td>${rec}</td><td>${r.gift>0?money(r.gift):"—"}</td><td>${sav}</td><td>${money(r.spent)}</td>
-      <td>${money(r.interest)}</td><td class="bonus">${money(r.bonus)}</td><td>${wdTxt(r.withdrawn)}</td><td><b>${money(r.bal)}</b></td><td>${st}</td></tr>`;
+      <td>${money(r.interest)}</td><td class="bonus">${money(r.bonus)}</td><td>${wdTxt(r.withdrawn)}</td><td><b>${r.done?money(r.bal):`<span class="projv" title="${esc(t("bal_prob"))}">≈ ${money(r.bal)}</span>`}</b></td><td>${st}</td></tr>`;
   }).join("");
   cards.push(`<div class="mcard total">
       <div class="mc-head"><b>${t("total")}</b></div>
@@ -1564,7 +1565,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.15";
+const APP_VERSION = "2026-12-05.16";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
