@@ -485,6 +485,7 @@ const D = {
  mv_none:["Nenhum movimento ainda. Os depósitos aparecem aqui quando o pai confirma o mês.","No movements yet. Deposits show up here when dad confirms the month.","Aún no hay movimientos. Los depósitos aparecen aquí cuando el padre confirma el mes."],
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
  toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
+ bal_lost:["Gastar do cofre também reduz os juros e o bônus: {0} a menos que esse dinheiro deixou de render.","Spending from the piggy bank also lowers interest and bonus: {0} less that money no longer earns.","Gastar de la hucha también reduce los intereses y el bono: {0} menos que ese dinero ya no genera."],
  undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
  rm_done:["Removido","Removed","Eliminado"], rs_done:["Meses restaurados","Months reset","Meses restablecidos"], wipe_done:["Dados apagados","Data erased","Datos borrados"],
  bk_remind:["Faz tempo que você não guarda um backup. Seus dados ficam só neste aparelho.","It's been a while since your last backup. Your data lives only on this device.","Hace tiempo que no haces una copia. Tus datos están solo en este dispositivo."],
@@ -624,27 +625,28 @@ function calc(s, forceSaved, extra){
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
     const saved = Math.max(0, Math.min(want, received));
     const spent = received - saved;
-    /* todo gasto anotado no mês sai do cofre */
+    /* todo gasto anotado no mês sai do cofre: primeiro do saldo que já estava lá, depois do que entra no mês
+       (presentes e, por último, a poupança). Assim juros e bônus já são calculados sobre o que realmente sobrou */
     const over = (s.expenses||[]).filter(e=>e.i===i).reduce((a,e)=>a+e.amount,0);
-    const open0 = bal, overNow = Math.min(over, open0), rem = over - overNow;
-    const open = open0 - overNow, withdrawn = bal - open;
+    const gvAll = gf.filter(g=>g.i===i && g.vault!==false).reduce((a,g)=>a+g.amount,0), gx = gf.filter(g=>g.i===i && g.vault===false).reduce((a,g)=>a+g.amount,0);
+    const fromBal = Math.min(over, bal), fromGv = Math.min(over - fromBal, gvAll), fromSaved = Math.min(over - fromBal - fromGv, saved);
+    const out = fromBal + fromGv + fromSaved;
+    const open = bal - fromBal;
     if(bal > 0) gbal *= open / bal;
     bal = open;
     /* a mesada entra no início do mês e rende juros desde o 1.º dia; o bônus é pago no fim do mês */
     /* presentes e outros recebimentos: os que vão para o cofre rendem juros como a poupança */
-    const gv = gf.filter(g=>g.i===i && g.vault!==false).reduce((a,g)=>a+g.amount,0), gx = gf.filter(g=>g.i===i && g.vault===false).reduce((a,g)=>a+g.amount,0);
-    const dep = saved + gv;
+    const gv = gvAll - fromGv, savedNet = saved - fromSaved;
+    const dep = savedNet + gv;
     const interest = (bal + dep) * r;
     gbal = gbal + gv + (gbal + gv) * r;
-    const base0 = s.base==="month" ? saved : bal + interest + dep;
+    const base0 = s.base==="month" ? savedNet : bal + interest + dep;
     const base = (s.bonusGifts===false && s.base!=="month") ? Math.max(0, base0 - gbal) : base0;
     const bonus = Math.min(s.bonusCap, s.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
-    const remTaken = Math.min(rem, bal); bal -= remTaken; /* se o cofre estava vazio no começo do mês, desconta do que entrou */
-    const out = withdrawn + remTaken;
-    cum = Math.max(0, cum - out) + dep;
-    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, open, withdrawn:out, expV:over, gift:gv+gx, giftV:gv, done:!!(s.months[i] && s.months[i].done)});
-    tot.gifts += gv + gx;
+    cum = Math.max(0, cum - fromBal) + dep;
+    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, open, withdrawn:out, expV:over, gift:gvAll+gx, giftV:gvAll, done:!!(s.months[i] && s.months[i].done)});
+    tot.gifts += gvAll + gx;
     tot.received+=received; tot.saved+=saved; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=out;
   }
   return {rows, tot, final:bal};
@@ -711,8 +713,10 @@ function status(){
   let last = -1; c.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
   const now = vaultNow(S, c), confirmed = vaultNow(S, calc({...S, expenses:[]}));
+  const curK = Math.max(nx, Math.min(11, currentIdx()));
+  const spentOut = c.rows.filter(r=>r.i<=curK).reduce((a,r)=>a+r.withdrawn,0), lostGain = Math.max(0, confirmed - now - spentOut);
   const done = c.rows.filter(r=>r.done);
-  return {c, last, now, confirmed, spentOut: Math.max(0, confirmed - now),
+  return {c, last, now, confirmed, spentOut, lostGain,
     bonusSoFar: done.reduce((a,r)=>a+r.bonus,0),
     interestSoFar: done.reduce((a,r)=>a+r.interest,0),
     savedSoFar: done.reduce((a,r)=>a+r.saved,0),
@@ -860,6 +864,7 @@ function viewInicio(){
         <div class="pill teal"><b>${money(st.confirmed)}</b><span>${t("bal_conf")}</span></div>
         <div class="pill grey"><b>${st.spentOut>0.004?"−"+money(st.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
       </div>
+      ${st.lostGain>0.004 ? `<p class="sub" style="margin:10px 0 0">${t("bal_lost", money(st.lostGain))}</p>` : ""}
       <div style="margin-top:18px"><div class="bar" aria-label="${esc(t("progress_aria"))}"><i style="width:${(p*100).toFixed(1)}%"></i></div>
       <div class="legend" style="margin-top:6px">${t("progress_txt", Math.round(p*100), money(c.final))}</div></div>
     </div>
@@ -919,6 +924,7 @@ function viewMeses(){
     <div class="pill grey"><b>${stt.spentOut>0.004?"−"+money(stt.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
     <div class="pill gold"><b>${money(stt.now)}</b><span>${t("bal_liquid")}</span></div>
   </div>
+  ${stt.lostGain>0.004 ? `<p class="sub" style="margin:-6px 0 14px">${t("bal_lost", money(stt.lostGain))}</p>` : ""}
   ${giftsCard(ci)}
   ${mvCard}
   <div class="card"><div class="tablewrap only-desk"><table>
@@ -1554,7 +1560,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.10";
+const APP_VERSION = "2026-12-05.12";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
