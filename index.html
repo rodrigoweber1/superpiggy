@@ -635,11 +635,12 @@ function calc(s, forceSaved, extra){
     const base = (s.bonusGifts===false && s.base!=="month") ? Math.max(0, base0 - gbal) : base0;
     const bonus = Math.min(s.bonusCap, s.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
-    bal -= Math.min(rem, bal); /* se o cofre estava vazio no começo do mês, desconta do que entrou */
-    cum = Math.max(0, cum - withdrawn) + dep;
-    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, open, withdrawn, expV:over, gift:gv+gx, giftV:gv, done:!!(s.months[i] && s.months[i].done)});
+    const remTaken = Math.min(rem, bal); bal -= remTaken; /* se o cofre estava vazio no começo do mês, desconta do que entrou */
+    const out = withdrawn + remTaken;
+    cum = Math.max(0, cum - out) + dep;
+    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, open, withdrawn:out, expV:over, gift:gv+gx, giftV:gv, done:!!(s.months[i] && s.months[i].done)});
     tot.gifts += gv + gx;
-    tot.received+=received; tot.saved+=saved; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=withdrawn;
+    tot.received+=received; tot.saved+=saved; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=out;
   }
   return {rows, tot, final:bal};
 }
@@ -648,7 +649,20 @@ function calc(s, forceSaved, extra){
 function monthDate(i){ const [y,m] = S.start.split("-").map(Number); return new Date(y, m-1+i, 1); }
 const monthLong = i => cap(monthDate(i).toLocaleDateString(loc(),{month:"long",year:"numeric"}));
 const monthShort = i => cap(monthDate(i).toLocaleDateString(loc(),{month:"short"}).replace(".",""));
-function currentIdx(){ const [y,m] = S.start.split("-").map(Number); const d=new Date(); return (d.getFullYear()-y)*12 + d.getMonth()-(m-1); }
+function idxOf(start){ const [y,m] = start.split("-").map(Number); const d=new Date(); return (d.getFullYear()-y)*12 + d.getMonth()-(m-1); }
+function currentIdx(){ return idxOf(S.start); }
+/* cofre agora = saldo dos meses confirmados + presentes que já chegaram − gastos já anotados (até o mês atual) */
+function vaultNow(rec, cc){
+  let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
+  const nx = last + 1;
+  let now = nx < 12 ? (nx > 0 ? cc.rows[nx-1].bal : rec.initial) : cc.rows[last].bal;
+  if(nx < 12){
+    const cur = Math.max(nx, Math.min(11, idxOf(rec.start)));
+    for(let k=nx; k<=cur; k++) now += cc.rows[k].giftV - cc.rows[k].expV;
+    now = Math.max(0, now);
+  }
+  return now;
+}
 function toast(x){ const el=document.getElementById("toast"); el.classList.remove("act"); el.textContent=x; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); }
 let undoSnap = null;
 function toastUndo(x, snap){
@@ -691,7 +705,7 @@ function status(){
   const c = calc(S);
   let last = -1; c.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
-  const now = nx < 12 ? c.rows[nx].open + c.rows[nx].giftV : c.rows[last].bal;
+  const now = vaultNow(S, c);
   const done = c.rows.filter(r=>r.done);
   return {c, last, now,
     bonusSoFar: done.reduce((a,r)=>a+r.bonus,0),
@@ -1129,7 +1143,7 @@ function exportXlsx(){
   S.children.forEach(c=>{
     const rec = kidRec(c.kidId), cc = calc(rec);
     let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
-    const nx = last + 1, now = nx < 12 ? cc.rows[nx].open + cc.rows[nx].giftV : cc.rows[last].bal;
+    const now = vaultNow(rec, cc);
     summary.push([rec.filha, now, cc.final, cc.tot.saved, cc.tot.bonus, cc.tot.interest, cc.rows.filter(r=>r.done).length]);
     let nm = rec.filha.replace(/[\[\]:*?\/\\]/g," ").trim().slice(0,28) || "Filho", base = nm, n = 2;
     while(used.has(nm)) nm = base.slice(0,26) + " " + (n++);
@@ -1274,7 +1288,7 @@ function viewFamilia(){
   const data = S.children.map((c,i)=>{
     const rec = kidRec(c.kidId), cc = calc(rec);
     let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
-    const nx = last + 1, now = nx < 12 ? cc.rows[nx].open + cc.rows[nx].giftV : cc.rows[last].bal;
+    const now = vaultNow(rec, cc);
     const bought = id => (rec.expenses||[]).some(e=>e.goal===id);
     const goal = (rec.goals||[]).filter(g=>!bought(g.id)).sort((a,b)=>a.price-b.price)[0];
     return {i, rec, cc, now, doneN:cc.rows.filter(r=>r.done).length, goal, color: colF || rec.cFilha};
@@ -1520,7 +1534,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.5";
+const APP_VERSION = "2026-12-05.6";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
