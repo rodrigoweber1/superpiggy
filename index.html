@@ -480,11 +480,11 @@ const D = {
  bk_share:["Salvar em…","Save to…","Guardar en…"],
  cv_sound:["Som do porquinho na abertura","Piggy sound on the cover","Sonido del cerdito en la portada"],
  credits:["Créditos: som do porquinho «pig_idle3» do Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licença CC-BY 3.0.","Credits: piggy sound “pig_idle3” from the Pig SFX Pack by Vinrax (opengameart.org/content/pig-sfx-pack), CC-BY 3.0 license.","Créditos: sonido del cerdito «pig_idle3» del Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licencia CC-BY 3.0."],
- confirm_zero:["Em {0} o valor poupado está em € 0,00: nada vai para o cofre e as Coins de {1} contam como gasto. Confirmar mesmo assim?","For {0} the saved amount is € 0.00: nothing goes to the piggy bank and the {1} allowance counts as spending. Confirm anyway?","En {0} el importe ahorrado es € 0,00: nada va a la hucha y los {1} de paga cuentan como gasto. ¿Confirmar de todos modos?"],
  bal_liquid:["Saldo líquido","Net balance","Saldo neto"], bal_conf:["Saldo confirmado","Confirmed balance","Saldo confirmado"], bal_spent:["Gastos do cofre","Spending from the piggy bank","Gastos de la hucha"],
  mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_p:["Depósitos confirmados pelo pai, presentes e gastos, mês a mês. O saldo líquido é o confirmado menos os gastos.","Deposits confirmed by dad, gifts and spending, month by month. The net balance is the confirmed one minus spending.","Depósitos confirmados por el padre, regalos y gastos, mes a mes. El saldo neto es el confirmado menos los gastos."],
  mv_none:["Nenhum movimento ainda. Os depósitos aparecem aqui quando o pai confirma o mês.","No movements yet. Deposits show up here when dad confirms the month.","Aún no hay movimientos. Los depósitos aparecen aquí cuando el padre confirma el mes."],
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
+ toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
  undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
  rm_done:["Removido","Removed","Eliminado"], rs_done:["Meses restaurados","Months reset","Meses restablecidos"], wipe_done:["Dados apagados","Data erased","Datos borrados"],
  bk_remind:["Faz tempo que você não guarda um backup. Seus dados ficam só neste aparelho.","It's been a while since your last backup. Your data lives only on this device.","Hace tiempo que no haces una copia. Tus datos están solo en este dispositivo."],
@@ -1554,7 +1554,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.9";
+const APP_VERSION = "2026-12-05.10";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1845,9 +1845,11 @@ document.addEventListener("click", e=>{
   if(el.dataset.tab){ tab = el.dataset.tab; render(); window.scrollTo({top:0}); return; }
   const a = el.dataset.act, i = +el.dataset.i;
   if(a==="confirm"){
-    const rw = calc(S).rows[i];
-    if(rw && rw.saved <= 0 && S.save > 0 && !confirm(t("confirm_zero", monthLong(i), money(rw.received)))) return;
-    S.months[i] = Object.assign({}, S.months[i], {done:true}); save(); render(); toast(t("toast_confirmed", monthLong(i))); }
+    /* confirmar = depositar o valor do plano; um «Poupado» que ficou em 0 por engano volta ao valor do plano */
+    const m0 = Object.assign({}, S.months[i]);
+    if(calc(S).rows[i].saved <= 0 && S.save > 0) delete m0.saved;
+    S.months[i] = Object.assign(m0, {done:true}); save(); render();
+    toast(t("toast_deposit", monthLong(i), money(calc(S).rows[i].saved))); }
   else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
   else if(a==="laterupdate"){ updDismissed = el.dataset.v; document.getElementById("updbar").hidden = true; }
