@@ -266,7 +266,7 @@ const D = {
  title:["SuperPiggy · {k}","SuperPiggy · {k}","SuperPiggy · {k}"],
  nav_aria:["Seções","Sections","Secciones"], who_aria:["Quem está usando","Who is using it","Quién lo usa"],
  t_inicio:["Início","Home","Inicio"], t_meses:["Coins","Coins","Coins"], t_sonhos:["Sonhos","Dreams","Sueños"],
- t_retiradas:["Retiradas","Withdrawals","Retiros"], t_sim:["E se…?","What if…?","¿Y si…?"], t_aprender:["Aprender","Learn","Aprender"], t_ajustes:["Ajustes","Settings","Ajustes"],
+ t_sim:["E se…?","What if…?","¿Y si…?"], t_aprender:["Aprender","Learn","Aprender"], t_ajustes:["Ajustes","Settings","Ajustes"],
  scene_aria:["Pai e filha de mãos dadas ao lado de uma árvore de moedas que cresce com a poupança","Dad and daughter holding hands next to a coin tree that grows with savings","Padre e hija de la mano junto a un árbol de monedas que crece con el ahorro"],
  seed:["semente","seed","semilla"],
  greet:["Olá, {0}!","Hi, {0}!","¡Hola, {0}!"],
@@ -283,7 +283,7 @@ const D = {
  kid_vault:["Cofre de {k}","{k}'s piggy bank","Hucha de {k}"],
  forecast:["Previsão para daqui a 12 meses: <b>{0}</b>","Forecast for 12 months from now: <b>{0}</b>","Previsión a 12 meses: <b>{0}</b>"],
  saved_by_you:["Poupado por você","Saved by you","Ahorrado por ti"], dad_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
- bank_int:["Juros do banco","Bank interest","Intereses del banco"], already_wd:["Já retirado","Already withdrawn","Ya retirado"],
+ bank_int:["Juros do banco","Bank interest","Intereses del banco"], already_wd:["Já gasto do cofre","Already spent","Ya gastado"],
  progress_aria:["Progresso do plano","Plan progress","Progreso del plan"],
  progress_txt:["{0}% do objetivo de {1}","{0}% of the {1} goal","{0}% del objetivo de {1}"],
  grow_title:["Dinheiro que cresce sozinho","Money that grows on its own","Dinero que crece solo"],
@@ -300,16 +300,16 @@ const D = {
  months_p_kid:["Aqui você vê, mês a mês, como seu dinheiro cresce.","Here you see, month by month, how your money grows.","Aquí ves, mes a mes, cómo crece tu dinero."],
  reset_months:["Restaurar valores do plano","Restore plan values","Restaurar valores del plan"], print:["Imprimir","Print","Imprimir"],
  th_month:["Mês","Month","Mes"], th_allow:["Coins","Allowance","Paga"], th_saved:["Poupado","Saved","Ahorrado"], th_spent:["Gasto","Spent","Gastado"],
- th_int:["Juros","Interest","Intereses"], th_bonus:["Bônus","Bonus","Bono"], th_wd:["Retirada","Withdrawal","Retiro"], th_bal:["Saldo","Balance","Saldo"], total:["Total","Total","Total"],
+ th_int:["Juros","Interest","Intereses"], th_bonus:["Bônus","Bonus","Bono"], th_wd:["Saiu do cofre","Left the piggy bank","Salió de la hucha"], th_bal:["Saldo","Balance","Saldo"], total:["Total","Total","Total"],
  aria_allow:["Coins de {0}","Allowance for {0}","Paga de {0}"], aria_saved:["Poupado em {0}","Saved in {0}","Ahorrado en {0}"],
  confirm:["Confirmar","Confirm","Confirmar"], unconfirm:["Desfazer","Undo","Deshacer"], toast_unconfirmed:["{0}: confirmação desfeita","{0}: confirmation undone","{0}: confirmación deshecha"],
- months_note:["As Coins entram no início do mês e já rende juros do banco desde o primeiro dia. O bônus do pai é pago no fim do mês. Retiradas saem no início do mês.","The allowance is deposited at the start of the month and earns bank interest from day one. Dad's bonus is paid at month-end. Withdrawals come out at the start of the month.","La paga se ingresa al inicio del mes y genera intereses desde el primer día. El bono del padre se paga a fin de mes. Los retiros salen al inicio del mes."],
+ months_note:["As Coins entram no início do mês e já rende juros do banco desde o primeiro dia. O bônus do pai é pago no fim do mês. Os gastos saem do cofre no início do mês.","The allowance is deposited at the start of the month and earns bank interest from day one. Dad's bonus is paid at month-end. Spending comes out of the piggy bank at the start of the month.","La paga se ingresa al inicio del mes y genera intereses desde el primer día. El bono del padre se paga a fin de mes. Los gastos salen de la hucha al inicio del mes."],
  toast_confirmed:["{0} confirmado","{0} confirmed","{0} confirmado"],
  confirm_reset:["Restaurar as Coins e a poupança de todos os meses para o valor do plano? As confirmações são mantidas.","Restore allowance and savings for all months to the plan values? Confirmations are kept.","¿Restaurar la paga y el ahorro de todos los meses a los valores del plan? Las confirmaciones se mantienen."],
  dreams_h:["Os sonhos de {k}","{k}'s dreams","Los sueños de {k}"],
  dreams_p:["Escolher um objetivo dá sentido a cada euro poupado.","Choosing a goal gives meaning to every euro saved.","Elegir un objetivo da sentido a cada euro ahorrado."],
  bought_tag:["Comprado","Bought","Comprado"], bought_txt:["Sonho realizado com o dinheiro do cofre!","Dream fulfilled with the piggy bank money!","¡Sueño cumplido con el dinero de la hucha!"],
- dream_have:["Você já tem o dinheiro! Registre a retirada em «Retiradas».","You already have the money! Record the withdrawal under “Withdrawals”.","¡Ya tienes el dinero! Registra el retiro en «Retiros»."],
+ dream_have:["Você já tem o dinheiro! Anote o gasto em «Gastos» e escolha o sonho.","You already have the money! Record it under “Spending” and pick the dream.","¡Ya tienes el dinero! Anótalo en «Gastos» y elige el sueño."],
  dream_reach:["Você chega lá em {0} (faltam {1})","You'll get there in {0} ({1} to go)","Llegas en {0} (faltan {1})"],
  dream_no:["Com este plano não chega em 12 meses. Faltam {0} no fim do ano.","At this pace it won't be enough in 12 months. {0} short at year end.","Con este plan no alcanza en 12 meses. Faltan {0} a fin de año."],
  remove:["remover","remove","quitar"],
@@ -317,21 +317,21 @@ const D = {
  dream_name_ph:["O que você quer comprar?","What do you want to buy?","¿Qué quieres comprar?"], price_ph:["Preço (€)","Price (€)","Precio (€)"],
  add_dream:["Adicionar sonho","Add dream","Añadir sueño"], dream_added:["Sonho adicionado","Dream added","Sueño añadido"], dream_aria:["Nome do sonho","Dream name","Nombre del sueño"],
  dream_tip:["Dica para conversar: o que é uma <b>necessidade</b> e o que é um <b>desejo</b>? Um sonho grande pode merecer esperar alguns meses.","Conversation tip: what is a <b>need</b> and what is a <b>want</b>? A big dream may be worth waiting a few months for.","Idea para conversar: ¿qué es una <b>necesidad</b> y qué es un <b>deseo</b>? Un sueño grande puede merecer esperar unos meses."],
- wd_h:["Retiradas do cofre","Piggy bank withdrawals","Retiros de la hucha"],
- wd_p:["Quando o dinheiro poupado é usado, registre aqui para o saldo continuar certo.","When saved money is spent, record it here so the balance stays right.","Cuando se usa el dinero ahorrado, regístralo aquí para que el saldo siga correcto."],
- wd_avail:["Disponível no cofre","Available in the piggy bank","Disponible en la hucha"], wd_avail_p:["Saldo atual, já descontadas as retiradas.","Current balance, after withdrawals.","Saldo actual, ya descontados los retiros."],
- wd_cost_h:["O custo de retirar","The cost of withdrawing","El costo de retirar"],
- wd_cost:["Você já retirou <b>{0}</b>. Isso reduz o saldo final em <b>{1}</b>: {0} que saíram e <b>{2}</b> de juros e bônus que esse dinheiro ainda renderia.","You have withdrawn <b>{0}</b> so far. That lowers the final balance by <b>{1}</b>: {0} that left and <b>{2}</b> of interest and bonus that money would still have earned.","Ya retiraste <b>{0}</b>. Eso reduce el saldo final en <b>{1}</b>: {0} que salieron y <b>{2}</b> de intereses y bono que ese dinero aún habría generado."],
- wd_cost_none:["Nenhuma retirada até agora. O dinheiro que fica no cofre continua rendendo juros e bônus.","No withdrawals so far. Money left in the piggy bank keeps earning interest and bonus.","Ningún retiro hasta ahora. El dinero que queda en la hucha sigue generando intereses y bono."],
- wd_form_h:["Registrar retirada","Record a withdrawal","Registrar retiro"],
- wd_form_p:["A retirada é descontada no início do mês escolhido, antes dos juros e do bônus. Se for para um sonho, ele fica marcado como comprado.","The withdrawal comes out at the start of the chosen month, before interest and bonus. If it's for a dream, it's marked as bought.","El retiro se descuenta al inicio del mes elegido, antes de los intereses y el bono. Si es para un sueño, queda marcado como comprado."],
- wd_amt:["Valor (€)","Amount (€)","Importe (€)"], wd_for:["Para quê?","What for?","¿Para qué?"], wd_nogoal:["Sem sonho específico","No specific dream","Sin sueño concreto"],
- wd_submit:["Registrar retirada","Record withdrawal","Registrar retiro"], wd_done:["Retirada registrada","Withdrawal recorded","Retiro registrado"],
- wd_aria_amt:["Valor da retirada","Withdrawal amount","Importe del retiro"], wd_aria_month:["Mês da retirada","Withdrawal month","Mes del retiro"], wd_aria_note:["Motivo","Reason","Motivo"], wd_aria_goal:["Sonho","Dream","Sueño"],
- wd_kid:["Quer usar o dinheiro do cofre? Converse com o {d}, que registra a retirada aqui.","Want to use the piggy bank money? Talk to your {d}, who records the withdrawal here.","¿Quieres usar el dinero de la hucha? Habla con tu {d}, que registra el retiro aquí."],
- wd_hist:["Histórico","History","Historial"], wd_none:["Nenhuma retirada registrada.","No withdrawals recorded.","Ningún retiro registrado."],
- wd_default:["Retirada","Withdrawal","Retiro"], wd_for_dream:["para o sonho «{0}»","for the dream “{0}”","para el sueño «{0}»"], undo:["desfazer","undo","deshacer"],
- wd_insuff:["Saldo insuficiente em {0}: {1}","Not enough balance in {0}: {1}","Saldo insuficiente en {0}: {1}"],
+
+
+ wd_avail:["Disponível no cofre","Available in the piggy bank","Disponible en la hucha"], wd_avail_p:["Saldo atual, já descontados os gastos.","Current balance, after spending.","Saldo actual, ya descontados los gastos."],
+ wd_cost_h:["O custo de gastar do cofre","The cost of spending from the piggy bank","El costo de gastar de la hucha"],
+ wd_cost:["Você já gastou <b>{0}</b> do cofre. Isso reduz o saldo final em <b>{1}</b>: {0} que saíram e <b>{2}</b> de juros e bônus que esse dinheiro ainda renderia.","You have spent <b>{0}</b> from the piggy bank. That lowers the final balance by <b>{1}</b>: {0} that left and <b>{2}</b> of interest and bonus that money would still have earned.","Ya gastaste <b>{0}</b> de la hucha. Eso reduce el saldo final en <b>{1}</b>: {0} que salieron y <b>{2}</b> de intereses y bono que ese dinero aún habría generado."],
+ wd_cost_none:["Nenhum gasto até agora. O dinheiro que fica no cofre continua rendendo juros e bônus.","No spending so far. Money left in the piggy bank keeps earning interest and bonus.","Ningún gasto hasta ahora. El dinero que queda en la hucha sigue generando intereses y bono."],
+
+
+ wd_amt:["Valor (€)","Amount (€)","Importe (€)"], wd_nogoal:["Não é para um sonho","Not for a dream","No es para un sueño"],
+
+ wd_aria_goal:["Sonho","Dream","Sueño"],
+
+
+ wd_for_dream:["para o sonho «{0}»","for the dream “{0}”","para el sueño «{0}»"], undo:["desfazer","undo","deshacer"],
+
  sim_h:["E se eu poupar…?","What if I save…?","¿Y si ahorro…?"],
  sim_p:["Mexa no controle e veja o que acontece ao fim de 12 meses. Não altera o plano.","Move the slider and see what happens after 12 months. It doesn't change the plan.","Mueve el control y mira qué pasa al cabo de 12 meses. No cambia el plan."],
  sim_label:["Eu poupo por mês:","I save per month:","Ahorro al mes:"],
@@ -380,7 +380,7 @@ const D = {
  wipe_confirm:["Apagar todos os dados e recomeçar? Isto não pode ser desfeito.","Erase all data and start over? This cannot be undone.","¿Borrar todos los datos y empezar de nuevo? No se puede deshacer."],
  t_gastos:["Gastos","Spending","Gastos"],
  sp_h:["Gastos do mês","Spending by month","Gastos del mes"],
- sp_p:["Anote o que foi comprado. Cada gasto é descontado do cofre, e assim fica fácil ver para onde o dinheiro vai.","Note what was bought. Each expense is taken out of the piggy bank, so it's easy to see where the money goes.","Anota lo que se compró. Cada gasto se descuenta de la hucha, así es fácil ver adónde va el dinero."],
+ sp_p:["Anote o que foi comprado. Cada gasto é descontado do cofre no início do mês escolhido. Se for para um sonho, escolha o sonho: ele fica marcado como comprado.","Note what was bought. Each expense comes out of the piggy bank at the start of the chosen month. If it's for a dream, pick the dream: it gets marked as bought.","Anota lo que se compró. Cada gasto se descuenta de la hucha al inicio del mes elegido. Si es para un sueño, elige el sueño: queda marcado como comprado."],
  sp_month:["Mês","Month","Mes"], sp_plan:["Para gastar no mês","To spend this month","Para gastar en el mes"], sp_logged:["Já anotado","Logged so far","Ya anotado"], sp_left:["Ainda disponível","Still available","Aún disponible"],
  sp_over:["Passou {0} do previsto para gastar neste mês.","You went {0} over the spending plan this month.","Te pasaste {0} de lo previsto para gastar este mes."],
  sp_ok:["Dentro do previsto. Continue assim!","Within plan. Keep it up!","Dentro de lo previsto. ¡Sigue así!"],
@@ -402,7 +402,7 @@ const D = {
  b_dream:["Sonho realizado","Dream come true","Sueño cumplido"], b_dream_d:["Compre um sonho com o dinheiro do cofre.","Buy a dream with piggy bank money.","Compra un sueño con el dinero de la hucha."],
  b_budget:["Gasto sob controle","Spending under control","Gasto bajo control"], b_budget_d:["Anote os gastos de um mês sem passar do previsto.","Log a month's spending without going over plan.","Anota los gastos de un mes sin pasarte de lo previsto."],
  b_tracker:["Detetive dos gastos","Spending detective","Detective de gastos"], b_tracker_d:["Anote 10 gastos.","Log 10 expenses.","Anota 10 gastos."],
- b_patient:["Paciência de ouro","Golden patience","Paciencia de oro"], b_patient_d:["Confirme 6 meses sem fazer retiradas.","Confirm 6 months without any withdrawals.","Confirma 6 meses sin hacer retiros."],
+ b_patient:["Paciência de ouro","Golden patience","Paciencia de oro"], b_patient_d:["Confirme 6 meses sem gastar nada do cofre.","Confirm 6 months without spending from the piggy bank.","Confirma 6 meses sin gastar nada de la hucha."],
  b_year:["Ano completo","Full year","Año completo"], b_year_d:["Confirme os 12 meses.","Confirm all 12 months.","Confirma los 12 meses."],
  ct_h:["Quanto tempo leva?","How long will it take?","¿Cuánto tarda?"],
  ct_p:["Digite o preço do que você quer e veja em quanto tempo chega lá, poupando como no plano.","Type the price of what you want and see how long it takes, saving as in the plan.","Escribe el precio de lo que quieres y mira cuánto tardas, ahorrando como en el plan."],
@@ -416,7 +416,7 @@ const D = {
  ny_p:["Os 12 meses chegaram ao fim. Comece um novo ano: o saldo final de {0} vira o saldo inicial e os meses voltam a zero.","The 12 months are over. Start a new year: the final balance of {0} becomes the opening balance and the months reset.","Los 12 meses terminaron. Empieza un nuevo año: el saldo final de {0} pasa a ser el saldo inicial y los meses vuelven a cero."],
  ny_kid:["Os 12 meses chegaram ao fim! Peça ao {d} para começar o novo ano e o seu cofre continua de onde parou.","The 12 months are over! Ask your {d} to start the new year and your piggy bank carries on where it stopped.","¡Los 12 meses terminaron! Pídele a tu {d} que empiece el nuevo año y tu hucha sigue donde se quedó."],
  ny_btn:["Começar novo ano","Start new year","Empezar nuevo año"],
- ny_confirm:["Começar um novo ano? O ano atual vai para o histórico e o saldo final de {0} passa para o novo ano. As retiradas e os gastos anotados também voltam a zero.","Start a new year? The current year goes to the history and the final balance of {0} carries over. Withdrawals and logged expenses also reset.","¿Empezar un nuevo año? El año actual pasa al historial y el saldo final de {0} se traslada. Los retiros y los gastos anotados también se reinician."],
+ ny_confirm:["Começar um novo ano? O ano atual vai para o histórico e o saldo final de {0} passa para o novo ano. Os gastos anotados também voltam a zero.","Start a new year? The current year goes to the history and the final balance of {0} carries over. Logged expenses also reset.","¿Empezar un nuevo año? El año actual pasa al historial y el saldo final de {0} se traslada. Los gastos anotados también se reinician."],
  ny_unconf:[" Há {0} mês(es) ainda sem confirmar; eles contam como previstos."," {0} month(s) are still unconfirmed; they count as forecast."," Hay {0} mes(es) sin confirmar; cuentan como previstos."],
  ny_done:["Novo ano começado: {0}","New year started: {0}","Nuevo año empezado: {0}"],
  di_bad_h:["Não consegui ler seus dados salvos","I couldn't read your saved data","No pude leer tus datos guardados"],
@@ -447,7 +447,7 @@ const D = {
  bk_xlsx:["Exportar para Excel","Export to Excel","Exportar a Excel"],
  bk_xlsx_h:["O arquivo Excel (.xlsx) serve para consultar, imprimir e compartilhar, e também restaura o app (a restauração usa uma aba oculta «_backup»: não apague nem edite). Mudar números nas outras abas não altera o app.","The Excel file (.xlsx) is for viewing, printing and sharing, and it also restores the app (restoring uses a hidden “_backup” sheet: don't delete or edit it). Changing numbers in the other sheets does not change the app.","El archivo Excel (.xlsx) sirve para consultar, imprimir y compartir, y también restaura la app (la restauración usa una hoja oculta «_backup»: no la borres ni la edites). Cambiar números en las otras hojas no cambia la app."],
  xl_summary:["Resumo","Summary","Resumen"], xl_name:["Nome","Name","Nombre"], xl_now:["Saldo agora","Balance now","Saldo ahora"], xl_fc:["Previsão em 12 meses","12-month forecast","Previsión en 12 meses"],
- xl_confirmed:["Meses confirmados","Months confirmed","Meses confirmados"], xl_exp:["Gastos","Spending","Gastos"], xl_wd:["Retiradas","Withdrawals","Retiros"],
+ xl_confirmed:["Meses confirmados","Months confirmed","Meses confirmados"], xl_exp:["Gastos","Spending","Gastos"],
  xl_cat:["Categoria","Category","Categoría"], xl_desc:["Descrição","Description","Descripción"], xl_amount:["Valor (€)","Amount (€)","Importe (€)"], xl_dream:["Sonho","Dream","Sueño"],
  imp_noxl:["Esta planilha não tem o backup do SuperPiggy. Use um arquivo gerado por «Exportar para Excel» (versão mais recente) ou o .json.","This spreadsheet has no SuperPiggy backup. Use a file made by “Export to Excel” (latest version) or the .json.","Esta hoja no tiene la copia de SuperPiggy. Usa un archivo hecho con «Exportar a Excel» (última versión) o el .json."],
  th_gift:["Presentes","Gifts","Regalos"],
@@ -501,7 +501,7 @@ const D = {
  pj_end:["Saldo final do cofre","Final piggy bank balance","Saldo final de la hucha"],
  pj_end_p:["Poupança + bônus + {0} de juros do banco, que não saem do seu bolso.","Savings + bonus + {0} of bank interest, which doesn't come from your pocket.","Ahorro + bono + {0} de intereses del banco, que no salen de tu bolsillo."],
  pj_th_year:["Ano","Year","Año"], pj_th_cost:["Custo para você","Cost to you","Costo para ti"], pj_year_n:["Ano {0}","Year {0}","Año {0}"],
- pj_note:["Considera que não haverá retiradas e que os valores se mantêm, exceto pelo reajuste anual. O saldo inicial do cofre é o do plano.","Assumes no withdrawals and that amounts stay the same apart from the yearly increase. The starting balance is the plan's.","Supone que no habrá retiros y que los importes se mantienen salvo el aumento anual. El saldo inicial es el del plan."],
+ pj_note:["Considera que não haverá gastos do cofre e que os valores se mantêm, exceto pelo reajuste anual. O saldo inicial do cofre é o do plano.","Assumes no spending from the piggy bank and that amounts stay the same apart from the yearly increase. The starting balance is the plan's.","Supone que no habrá gastos de la hucha y que los importes se mantienen salvo el aumento anual. El saldo inicial es el del plan."],
  cat_h:["Suas categorias de gasto","Your spending categories","Tus categorías de gasto"],
  cat_hint:["Crie tipos de gasto do seu jeito: livros, passeios, cabelo…","Create your own types of spending: books, outings, haircut…","Crea tus propios tipos de gasto: libros, paseos, peluquería…"],
  cat_ph:["Nova categoria (ex.: Livros)","New category (e.g. Books)","Nueva categoría (p. ej.: Libros)"], cat_create:["Criar categoria","Create category","Crear categoría"],
@@ -516,7 +516,7 @@ const D = {
  b_dream_e:["Um sonho comprado com o dinheiro do cofre!","A dream bought with piggy bank money!","¡Un sueño comprado con el dinero de la hucha!"],
  b_budget_e:["Um mês de gastos dentro do previsto!","A month of spending within plan!","¡Un mes de gastos dentro de lo previsto!"],
  b_tracker_e:["10 gastos anotados!","10 expenses logged!","¡10 gastos anotados!"],
- b_patient_e:["6 meses confirmados sem retiradas!","6 months confirmed without withdrawals!","¡6 meses confirmados sin retiros!"],
+ b_patient_e:["6 meses confirmados sem gastos!","6 months confirmed without spending!","¡6 meses confirmados sin gastos!"],
  b_year_e:["Os 12 meses confirmados!","All 12 months confirmed!","¡Los 12 meses confirmados!"],
  cv_enter:["Entrar","Enter","Entrar"],
  cv_set:["Mostrar a capa animada ao abrir o app","Show the animated cover when opening the app","Mostrar la portada animada al abrir la app"],
@@ -543,12 +543,20 @@ const DEFAULTS = {
 };
 const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","start","months","goals","withdrawals","expenses","gifts","seen","years","raise","cats","btnFilha","cFilha"];
 const pickKid = o => { const r = {}; CHILD_KEYS.forEach(k=>{ r[k] = structuredClone(o[k]); }); return r; };
+/* as antigas «retiradas» viram gastos (com o sonho, se houver) */
+function migrateWd(r){
+  if(Array.isArray(r.withdrawals) && r.withdrawals.length){
+    r.expenses = (r.expenses||[]).concat(r.withdrawals.map(w=>({id:w.id, i:w.i, amount:w.amount, cat:"other", note:w.note||"", goal:w.goal||null})));
+  }
+  r.withdrawals = []; return r;
+}
 function normalize(o){
   const s = Object.assign(structuredClone(DEFAULTS), o);
+  migrateWd(s);
   if(!Array.isArray(s.children) || !s.children.length){ s.children = [pickKid(s)]; s.cur = 0; }
   s.cur = Math.min(Math.max(0, s.cur|0), s.children.length-1);
   const kd = pickKid(DEFAULTS);
-  s.children = s.children.map((c,i)=>Object.assign(structuredClone(kd), c, {kidId: c.kidId || "k"+(i+1)}));
+  s.children = s.children.map((c,i)=>migrateWd(Object.assign(structuredClone(kd), c, {kidId: c.kidId || "k"+(i+1)})));
   Object.assign(s, structuredClone(s.children[s.cur]));
   return s;
 }
@@ -601,7 +609,7 @@ function calc(s, forceSaved, extra){
   let bal = s.initial, cum = s.initial, gbal = 0;
   const rows = [];
   let tot = {received:0, saved:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
-  const wd = s.withdrawals || [], gf = (s.gifts || []).concat(extra || []);
+  const gf = (s.gifts || []).concat(extra || []);
   for(let i=0;i<12;i++){
     const o = (forceSaved==null && s.months[i]) || {};
     const received = o.received ?? s.mesada;
@@ -610,8 +618,7 @@ function calc(s, forceSaved, extra){
     const spent = received - saved;
     /* todo gasto anotado no mês sai do cofre */
     const over = (s.expenses||[]).filter(e=>e.i===i).reduce((a,e)=>a+e.amount,0);
-    const wreq = wd.filter(w=>w.i===i).reduce((a,w)=>a+w.amount,0);
-    const open0 = Math.max(0, bal - wreq), overNow = Math.min(over, open0), rem = over - overNow;
+    const open0 = bal, overNow = Math.min(over, open0), rem = over - overNow;
     const open = open0 - overNow, withdrawn = bal - open;
     if(bal > 0) gbal *= open / bal;
     bal = open;
@@ -674,7 +681,7 @@ function removeCurKid(){
   syncKid(); S.children.splice(S.cur,1); S.cur = Math.min(S.cur, S.children.length-1);
   Object.assign(S, structuredClone(S.children[S.cur])); sim = null; spMonth = null; lastCat = null;
 }
-const boughtGoal = id => (S.withdrawals||[]).some(w=>w.goal===id);
+const boughtGoal = id => (S.expenses||[]).some(e=>e.goal===id);
 const newId = () => Date.now()*1000 + Math.floor(Math.random()*1000);
 
 function status(){
@@ -793,7 +800,7 @@ function chart(c){
 }
 
 /* ---------- vistas ---------- */
-const TABS = [["inicio","t_inicio"],["familia","t_familia"],["meses","t_meses"],["sonhos","t_sonhos"],["gastos","t_gastos"],["retiradas","t_retiradas"],["proj","t_proj"],["simulador","t_sim"],["aprender","t_aprender"],["ajustes","t_ajustes"]];
+const TABS = [["inicio","t_inicio"],["familia","t_familia"],["meses","t_meses"],["sonhos","t_sonhos"],["gastos","t_gastos"],["proj","t_proj"],["simulador","t_sim"],["aprender","t_aprender"],["ajustes","t_ajustes"]];
 
 function viewInicio(){
   const st = status(), c = st.c, p = c.final>0 ? st.now/c.final : 0;
@@ -939,36 +946,6 @@ function viewSonhos(){
   <div class="note stack">${t("dream_tip")}</div>`;
 }
 
-function viewRetiradas(){
-  const c = calc(S), st = status(), pai = isPai();
-  const wd = (S.withdrawals||[]).slice().sort((a,b)=>a.i-b.i);
-  const total = c.tot.withdrawn;
-  const without = calc({...S, withdrawals:[]}).final;
-  const lost = Math.max(0, without - c.final - total);
-  const ci = Math.max(0, Math.min(11, currentIdx()));
-  const free = S.goals.filter(g=>!boughtGoal(g.id));
-  const list = wd.map(w=>{
-    const g = S.goals.find(x=>x.id===w.goal);
-    return `<div class="goal"><div><h4>${esc(w.note||t("wd_default"))}</h4><div class="when">${monthLong(w.i)}${g?" · "+t("wd_for_dream", esc(g.name)):""}</div></div>
-      <div class="price">−${money(w.amount)}${pai?`<br><button class="x" data-act="delwd" data-id="${w.id}">${t("undo")}</button>`:""}</div></div>`;
-  }).join("");
-  const form = pai ? `<form class="addgoal" id="wdForm">
-      <input type="number" id="wAmt" placeholder="${esc(t("wd_amt"))}" min="0.01" step="0.01" required aria-label="${esc(t("wd_aria_amt"))}">
-      <select id="wMonth" aria-label="${esc(t("wd_aria_month"))}">${c.rows.map(r=>`<option value="${r.i}" ${r.i===ci?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select>
-      <input type="text" id="wNote" placeholder="${esc(t("wd_for"))}" maxlength="60" aria-label="${esc(t("wd_aria_note"))}">
-      <select id="wGoal" aria-label="${esc(t("wd_aria_goal"))}"><option value="">${t("wd_nogoal")}</option>${free.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
-      <button class="btn coral" type="submit">${t("wd_submit")}</button></form>`
-    : `<p class="sub" style="margin-top:14px">${t("wd_kid")}</p>`;
-  const cost = total>0 ? t("wd_cost", money(total), money(without-c.final), money(lost)) : t("wd_cost_none");
-  return `
-  <div class="sectionhead"><div><h2>${t("wd_h")}</h2><p>${t("wd_p")}</p></div></div>
-  <div class="grid2" style="margin-top:0">
-    <div class="card balance"><h3>${t("wd_avail")}</h3><div class="big">${money(st.now)}</div><div class="meta">${t("wd_avail_p")}</div></div>
-    <div class="card"><h3>${t("wd_cost_h")}</h3><p class="sub">${cost}</p></div>
-  </div>
-  <div class="card stack"><h3>${t("wd_form_h")}</h3><p class="sub">${t("wd_form_p")}</p>${form}</div>
-  <div class="card stack"><h3>${t("wd_hist")}</h3>${list || `<div class="empty">${t("wd_none")}</div>`}</div>`;
-}
 
 function viewSimulador(){
   if(sim==null) sim = S.save;
@@ -1159,10 +1136,7 @@ function exportXlsx(){
     rows.push([H(t("total")), cc.tot.received, cc.tot.gifts, cc.tot.saved, cc.tot.spent, cc.tot.interest, cc.tot.bonus, cc.tot.withdrawn, cc.final, ""]);
     rows.push([]); rows.push([H(t("xl_exp"))]);
     rows.push([H(t("th_month")),H(t("xl_cat")),H(t("xl_desc")),H(t("xl_amount"))]);
-    (rec.expenses||[]).slice().sort((a,b)=>a.i-b.i).forEach(e=>rows.push([mlabel(rec,e.i), catNm(rec,e.cat), e.note||"", e.amount]));
-    rows.push([]); rows.push([H(t("xl_wd"))]);
-    rows.push([H(t("th_month")),H(t("xl_dream")),H(t("xl_desc")),H(t("xl_amount"))]);
-    (rec.withdrawals||[]).slice().sort((a,b)=>a.i-b.i).forEach(w=>{ const g = (rec.goals||[]).find(x=>x.id===w.goal); rows.push([mlabel(rec,w.i), g ? g.name : "", w.note||"", w.amount]); });
+    (rec.expenses||[]).slice().sort((a,b)=>a.i-b.i).forEach(e=>{ const g = e.goal ? (rec.goals||[]).find(x=>x.id===e.goal) : null; rows.push([mlabel(rec,e.i), catNm(rec,e.cat), (e.note||"") + (g && e.note!==g.name ? (e.note?" · ":"") + g.name : ""), e.amount]); });
     rows.push([]); rows.push([H(t("gf_h"))]);
     rows.push([H(t("th_month")),H(t("xl_name")),H(t("xl_desc")),H(t("xl_amount"))]);
     (rec.gifts||[]).slice().sort((a,b)=>a.i-b.i).forEach(g=>rows.push([mlabel(rec,g.i), g.from||"", g.vault===false ? t("gf_spend") : t("gf_in_vault"), g.amount]));
@@ -1298,7 +1272,7 @@ function viewFamilia(){
     const rec = kidRec(c.kidId), cc = calc(rec);
     let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
     const nx = last + 1, now = nx < 12 ? cc.rows[nx].open + cc.rows[nx].giftV : cc.rows[last].bal;
-    const bought = id => (rec.withdrawals||[]).some(w=>w.goal===id);
+    const bought = id => (rec.expenses||[]).some(e=>e.goal===id);
     const goal = (rec.goals||[]).filter(g=>!bought(g.id)).sort((a,b)=>a.price-b.price)[0];
     return {i, rec, cc, now, doneN:cc.rows.filter(r=>r.done).length, goal, color: colF || rec.cFilha};
   });
@@ -1442,7 +1416,10 @@ const catList = () => CATS.map(k=>({id:k, name:t("cat_"+k), own:false})).concat(
 const catOf = e => catList().some(c=>c.id===e.cat) ? e.cat : "other";
 const catName = id => (catList().find(c=>c.id===id) || {name:t("cat_other")}).name;
 function viewGastos(){
-  const c = calc(S), ci = Math.max(0, Math.min(11, currentIdx()));
+  const c = calc(S), ci = Math.max(0, Math.min(11, currentIdx())), st = status(), pai = isPai();
+  const totalOut = c.tot.withdrawn, without = calc({...S, expenses:[]}).final, lostGain = Math.max(0, without - c.final - totalOut);
+  const freeGoals = S.goals.filter(g=>!boughtGoal(g.id));
+  const costTxt = totalOut>0 ? t("wd_cost", money(totalOut), money(without-c.final), money(lostGain)) : t("wd_cost_none");
   const m = spMonth ?? ci, row = c.rows[m];
   const ex = S.expenses || [], mine = ex.filter(e=>e.i===m);
   const logged = mine.reduce((a,e)=>a+e.amount,0), left = row.spent - logged;
@@ -1451,11 +1428,15 @@ function viewGastos(){
     return sm.map(x=>`<div class="hbar" style="grid-template-columns:140px 1fr 90px"><span>${x.c.name}</span><div class="bar coral"><i style="width:${x.v/top*100}%"></i></div><b>${money(x.v)}</b></div>`).join("");
   };
   const msg = logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
-  const list = mine.map(e=>`<div class="goal"><div><h4>${e.note ? esc(e.note) : catName(catOf(e))}</h4><div class="when">${catName(catOf(e))}</div></div>
-      <div class="price">${money(e.amount)}<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button></div></div>`).join("");
+  const list = mine.map(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; return `<div class="goal"><div><h4>${e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))}</h4><div class="when">${catName(catOf(e))}${gl ? " · " + t("wd_for_dream", esc(gl.name)) : ""}</div></div>
+      <div class="price">${money(e.amount)}<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button></div></div>`; }).join("");
   return `
   <div class="sectionhead"><div><h2>${t("sp_h")}</h2><p>${t("sp_p")}</p></div>
     <label class="f" style="min-width:210px">${t("sp_month")}<select data-sp="1" aria-label="${esc(t("sp_month_aria"))}">${c.rows.map(r=>`<option value="${r.i}" ${r.i===m?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select></label></div>
+  <div class="grid2" style="margin-top:0">
+    <div class="card balance"><h3>${t("wd_avail")}</h3><div class="big">${money(st.now)}</div><div class="meta">${t("wd_avail_p")}</div></div>
+    <div class="card"><h3>${t("wd_cost_h")}</h3><p class="sub">${costTxt}</p></div>
+  </div>
   <div class="pillrow" style="margin-top:0">
     <div class="pill coral"><b>${money(row.spent)}</b><span>${t("sp_plan")}</span></div>
     <div class="pill gold"><b>${money(logged)}</b><span>${t("sp_logged")}</span></div>
@@ -1468,6 +1449,7 @@ function viewGastos(){
       <input type="number" id="eAmt" placeholder="${esc(t("wd_amt"))}" min="0.01" step="0.01" required aria-label="${esc(t("wd_amt"))}">
       <select id="eCat" aria-label="${esc(t("sp_cat_aria"))}">${catList().map(c=>`<option value="${c.id}" ${c.id===lastCat?"selected":""}>${c.name}</option>`).join("")}</select>
       <input type="text" id="eNote" placeholder="${esc(t("sp_note"))}" maxlength="60" aria-label="${esc(t("sp_note"))}">
+      ${pai && freeGoals.length ? `<select id="eGoal" aria-label="${esc(t("wd_aria_goal"))}"><option value="">${t("wd_nogoal")}</option>${freeGoals.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>` : ""}
       <button class="btn coral" type="submit">${t("sp_add")}</button>
     </form></div>
   <div class="card stack"><h3>${t("cat_h")}</h3><p class="sub">${t("cat_hint")}</p>
@@ -1493,7 +1475,7 @@ function badges(){
     {id:"first", ok:done.length>=1, g:"1"}, {id:"streak", ok:best>=3, g:"3×"},
     {id:"100", ok:st.now>=100, g:"100"}, {id:"500", ok:st.now>=500, g:"500"},
     {id:"dream", ok:S.goals.some(g=>boughtGoal(g.id)), g:"★"}, {id:"budget", ok:budget, g:"✓"},
-    {id:"tracker", ok:ex.length>=10, g:"10"}, {id:"patient", ok:done.length>=6 && (S.withdrawals||[]).length===0, g:"6"},
+    {id:"tracker", ok:ex.length>=10, g:"10"}, {id:"patient", ok:done.length>=6 && (S.expenses||[]).length===0, g:"6"},
     {id:"year", ok:done.length===12, g:"12"}
   ];
 }
@@ -1535,7 +1517,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.3";
+const APP_VERSION = "2026-12-05.4";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1562,7 +1544,6 @@ const ICON = {
   meses:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   sonhos:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   gastos:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2"/>',
-  retiradas:'<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
   proj:'<path d="M5 20v-7M12 20V5M19 20v-10"/>',
   familia:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/>',
   simulador:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
@@ -1572,7 +1553,7 @@ const ICON = {
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const MAIN_TABS = ["inicio","meses","gastos","sonhos"];
 const tabLabel = k => t(Object.fromEntries(TABS)[k]);
-function moreTabs(){ return ["retiradas","simulador","aprender","ajustes"]; }
+function moreTabs(){ return ["simulador","aprender","ajustes"]; }
 function dadTabs(){ return ["familia","proj"].filter(tabOk); }
 function renderTabbar(){
   const inMore = !MAIN_TABS.includes(tab);
@@ -1743,7 +1724,7 @@ function render(){
   const issue = !dataIssue ? "" : dataIssue==="corrupt"
     ? `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_bad_h")}</b><p style="margin:6px 0 12px">${t("di_bad_p")}</p><div class="row"><button class="btn" data-act="restorefile">${t("di_restore")}</button><button class="btn ghost" data-act="dismississue">${t("di_fresh")}</button></div></div>`
     : `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_none_h")}</b><p style="margin:6px 0 12px">${t("di_none_p")}</p><div class="row"><button class="btn ghost" data-act="dismississue">${t("di_ok")}</button></div></div>`;
-  document.getElementById("view").innerHTML = issue + {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,retiradas:viewRetiradas,gastos:viewGastos,proj:viewProj,familia:viewFamilia,simulador:viewSimulador,aprender:viewAprender,ajustes:viewAjustes}[tab]();
+  document.getElementById("view").innerHTML = issue + {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,gastos:viewGastos,proj:viewProj,familia:viewFamilia,simulador:viewSimulador,aprender:viewAprender,ajustes:viewAjustes}[tab]();
   document.title = t("title");
   bind();
   checkBadges();
@@ -1774,17 +1755,6 @@ function bind(){
     const by = document.getElementById("gBy").value;
     S.goals.push({id:newId(), name, price, by: by===""?null:+by}); save(); render(); toast(t("dream_added"));
   });
-  const wf = document.getElementById("wdForm");
-  if(wf) wf.addEventListener("submit", e=>{
-    e.preventDefault();
-    const amt = parseFloat(document.getElementById("wAmt").value), i = +document.getElementById("wMonth").value;
-    if(!(amt>0)) return;
-    const avail = calc(S).rows[i].open;
-    if(amt > avail + 0.005){ toast(t("wd_insuff", monthLong(i), money(avail))); return; }
-    const gv = document.getElementById("wGoal").value;
-    S.withdrawals.push({id:newId(), i, amount:amt, note:document.getElementById("wNote").value.trim(), goal:gv?+gv:null});
-    save(); render(); toast(t("wd_done"));
-  });
   const kf = document.getElementById("kidForm");
   if(kf) kf.addEventListener("submit", e=>{
     e.preventDefault();
@@ -1814,7 +1784,8 @@ function bind(){
     e.preventDefault();
     const amt = parseFloat(document.getElementById("eAmt").value);
     if(!(amt>0)) return;
-    S.expenses.push({id:newId(), i:spMonth ?? Math.max(0,Math.min(11,currentIdx())), cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim()});
+    const gsel = document.getElementById("eGoal"), gid = gsel && gsel.value ? +gsel.value : null, gl = gid ? S.goals.find(x=>x.id===gid) : null;
+    S.expenses.push({id:newId(), i:spMonth ?? Math.max(0,Math.min(11,currentIdx())), cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim() || (gl ? gl.name : ""), goal:gid});
     save(); render(); toast(t("sp_added"));
   });
   const ec = document.getElementById("eCat");
@@ -1858,7 +1829,6 @@ document.addEventListener("click", e=>{
   else if(a==="delcat"){ withUndo(t("rm_done"), ()=>{ S.cats = S.cats.filter(c=>c.id!==el.dataset.id); if(lastCat===el.dataset.id) lastCat=null; }); }
   else if(a==="delex"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
   else if(a==="delgoal"){ withUndo(t("rm_done"), ()=>{ S.goals.splice(+el.dataset.k,1); }); }
-  else if(a==="delwd"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.withdrawals = S.withdrawals.filter(w=>w.id!==id); }); }
   else if(a==="theme"){
     S.theme = el.dataset.v;
     if(S.theme!=="custom"){ const th = THEMES[S.theme]; S.cPai = th[0]; S.cFilha = th[1]; S.children.forEach(c=>{ c.cFilha = th[1]; }); }
