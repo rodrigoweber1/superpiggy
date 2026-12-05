@@ -382,13 +382,13 @@ const D = {
  sp_h:["Gastos do mês","Spending by month","Gastos del mes"],
  sp_p:["Anote o que foi comprado com a parte das Coins que não foi poupada. Assim fica fácil ver para onde o dinheiro vai.","Note what was bought with the part of the allowance that wasn't saved. It makes it easy to see where the money goes.","Anota lo que se compró con la parte de la paga que no se ahorró. Así es fácil ver adónde va el dinero."],
  sp_month:["Mês","Month","Mes"], sp_plan:["Para gastar no mês","To spend this month","Para gastar en el mes"], sp_logged:["Já anotado","Logged so far","Ya anotado"], sp_left:["Ainda disponível","Still available","Aún disponible"],
- sp_over:["Passou {0} do previsto neste mês. Dá para compensar poupando um pouco mais no próximo.","You went {0} over plan this month. You can make up for it by saving a bit more next month.","Te pasaste {0} de lo previsto este mes. Puedes compensarlo ahorrando un poco más el próximo."],
+ sp_over:["Passou {0} do previsto neste mês. Esse valor foi descontado do cofre.","You went {0} over plan this month. That amount was taken out of the piggy bank.","Te pasaste {0} de lo previsto este mes. Ese importe se descontó de la hucha."],
  sp_ok:["Dentro do previsto. Continue assim!","Within plan. Keep it up!","Dentro de lo previsto. ¡Sigue así!"],
  sp_note:["O que comprou?","What did you buy?","¿Qué compraste?"], sp_add:["Anotar gasto","Add expense","Anotar gasto"], sp_added:["Gasto anotado","Expense added","Gasto anotado"],
  sp_cat_aria:["Categoria","Category","Categoría"], sp_month_aria:["Mês dos gastos","Month of spending","Mes de los gastos"],
  cat_snacks:["Doces e lanches","Snacks & treats","Dulces y meriendas"], cat_fun:["Jogos e diversão","Games & fun","Juegos y diversión"], cat_gifts:["Presentes","Gifts","Regalos"], cat_stuff:["Roupas e material","Clothes & supplies","Ropa y material"], cat_other:["Outros","Other","Otros"],
  sp_by_cat:["Por categoria · {0}","By category · {0}","Por categoría · {0}"], sp_year:["No ano todo","Whole year","Todo el año"], sp_list:["Gastos de {0}","Expenses in {0}","Gastos de {0}"], sp_none:["Nenhum gasto anotado neste mês.","No expenses logged this month.","Ningún gasto anotado este mes."],
- sp_tip:["O dinheiro gasto não sai do cofre: vem da parte das Coins que não foi poupada.","Spent money doesn't come out of the piggy bank: it comes from the part of the allowance you didn't save.","El dinero gastado no sale de la hucha: viene de la parte de la paga que no se ahorró."],
+ sp_tip:["O gasto sai primeiro da parte das Coins que não foi poupada. O que passar do previsto no mês é descontado do cofre.","Spending comes first from the part of the allowance you didn't save. Anything over the monthly plan is taken out of the piggy bank.","El gasto sale primero de la parte de la paga que no se ahorró. Lo que supere lo previsto del mes se descuenta de la hucha."],
  goal_by_none:["Sem prazo","No deadline","Sin plazo"], goal_by_aria:["Prazo do sonho","Dream deadline","Plazo del sueño"],
  goal_ok:["Prazo {0}: no ritmo, o plano chega a tempo.","Deadline {0}: on track, the plan gets there in time.","Plazo {0}: vas bien, el plan llega a tiempo."],
  goal_short:["Prazo {0}: faltam {1}. Para chegar a tempo, poupe cerca de {2} a mais por mês.","Deadline {0}: {1} short. To make it in time, save about {2} more each month.","Plazo {0}: faltan {1}. Para llegar a tiempo, ahorra unos {2} más cada mes."],
@@ -608,8 +608,11 @@ function calc(s, forceSaved, extra){
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
     const saved = Math.max(0, Math.min(want, received));
     const spent = received - saved;
+    /* o que passa do previsto para gastar no mês (as Coins não poupadas) sai do cofre */
+    const over = Math.max(0, (s.expenses||[]).filter(e=>e.i===i).reduce((a,e)=>a+e.amount,0) - spent);
     const wreq = wd.filter(w=>w.i===i).reduce((a,w)=>a+w.amount,0);
-    const open = Math.max(0, bal - wreq), withdrawn = bal - open;
+    const open0 = Math.max(0, bal - wreq), overNow = Math.min(over, open0), rem = over - overNow;
+    const open = open0 - overNow, withdrawn = bal - open;
     if(bal > 0) gbal *= open / bal;
     bal = open;
     /* a mesada entra no início do mês e rende juros desde o 1.º dia; o bônus é pago no fim do mês */
@@ -622,8 +625,9 @@ function calc(s, forceSaved, extra){
     const base = (s.bonusGifts===false && s.base!=="month") ? Math.max(0, base0 - gbal) : base0;
     const bonus = Math.min(s.bonusCap, s.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
+    bal -= Math.min(rem, bal); /* se o cofre estava vazio no começo do mês, desconta do que entrou */
     cum = Math.max(0, cum - withdrawn) + dep;
-    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, open, withdrawn, gift:gv+gx, giftV:gv, done:!!(s.months[i] && s.months[i].done)});
+    rows.push({i, received, saved, spent, interest, base, bonus, bal, cum, open, withdrawn, expV:over, gift:gv+gx, giftV:gv, done:!!(s.months[i] && s.months[i].done)});
     tot.gifts += gv + gx;
     tot.received+=received; tot.saved+=saved; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=withdrawn;
   }
@@ -1531,7 +1535,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.1";
+const APP_VERSION = "2026-12-05.2";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
