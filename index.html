@@ -193,7 +193,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .mc-grid input{width:100%;border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#FFFEFB;font-size:.92rem;min-width:0}
 @media (max-width:760px){.only-desk{display:none}.only-mob{display:block}}
 @media print{.only-mob{display:none!important}.only-desk{display:block!important}}
-.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:30;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:10px 12px 10px 18px;border-radius:99px;box-shadow:0 10px 30px -8px #0006;font-weight:700;max-width:calc(100vw - 24px);animation:slideup .35s cubic-bezier(.2,.9,.3,1) both}
+.updbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:20px;z-index:30;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:10px 12px 10px 18px;border-radius:99px;box-shadow:0 10px 30px -8px #0006;font-weight:700;max-width:calc(100vw - 24px);animation:slideup .35s cubic-bezier(.2,.9,.3,1) both}
 .updbar[hidden]{display:none}
 .updbar button{border:0;border-radius:99px;padding:8px 16px;font-weight:800;cursor:pointer}
 .updbar .go{background:var(--gold);color:#3A2A00}
@@ -1560,7 +1560,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.12";
+const APP_VERSION = "2026-12-05.13";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
