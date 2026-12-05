@@ -575,7 +575,7 @@ function normalize(o){
   if(!Array.isArray(s.children) || !s.children.length){ s.children = [pickKid(s)]; s.cur = 0; }
   s.cur = Math.min(Math.max(0, s.cur|0), s.children.length-1);
   const kd = pickKid(DEFAULTS);
-  s.children = s.children.map((c,i)=>migrateWd(Object.assign(structuredClone(kd), c, {kidId: c.kidId || "k"+(i+1)})));
+  s.children = s.children.map((c,i)=>freezeDone(migrateWd(Object.assign(structuredClone(kd), c, {kidId: c.kidId || "k"+(i+1)}))));
   Object.assign(s, structuredClone(s.children[s.cur]));
   return s;
 }
@@ -627,6 +627,14 @@ function applyTheme(){
 /* duração do plano em meses: 12, 24, 36, 48 ou 60 */
 const spanOf = s => Math.min(60, Math.max(12, Math.round((s.span||12)/12)*12));
 const NM = () => spanOf(S);
+/* meses confirmados guardam o que foi depositado: mudar o plano nos Ajustes não reescreve o passado */
+function freezeDone(r){
+  const ms = r.months || {}, idx = Object.keys(ms).filter(k=>ms[k] && ms[k].done);
+  if(!idx.length) return r;
+  const rows = calc(r).rows;
+  idx.forEach(k=>{ const m = ms[k], row = rows[k]; if(!row) return; if(m.received==null) m.received = row.received; if(m.saved==null) m.saved = row.saved; });
+  return r;
+}
 /* ---------- cálculo (espelha a planilha Excel) ---------- */
 function calc(s, forceSaved, extra){
   const r = Math.pow(1 + s.tae/100, 1/12) - 1;
@@ -1585,7 +1593,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.20";
+const APP_VERSION = "2026-12-05.21";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1835,6 +1843,7 @@ function bind(){
     e.preventDefault();
     const g = id => document.getElementById("s_"+id).value;
     const num = id => Math.max(0, parseFloat(g(id).replace(",",".")) || 0);
+    freezeDone(S);
     S.filha = g("filha").trim() || DEFAULTS.filha;
     S.mesada = num("mesada"); S.save = num("save"); S.bonusPct = num("bonusPct"); if(S.bonusPct > 100){ S.bonusPct = 100; toast(t("bpct_cap")); } S.bonusCap = num("bonusCap");
     if(S.save > S.mesada){ S.save = S.mesada; toast(t("save_cap", money(S.mesada))); }
@@ -1879,7 +1888,7 @@ document.addEventListener("click", e=>{
     /* confirmar = depositar o valor do plano; um «Poupado» que ficou em 0 por engano volta ao valor do plano */
     const m0 = Object.assign({}, S.months[i]);
     if(calc(S).rows[i].saved <= 0 && S.save > 0) delete m0.saved;
-    S.months[i] = Object.assign(m0, {done:true}); save(); render();
+    S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
     toast(t("toast_deposit", monthLong(i), money(calc(S).rows[i].saved))); }
   else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
