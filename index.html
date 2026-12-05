@@ -723,6 +723,8 @@ const kidRec = id => id===S.kidId ? S : S.children.find(c=>c.kidId===id);
 const KID_COLORS = ["#E8735A","#7B5CD6","#2E8BC0","#D99A00","#3E9B6B","#C2477B"];
 function switchKid(i){
   if(i===S.cur || !S.children[i]) return;
+  /* no modo filho, cada um só vê a própria conta: trocar de filho é coisa do pai */
+  if(!isPai()) return;
   syncKid(); S.cur = i; Object.assign(S, structuredClone(S.children[i]));
   sim = null; spMonth = null; lastCat = null; save(); render(); window.scrollTo({top:0});
 }
@@ -1599,7 +1601,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.24";
+const APP_VERSION = "2026-12-05.25";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1801,7 +1803,7 @@ function render(){
   const bp = document.getElementById("btnPai"), bf = document.getElementById("btnFilha");
   bp.textContent = S.btnPai || t("dad"); bf.textContent = kidLabel();
   bp.classList.toggle("on", isPai()); bf.classList.toggle("on", !isPai());
-  const kr = document.getElementById("kids"); kr.hidden = S.children.length < 2; kr.setAttribute("aria-label", t("kids_aria"));
+  const kr = document.getElementById("kids"); kr.hidden = S.children.length < 2 || !isPai(); kr.setAttribute("aria-label", t("kids_aria"));
   kr.innerHTML = S.children.map((c,i)=>`<button type="button" class="kid ${i===S.cur?"on":""}" data-act="switchkid" data-i="${i}" aria-pressed="${i===S.cur}">${esc(i===S.cur?S.filha:c.filha)}</button>`).join("");
   const issue = !dataIssue ? "" : dataIssue==="corrupt"
     ? `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_bad_h")}</b><p style="margin:6px 0 12px">${t("di_bad_p")}</p><div class="row"><button class="btn" data-act="restorefile">${t("di_restore")}</button><button class="btn ghost" data-act="dismississue">${t("di_fresh")}</button></div></div>`
