@@ -723,9 +723,9 @@ function status(){
   const c = calc(S);
   let last = -1; c.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
-  const now = vaultNow(S, c), confirmed = vaultNow(S, calc({...S, expenses:[]}));
+  const now = vaultNow(S, c), noExp = vaultNow(S, calc({...S, expenses:[]})), confirmed = nx > 0 ? c.rows[nx-1].bal : S.initial;
   const curK = Math.max(nx, Math.min(11, currentIdx()));
-  const spentOut = c.rows.filter(r=>r.i<=curK).reduce((a,r)=>a+r.withdrawn,0), lostGain = Math.max(0, confirmed - now - spentOut);
+  const spentOut = c.rows.filter(r=>r.i<=curK).reduce((a,r)=>a+r.withdrawn,0), lostGain = Math.max(0, noExp - now - spentOut);
   const done = c.rows.filter(r=>r.done);
   return {c, last, now, confirmed, spentOut, lostGain,
     bonusSoFar: done.reduce((a,r)=>a+r.bonus,0),
@@ -1577,7 +1577,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.17";
+const APP_VERSION = "2026-12-05.18";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
