@@ -481,6 +481,10 @@ const D = {
  cv_sound:["Som do porquinho na abertura","Piggy sound on the cover","Sonido del cerdito en la portada"],
  credits:["Créditos: som do porquinho «pig_idle3» do Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licença CC-BY 3.0.","Credits: piggy sound “pig_idle3” from the Pig SFX Pack by Vinrax (opengameart.org/content/pig-sfx-pack), CC-BY 3.0 license.","Créditos: sonido del cerdito «pig_idle3» del Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licencia CC-BY 3.0."],
  confirm_zero:["Em {0} o valor poupado está em € 0,00: nada vai para o cofre e as Coins de {1} contam como gasto. Confirmar mesmo assim?","For {0} the saved amount is € 0.00: nothing goes to the piggy bank and the {1} allowance counts as spending. Confirm anyway?","En {0} el importe ahorrado es € 0,00: nada va a la hucha y los {1} de paga cuentan como gasto. ¿Confirmar de todos modos?"],
+ bal_liquid:["Saldo líquido","Net balance","Saldo neto"], bal_conf:["Saldo confirmado","Confirmed balance","Saldo confirmado"], bal_spent:["Gastos do cofre","Spending from the piggy bank","Gastos de la hucha"],
+ mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_p:["Depósitos confirmados pelo pai, presentes e gastos, mês a mês. O saldo líquido é o confirmado menos os gastos.","Deposits confirmed by dad, gifts and spending, month by month. The net balance is the confirmed one minus spending.","Depósitos confirmados por el padre, regalos y gastos, mes a mes. El saldo neto es el confirmado menos los gastos."],
+ mv_none:["Nenhum movimento ainda. Os depósitos aparecem aqui quando o pai confirma o mês.","No movements yet. Deposits show up here when dad confirms the month.","Aún no hay movimientos. Los depósitos aparecen aquí cuando el padre confirma el mes."],
+ mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
  undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
  rm_done:["Removido","Removed","Eliminado"], rs_done:["Meses restaurados","Months reset","Meses restablecidos"], wipe_done:["Dados apagados","Data erased","Datos borrados"],
  bk_remind:["Faz tempo que você não guarda um backup. Seus dados ficam só neste aparelho.","It's been a while since your last backup. Your data lives only on this device.","Hace tiempo que no haces una copia. Tus datos están solo en este dispositivo."],
@@ -706,9 +710,9 @@ function status(){
   const c = calc(S);
   let last = -1; c.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
-  const now = vaultNow(S, c);
+  const now = vaultNow(S, c), confirmed = vaultNow(S, calc({...S, expenses:[]}));
   const done = c.rows.filter(r=>r.done);
-  return {c, last, now,
+  return {c, last, now, confirmed, spentOut: Math.max(0, confirmed - now),
     bonusSoFar: done.reduce((a,r)=>a+r.bonus,0),
     interestSoFar: done.reduce((a,r)=>a+r.interest,0),
     savedSoFar: done.reduce((a,r)=>a+r.saved,0),
@@ -847,13 +851,15 @@ function viewInicio(){
     <div class="card scene"><div class="hello">${greet}</div>${scene(Math.sqrt(p))}</div>
     <div class="card balance">
       <h3>${t("kid_vault")}</h3>
+      <div class="meta" style="margin:0 0 2px">${t("bal_liquid")}</div>
       <div class="big">${money(st.now)}</div>
       <div class="meta">${t("forecast", money(c.final))}</div>
       <div class="pillrow">
         <div class="pill teal"><b>${money(st.savedSoFar)}</b><span>${t("saved_by_you")}</span></div>
         <div class="pill gold"><b>${money(st.bonusSoFar)}</b><span>${t("dad_bonus")}</span></div>
         <div class="pill coral"><b>${money(st.interestSoFar)}</b><span>${t("bank_int")}</span></div>
-        ${st.withdrawnSoFar>0?`<div class="pill grey"><b>${money(st.withdrawnSoFar)}</b><span>${t("already_wd")}</span></div>`:""}
+        <div class="pill teal"><b>${money(st.confirmed)}</b><span>${t("bal_conf")}</span></div>
+        <div class="pill grey"><b>${st.spentOut>0.004?"−"+money(st.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
       </div>
       <div style="margin-top:18px"><div class="bar" aria-label="${esc(t("progress_aria"))}"><i style="width:${(p*100).toFixed(1)}%"></i></div>
       <div class="legend" style="margin-top:6px">${t("progress_txt", Math.round(p*100), money(c.final))}</div></div>
@@ -898,10 +904,24 @@ function viewMeses(){
         <div><small>${t("th_int")}</small><b>${money(c.tot.interest)}</b></div><div><small>${t("th_bonus")}</small><b class="bonus">${money(c.tot.bonus)}</b></div><div><small>${t("th_wd")}</small><b>${wdTxt(c.tot.withdrawn)}</b></div>
         ${c.tot.gifts>0?`<div><small>${t("th_gift")}</small><b>${money(c.tot.gifts)}</b></div>`:""}
       </div></div>`);
+  const stt = status();
+  const mv = [];
+  c.rows.forEach(r=>{ if(r.done) mv.push({i:r.i, k:0, label:t("mv_deposit"), amt:r.saved}); });
+  (S.gifts||[]).filter(g=>g.vault!==false).forEach(g=>mv.push({i:g.i, k:1, label:t("mv_gift", g.from ? esc(g.from) : t("gf_default")), amt:g.amount}));
+  (S.expenses||[]).forEach(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; mv.push({i:e.i, k:2, label:t("mv_spend", e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))), amt:-e.amount}); });
+  mv.sort((a,b)=>a.i-b.i || a.k-b.k);
+  const mvList = mv.map(m=>`<div class="goal"><div><h4>${m.label}</h4><div class="when">${monthLong(m.i)}</div></div><div class="price" style="${m.amt<0?"color:var(--coral)":""}">${m.amt<0?"−":"+"}${money(Math.abs(m.amt))}</div></div>`).join("");
+  const mvCard = `<div class="card stack"><h3>${t("mv_h")}</h3><p class="sub">${t("mv_p")}</p>${mvList || `<div class="empty">${t("mv_none")}</div>`}</div>`;
   return `
   <div class="sectionhead"><div><h2>${t("months_h")}</h2><p>${pai?t("months_p_dad"):t("months_p_kid")}</p></div>
     <div class="row noprint">${pai?`<button class="btn ghost small" data-act="resetmonths">${t("reset_months")}</button>`:""}<button class="btn small" data-act="print">${t("print")}</button></div></div>
+  <div class="pillrow" style="margin-top:0">
+    <div class="pill teal"><b>${money(stt.confirmed)}</b><span>${t("bal_conf")}</span></div>
+    <div class="pill grey"><b>${stt.spentOut>0.004?"−"+money(stt.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
+    <div class="pill gold"><b>${money(stt.now)}</b><span>${t("bal_liquid")}</span></div>
+  </div>
   ${giftsCard(ci)}
+  ${mvCard}
   <div class="card"><div class="tablewrap only-desk"><table>
     <thead><tr><th>${t("th_month")}</th><th>${t("th_allow")}</th><th>${t("th_gift")}</th><th>${t("th_saved")}</th><th>${t("th_spent")}</th><th>${t("th_int")}</th><th>${t("th_bonus")}</th><th>${t("th_wd")}</th><th>${t("th_bal")}</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
@@ -1535,7 +1555,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.7";
+const APP_VERSION = "2026-12-05.8";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
