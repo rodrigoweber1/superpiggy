@@ -238,6 +238,14 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .svplan{display:block;font-weight:600;font-size:.72rem;color:var(--muted,#6B7775);margin-top:2px}
 .projv{font-style:italic;opacity:.85}
+.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary h3{margin:0}
+.acc>summary small{display:block;color:var(--muted,#6B7775);font-weight:600;margin-top:2px}
+.acc>summary i{width:10px;height:10px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);transition:transform .2s;flex:none;margin:0 4px 4px 0}
+.acc[open]>summary i{transform:rotate(-135deg);margin:4px 4px 0 0}
+.acc[open]>summary{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.acc>summary i{transition:none}}
 </style>
 </head>
 <body>
@@ -456,7 +464,7 @@ const D = {
  xl_cat:["Categoria","Category","Categoría"], xl_desc:["Descrição","Description","Descripción"], xl_amount:["Valor (€)","Amount (€)","Importe (€)"], xl_dream:["Sonho","Dream","Sueño"],
  imp_noxl:["Esta planilha não tem o backup do SuperPiggy. Use um arquivo gerado por «Exportar para Excel» (versão mais recente) ou o .json.","This spreadsheet has no SuperPiggy backup. Use a file made by “Export to Excel” (latest version) or the .json.","Esta hoja no tiene la copia de SuperPiggy. Usa un archivo hecho con «Exportar a Excel» (última versión) o el .json."],
  th_gift:["Presentes","Gifts","Regalos"],
- gf_h:["Presentes e outros recebimentos","Gifts and other money received","Regalos y otros ingresos"],
+ gf_count:["{0} registro(s) · {1}","{0} entry(ies) · {1}","{0} registro(s) · {1}"], gf_h:["Presentes e outros recebimentos","Gifts and other money received","Regalos y otros ingresos"],
  gf_p:["Dinheiro que não são Coins, como o presente de um avô ou uma tia. Quando vai para o cofre, rende juros como a poupança.","Money that isn't allowance, like a gift from a grandparent or aunt. When it goes into the piggy bank, it earns interest like savings.","Dinero que no es paga, como el regalo de un abuelo o una tía. Si va a la hucha, gana intereses como el ahorro."],
  gf_from_ph:["De quem? (ex.: Vovó)","From whom? (e.g. Grandma)","¿De quién? (p. ej.: Abuela)"], gf_amt_ph:["Valor (€)","Amount (€)","Importe (€)"],
  gf_vault:["Guardar no cofre","Put in the piggy bank","Guardar en la hucha"], gf_add:["Adicionar","Add","Añadir"], gf_added:["Presente adicionado","Gift added","Regalo añadido"],
@@ -945,7 +953,9 @@ function giftsCard(ci){
   const sel = Math.max(0, Math.min(11, ci));
   const list = gifts.map(g=>`<div class="goal"><div><h4>${g.from ? esc(g.from) : t("gf_default")}${g.note?" · "+esc(g.note):""}</h4><div class="when">${monthLong(g.i)} · ${g.vault===false ? t("gf_spend") : t("gf_in_vault")}</div></div>
     <div class="price">+${money(g.amount)}<br><button class="x" data-act="delgift" data-id="${g.id}">${t("remove")}</button></div></div>`).join("");
-  return `<div class="card stack"><h3>${t("gf_h")}</h3><p class="sub">${t("gf_p")}</p>
+  const gTot = gifts.reduce((a,g)=>a+g.amount,0);
+  return `<details class="card stack acc" id="giftsAcc" ${giftsOpen?"open":""}><summary><span><h3>${t("gf_h")}</h3><small>${gifts.length ? t("gf_count", gifts.length, money(gTot)) : t("gf_none")}</small></span><i aria-hidden="true"></i></summary>
+    <p class="sub">${t("gf_p")}</p>
     <form class="addgoal" id="gfForm" style="margin-top:0">
       <select id="gMonth" aria-label="${esc(t("gf_month_aria"))}">${calc(S).rows.map(r=>`<option value="${r.i}" ${r.i===sel?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select>
       <input type="text" id="gFrom" placeholder="${esc(t("gf_from_ph"))}" maxlength="30" aria-label="${esc(t("gf_from_ph"))}">
@@ -953,8 +963,10 @@ function giftsCard(ci){
       <label class="f" style="display:flex;gap:8px;align-items:center;margin:0;flex:1 1 170px"><input type="checkbox" id="gVault" checked style="width:auto;margin:0"> ${t("gf_vault")}</label>
       <button class="btn coral" type="submit">${t("gf_add")}</button>
     </form>
-    <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></div>`;
+    <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></details>`;
 }
+let giftsOpen = false;
+document.addEventListener("toggle", e=>{ if(e.target && e.target.id==="giftsAcc") giftsOpen = e.target.open; }, true);
 
 function viewSonhos(){
   const st = status(), c = st.c;
@@ -1565,7 +1577,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.16";
+const APP_VERSION = "2026-12-05.17";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
