@@ -815,7 +815,7 @@ function viewInicio(){
     <p class="sub">${t("plan12_hint")}</p></div>`;
   return `${bkCard}${nyCard}
   <div class="hero">
-    <div class="card scene"><div class="hello">${greet}</div>${scene(p)}</div>
+    <div class="card scene"><div class="hello">${greet}</div>${scene(Math.sqrt(p))}</div>
     <div class="card balance">
       <h3>${t("kid_vault")}</h3>
       <div class="big">${money(st.now)}</div>
@@ -872,14 +872,14 @@ function viewMeses(){
   return `
   <div class="sectionhead"><div><h2>${t("months_h")}</h2><p>${pai?t("months_p_dad"):t("months_p_kid")}</p></div>
     <div class="row noprint">${pai?`<button class="btn ghost small" data-act="resetmonths">${t("reset_months")}</button>`:""}<button class="btn small" data-act="print">${t("print")}</button></div></div>
+  ${giftsCard(ci)}
   <div class="card"><div class="tablewrap only-desk"><table>
     <thead><tr><th>${t("th_month")}</th><th>${t("th_allow")}</th><th>${t("th_gift")}</th><th>${t("th_saved")}</th><th>${t("th_spent")}</th><th>${t("th_int")}</th><th>${t("th_bonus")}</th><th>${t("th_wd")}</th><th>${t("th_bal")}</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><td>${t("total")}</td><td>${money(c.tot.received)}</td><td>${money(c.tot.gifts)}</td><td>${money(c.tot.saved)}</td><td>${money(c.tot.spent)}</td><td>${money(c.tot.interest)}</td><td>${money(c.tot.bonus)}</td><td>${wdTxt(c.tot.withdrawn)}</td><td>${money(c.final)}</td><td></td></tr></tfoot>
   </table></div>
   <div class="only-mob">${cards.join("")}</div>
-  <p class="sub" style="margin:12px 0 0">${t("months_note")}</p></div>
-  ${giftsCard(ci)}`;
+  <p class="sub" style="margin:12px 0 0">${t("months_note")}</p></div>`;
 }
 function giftsCard(ci){
   const gifts = (S.gifts||[]).slice().sort((a,b)=>a.i-b.i);
@@ -1531,7 +1531,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-04.29";
+const APP_VERSION = "2026-12-05.1";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
