@@ -334,7 +334,7 @@ const D = {
 
  wd_avail:["Disponível no cofre","Available in the piggy bank","Disponible en la hucha"], wd_avail_p:["Saldo atual, já descontados os gastos.","Current balance, after spending.","Saldo actual, ya descontados los gastos."],
  wd_cost_h:["O custo de gastar do cofre","The cost of spending from the piggy bank","El costo de gastar de la hucha"],
- wd_cost:["Você já gastou <b>{0}</b> do cofre. Isso reduz o saldo final em <b>{1}</b>: {0} que saíram e <b>{2}</b> de juros e bônus que esse dinheiro ainda renderia.","You have spent <b>{0}</b> from the piggy bank. That lowers the final balance by <b>{1}</b>: {0} that left and <b>{2}</b> of interest and bonus that money would still have earned.","Ya gastaste <b>{0}</b> de la hucha. Eso reduce el saldo final en <b>{1}</b>: {0} que salieron y <b>{2}</b> de intereses y bono que ese dinero aún habría generado."],
+ wd_cost:["Você já gastou <b>{0}</b> do cofre. Isso reduz em <b>{1}</b> o saldo previsto para daqui a 12 meses: {0} que saíram e <b>{2}</b> de juros e bônus que esse dinheiro ainda renderia até lá (o bônus do pai é calculado sobre o saldo de cada mês).","You have spent <b>{0}</b> from the piggy bank. That lowers the balance forecast for 12 months from now by <b>{1}</b>: {0} that left and <b>{2}</b> of interest and bonus that money would still have earned by then (the dad's bonus is calculated on each month's balance).","Ya gastaste <b>{0}</b> de la hucha. Eso reduce en <b>{1}</b> el saldo previsto a 12 meses: {0} que salieron y <b>{2}</b> de intereses y bono que ese dinero aún habría generado hasta entonces (el bono del padre se calcula sobre el saldo de cada mes)."],
  wd_cost_none:["Nenhum gasto até agora. O dinheiro que fica no cofre continua rendendo juros e bônus.","No spending so far. Money left in the piggy bank keeps earning interest and bonus.","Ningún gasto hasta ahora. El dinero que queda en la hucha sigue generando intereses y bono."],
 
 
@@ -1577,7 +1577,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.18";
+const APP_VERSION = "2026-12-05.19";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
