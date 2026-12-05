@@ -480,6 +480,7 @@ const D = {
  bk_share:["Salvar em…","Save to…","Guardar en…"],
  cv_sound:["Som do porquinho na abertura","Piggy sound on the cover","Sonido del cerdito en la portada"],
  credits:["Créditos: som do porquinho «pig_idle3» do Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licença CC-BY 3.0.","Credits: piggy sound “pig_idle3” from the Pig SFX Pack by Vinrax (opengameart.org/content/pig-sfx-pack), CC-BY 3.0 license.","Créditos: sonido del cerdito «pig_idle3» del Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licencia CC-BY 3.0."],
+ confirm_zero:["Em {0} o valor poupado está em € 0,00: nada vai para o cofre e as Coins de {1} contam como gasto. Confirmar mesmo assim?","For {0} the saved amount is € 0.00: nothing goes to the piggy bank and the {1} allowance counts as spending. Confirm anyway?","En {0} el importe ahorrado es € 0,00: nada va a la hucha y los {1} de paga cuentan como gasto. ¿Confirmar de todos modos?"],
  undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
  rm_done:["Removido","Removed","Eliminado"], rs_done:["Meses restaurados","Months reset","Meses restablecidos"], wipe_done:["Dados apagados","Data erased","Datos borrados"],
  bk_remind:["Faz tempo que você não guarda um backup. Seus dados ficam só neste aparelho.","It's been a while since your last backup. Your data lives only on this device.","Hace tiempo que no haces una copia. Tus datos están solo en este dispositivo."],
@@ -1534,7 +1535,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.6";
+const APP_VERSION = "2026-12-05.7";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1824,7 +1825,10 @@ document.addEventListener("click", e=>{
   const el = e.target.closest("[data-tab],[data-act]"); if(!el) return;
   if(el.dataset.tab){ tab = el.dataset.tab; render(); window.scrollTo({top:0}); return; }
   const a = el.dataset.act, i = +el.dataset.i;
-  if(a==="confirm"){ S.months[i] = Object.assign({}, S.months[i], {done:true}); save(); render(); toast(t("toast_confirmed", monthLong(i))); }
+  if(a==="confirm"){
+    const rw = calc(S).rows[i];
+    if(rw && rw.saved <= 0 && S.save > 0 && !confirm(t("confirm_zero", monthLong(i), money(rw.received)))) return;
+    S.months[i] = Object.assign({}, S.months[i], {done:true}); save(); render(); toast(t("toast_confirmed", monthLong(i))); }
   else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
   else if(a==="laterupdate"){ updDismissed = el.dataset.v; document.getElementById("updbar").hidden = true; }
@@ -1875,7 +1879,11 @@ document.addEventListener("change", e=>{
   if("lang" in d){ S.lang = e.target.value; save(); render(); return; }
   if(d.color){ S[d.color] = e.target.value; S.theme = "custom"; save(); render(); return; }
   if(d.f){
-    const i = +d.i, v = Math.max(0, parseFloat(e.target.value) || 0);
+    const i = +d.i;
+    if(e.target.value.trim() === ""){ /* campo apagado: volta ao valor padrão do plano, em vez de virar 0 */
+      const m = Object.assign({}, S.months[i]); delete m[d.f]; S.months[i] = m; save(); render(); return;
+    }
+    const v = Math.max(0, parseFloat(e.target.value) || 0);
     S.months[i] = Object.assign({}, S.months[i], {[d.f]:v}); save(); render();
   }
 });
