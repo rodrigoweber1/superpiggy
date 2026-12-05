@@ -1601,7 +1601,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.26";
+const APP_VERSION = "2026-12-05.27";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1749,6 +1749,8 @@ function spit(hm){
     ], {duration:1300 + Math.random()*500, delay:i*45, fill:"backwards"}).onfinish = () => c.remove();
   }
 }
+/* o porquinho comemora (oink + moedinhas) quando entra dinheiro no cofre; respeita a opção de som */
+const piggyCheer = () => { const bm = document.getElementById("brandMascot"); if(bm) pigSpeak(bm, false); };
 async function pigSpeak(hm, force){ spit(hm); const ok = await oink(force); if(ok) oinked = true; return ok; }
 
 /* ---------- capa animada ---------- */
@@ -1828,8 +1830,9 @@ function bind(){
   if(gff) gff.addEventListener("submit", e=>{
     e.preventDefault();
     const amt = parseFloat(document.getElementById("gAmt").value); if(!(amt>0)) return;
-    S.gifts.push({id:newId(), i:+document.getElementById("gMonth").value, amount:amt, from:document.getElementById("gFrom").value.trim(), vault:document.getElementById("gVault").checked});
-    save(); render(); toast(t("gf_added"));
+    const toVault = document.getElementById("gVault").checked;
+    S.gifts.push({id:newId(), i:+document.getElementById("gMonth").value, amount:amt, from:document.getElementById("gFrom").value.trim(), vault:toVault});
+    save(); render(); toast(t("gf_added")); if(toVault) piggyCheer();
   });
   const gf = document.getElementById("goalForm");
   if(gf) gf.addEventListener("submit", e=>{
@@ -1897,7 +1900,7 @@ document.addEventListener("click", e=>{
     const m0 = Object.assign({}, S.months[i]);
     if(calc(S).rows[i].saved <= 0 && S.save > 0) delete m0.saved;
     S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
-    toast(t("toast_deposit", monthLong(i), money(calc(S).rows[i].saved))); }
+    toast(t("toast_deposit", monthLong(i), money(calc(S).rows[i].saved))); piggyCheer(); }
   else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
   else if(a==="laterupdate"){ updDismissed = el.dataset.v; document.getElementById("updbar").hidden = true; }
