@@ -260,7 +260,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
   <div class="wrap">
     <div class="brand">
       <span id="brandMascot" aria-hidden="true"></span>
-      <div><span id="brandName"></span><small class="tagline">Where every coin counts</small></div>
+      <div><span id="brandName"></span><small class="tagline">Every coins counts</small></div>
     </div>
     <nav id="nav"></nav>
     <div class="people">
@@ -1614,7 +1614,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-06.32";
+const APP_VERSION = "2026-12-06.33";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1798,7 +1798,7 @@ function showCover(){
     const sz = 14 + (i*7)%14;
     coins += `<i class="cn" style="left:${(i*37)%100}%;width:${sz}px;height:${sz}px;animation-duration:${4+(i*13)%5}s;animation-delay:${((i*0.45)%4).toFixed(2)}s"><b style="animation-duration:${(1.2+(i%3)*0.4).toFixed(1)}s"></b></i>`;
   }
-  el.innerHTML = `${coins}<div class="hero-m">${mascot()}</div><h1 aria-label="SuperPiggy">${letters}</h1><p class="cv-tag">Where every coin counts</p><button class="btn-enter" type="button">${t("cv_enter")}</button>`;
+  el.innerHTML = `${coins}<div class="hero-m">${mascot()}</div><h1 aria-label="SuperPiggy">${letters}</h1><p class="cv-tag">Every coins counts</p><button class="btn-enter" type="button">${t("cv_enter")}</button>`;
   el.classList.toggle("force", !S.coverReduce);
   el.classList.remove("out"); el.hidden = false;
   oinked = false; closing = false;
