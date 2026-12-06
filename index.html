@@ -155,6 +155,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .cover h1{font-size:clamp(2.4rem,9vw,4rem);font-weight:800;letter-spacing:-.02em;margin-top:14px;position:relative}
 .cover h1 span{display:inline-block;opacity:0;transform:translateY(26px);animation:rise .55s cubic-bezier(.2,.9,.3,1.2) forwards}
 .cover .tag{margin:0;opacity:0;font-weight:700;position:relative;animation:fadein .8s 2s forwards}
+.cover .cv-tag{margin:6px 0 0;font-style:italic;font-weight:600;font-size:1.05rem;color:#F6D77E;letter-spacing:.02em;opacity:0;position:relative;animation:fadein .6s 1.5s forwards}
 .cover .btn-enter{margin-top:22px;border:0;border-radius:99px;padding:13px 34px;font-weight:800;font-size:1.05rem;background:var(--gold);color:#3A2A00;cursor:pointer;opacity:0;position:relative;animation:fadein .6s 2.5s forwards,pulse 1.8s 3.1s ease-in-out infinite}
 .cover .cn{position:absolute;top:0;animation:fall linear infinite}
 .cover .cn b{display:block;width:100%;height:100%;border-radius:50%;background:var(--gold);border:2px solid #B98618;opacity:.88;animation:spin ease-in-out infinite}
@@ -1613,7 +1614,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-06.30";
+const APP_VERSION = "2026-12-06.31";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1797,7 +1798,7 @@ function showCover(){
     const sz = 14 + (i*7)%14;
     coins += `<i class="cn" style="left:${(i*37)%100}%;width:${sz}px;height:${sz}px;animation-duration:${4+(i*13)%5}s;animation-delay:${((i*0.45)%4).toFixed(2)}s"><b style="animation-duration:${(1.2+(i%3)*0.4).toFixed(1)}s"></b></i>`;
   }
-  el.innerHTML = `${coins}<div class="hero-m">${mascot()}</div><h1 aria-label="SuperPiggy">${letters}</h1><button class="btn-enter" type="button">${t("cv_enter")}</button>`;
+  el.innerHTML = `${coins}<div class="hero-m">${mascot()}</div><h1 aria-label="SuperPiggy">${letters}</h1><p class="cv-tag">Every coin counts</p><button class="btn-enter" type="button">${t("cv_enter")}</button>`;
   el.classList.toggle("force", !S.coverReduce);
   el.classList.remove("out"); el.hidden = false;
   oinked = false; closing = false;
