@@ -460,7 +460,7 @@ const D = {
  kids_p:["Cada filho tem seu próprio plano, cofre, metas e gastos. Escolha um para ver ou editar.","Each child has their own plan, piggy bank, goals and spending. Pick one to view or edit.","Cada hijo tiene su propio plan, hucha, metas y gastos. Elige uno para ver o editar."],
  kid_add_ph:["Nome do filho ou da filha","Child's name","Nombre del hijo o la hija"], kid_add:["Adicionar","Add","Añadir"],
  kid_added:["{0} adicionado(a)","{0} added","{0} añadido(a)"], kid_dup:["Já existe um filho com esse nome","A child with that name already exists","Ya existe un hijo con ese nombre"],
- gp_have:["Você tem {0} de {1}","You have {0} of {1}","Tienes {0} de {1}"], gp_left:["Faltam {0}","{0} to go","Faltan {0}"], gp_ready:["Já dá para comprar!","You can buy it now!","¡Ya puedes comprarlo!"], gp_done:["Sonho conquistado","Dream achieved","Sueño cumplido"], kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
+ m_focus:["Mês a confirmar","Month to confirm","Mes por confirmar"], m_focus_done:["Todos os meses confirmados","All months confirmed","Todos los meses confirmados"], m_all:["Todos os meses","All months","Todos los meses"], m_all_n:["{0} de {1} confirmados","{0} of {1} confirmed","{0} de {1} confirmados"], gp_have:["Você tem {0} de {1}","You have {0} of {1}","Tienes {0} de {1}"], gp_left:["Faltam {0}","{0} to go","Faltan {0}"], gp_ready:["Já dá para comprar!","You can buy it now!","¡Ya puedes comprarlo!"], gp_done:["Sonho conquistado","Dream achieved","Sueño cumplido"], kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
  kid_remove_confirm:["Remover {0} e todos os dados dessa criança? Dá para desfazer logo em seguida.","Remove {0} and all of this child's data? You can undo right after.","¿Quitar a {0} y todos sus datos? Puedes deshacerlo justo después."],
  kid_last:["É preciso manter pelo menos um filho","At least one child is required","Debe quedar al menos un hijo"],
  kid_look_h:["Visual de {0}","{0}'s look","Aspecto de {0}"], plan_of:["Plano de {0}","{0}'s plan","Plan de {0}"], ny_of:["Novo ano de {0}","{0}'s new year","Nuevo año de {0}"],
@@ -963,6 +963,7 @@ function viewMeses(){
         ${c.tot.gifts>0?`<div><small>${t("th_gift")}</small><b>${money(c.tot.gifts)}</b></div>`:""}
       </div></div>`);
   const stt = status();
+  const fi = c.rows.findIndex(r=>!r.done);
   const mv = [];
   c.rows.forEach(r=>{ if(r.done) mv.push({i:r.i, k:0, label:t("mv_deposit"), amt:r.saved}); });
   (S.gifts||[]).filter(g=>g.vault!==false).forEach(g=>mv.push({i:g.i, k:1, label:t("mv_gift", g.from ? esc(g.from) : t("gf_default")), amt:g.amount}));
@@ -981,13 +982,15 @@ function viewMeses(){
   ${stt.lostGain>0.004 ? `<p class="sub" style="margin:-6px 0 14px">${t("bal_lost", money(stt.lostGain))}</p>` : ""}
   ${giftsCard(ci)}
   ${mvCard}
-  <div class="card"><div class="tablewrap only-desk"><table>
+  <div class="card"><h3>${t(fi < 0 ? "m_focus_done" : "m_focus")}</h3>${cards[fi < 0 ? c.rows.length-1 : fi]}</div>
+  <details class="card stack acc" id="monthsAcc" ${monthsOpen?"open":""}><summary><span><h3>${t("m_all")}</h3><small>${t("m_all_n", c.rows.filter(r=>r.done).length, c.rows.length)}</small></span><i aria-hidden="true"></i></summary>
+  <div class="tablewrap only-desk"><table>
     <thead><tr><th>${t("th_month")}</th><th>${t("th_allow")}</th><th>${t("th_gift")}</th><th>${t("th_saved")}</th><th>${t("th_spent")}</th><th>${t("th_int")}</th><th>${t("th_bonus")}</th><th>${t("th_wd")}</th><th>${t("th_bal")}</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><td>${t("total")}</td><td>${money(c.tot.received)}</td><td>${money(c.tot.gifts)}</td><td>${money(c.tot.savedNet)}</td><td>${money(c.tot.spent)}</td><td>${money(c.tot.interest)}</td><td>${money(c.tot.bonus)}</td><td>${wdTxt(c.tot.withdrawn)}</td><td>${money(c.final)}</td><td></td></tr></tfoot>
   </table></div>
   <div class="only-mob">${cards.join("")}</div>
-  <p class="sub" style="margin:12px 0 0">${t("months_note")}</p></div>`;
+  <p class="sub" style="margin:12px 0 0">${t("months_note")}</p></details>`;
 }
 function giftsCard(ci){
   const gifts = (S.gifts||[]).slice().sort((a,b)=>a.i-b.i);
@@ -1006,8 +1009,8 @@ function giftsCard(ci){
     </form>
     <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></details>`;
 }
-let giftsOpen = false;
-document.addEventListener("toggle", e=>{ if(e.target && e.target.id==="giftsAcc") giftsOpen = e.target.open; }, true);
+let giftsOpen = false, monthsOpen = false;
+document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
 
 function viewSonhos(){
   const st = status(), c = st.c;
@@ -1624,7 +1627,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-06.34";
+const APP_VERSION = "2026-12-06.35";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
