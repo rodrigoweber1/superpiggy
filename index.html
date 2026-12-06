@@ -111,6 +111,12 @@ label.f input[type=color]{display:block;margin-top:6px;width:64px;height:40px;bo
 .goal h4{margin:0;font-size:1.02rem}
 .goal .when{color:var(--muted);font-size:.88rem}
 .goal .bar{grid-column:1/-1}
+.gprog{grid-column:1/-1;margin-top:4px}
+.gp-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.88rem;color:var(--muted);margin-bottom:6px}
+.gp-top b{color:var(--ink);font-size:.95rem}
+.bar.big{height:16px}
+.gp-left{margin-top:6px;font-weight:800;font-size:.92rem;color:var(--ink)}
+.gp-left:empty{display:none}
 .goal .price{font-weight:800;text-align:right}
 button.x,.goal button.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.8rem;text-decoration:underline}
 .addgoal{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -454,7 +460,7 @@ const D = {
  kids_p:["Cada filho tem seu próprio plano, cofre, metas e gastos. Escolha um para ver ou editar.","Each child has their own plan, piggy bank, goals and spending. Pick one to view or edit.","Cada hijo tiene su propio plan, hucha, metas y gastos. Elige uno para ver o editar."],
  kid_add_ph:["Nome do filho ou da filha","Child's name","Nombre del hijo o la hija"], kid_add:["Adicionar","Add","Añadir"],
  kid_added:["{0} adicionado(a)","{0} added","{0} añadido(a)"], kid_dup:["Já existe um filho com esse nome","A child with that name already exists","Ya existe un hijo con ese nombre"],
- kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
+ gp_have:["Você tem {0} de {1}","You have {0} of {1}","Tienes {0} de {1}"], gp_left:["Faltam {0}","{0} to go","Faltan {0}"], gp_ready:["Já dá para comprar!","You can buy it now!","¡Ya puedes comprarlo!"], gp_done:["Sonho conquistado","Dream achieved","Sueño cumplido"], kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
  kid_remove_confirm:["Remover {0} e todos os dados dessa criança? Dá para desfazer logo em seguida.","Remove {0} and all of this child's data? You can undo right after.","¿Quitar a {0} y todos sus datos? Puedes deshacerlo justo después."],
  kid_last:["É preciso manter pelo menos um filho","At least one child is required","Debe quedar al menos un hijo"],
  kid_look_h:["Visual de {0}","{0}'s look","Aspecto de {0}"], plan_of:["Plano de {0}","{0}'s plan","Plan de {0}"], ny_of:["Novo ano de {0}","{0}'s new year","Nuevo año de {0}"],
@@ -1025,7 +1031,11 @@ function viewSonhos(){
     }
     return `<div class="goal"><div><h4>${esc(g.name)}</h4><div class="when">${when}</div>${dl}</div>
       <div class="price">${money(g.price)}<br><button class="x" data-act="delgoal" data-k="${k}">${t("remove")}</button></div>
-      <div class="bar ${pct>=100?"":"coral"}"><i style="width:${pct}%"></i></div></div>`;
+      <div class="gprog">
+        <div class="gp-top"><span>${bought ? t("gp_done") : t("gp_have", money(Math.min(st.now, g.price)), money(g.price))}</span><b>${Math.floor(pct)}%</b></div>
+        <div class="bar big ${pct>=100?"":"coral"}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pct)}" aria-label="${esc(g.name)}"><i style="width:${pct}%"></i></div>
+        <div class="gp-left">${bought ? "" : st.now>=g.price ? t("gp_ready") : t("gp_left", money(g.price-st.now))}</div>
+      </div></div>`;
   }).join("");
   return `
   <div class="sectionhead"><div><h2>${t("dreams_h")}</h2><p>${t("dreams_p")}</p></div></div>
@@ -1614,7 +1624,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-06.33";
+const APP_VERSION = "2026-12-06.34";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
