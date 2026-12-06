@@ -34,6 +34,7 @@ header.top{background:var(--paper);border-bottom:1px solid var(--line);position:
 .badge .mc{width:50px;height:50px;flex:none}
 .badge.off .mc{filter:grayscale(1)}
 .brand small{display:block;font-weight:600;color:var(--muted);font-size:.74rem;margin-top:1px}
+.brand .tagline{font-style:italic;letter-spacing:.01em}
 #nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;max-width:100%}
 #nav button{border:0;background:none;padding:9px 14px;border-radius:999px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
 #nav button:hover{background:var(--cream)}
@@ -75,6 +76,7 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu
 th:first-child,td:first-child{text-align:left}
 td{padding:9px 8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 tr.now td{background:#FFF9EA}
+tr.done td{background:#EAF5EC}
 tr.done td:first-child{box-shadow:inset 3px 0 var(--green)}
 td input{width:84px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#FFFEFB}
 td .bonus{color:#9A6B00;font-weight:800}
@@ -185,7 +187,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 }
 .mcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
 .mcard.now{background:#FFF9EA;border-color:#F1DDAA}
-.mcard.done{box-shadow:inset 4px 0 var(--green)}
+.mcard.done,.mcard.done.now{background:#EAF5EC;border-color:#BFDDC6;box-shadow:inset 4px 0 var(--green)}
 .mcard.total{background:var(--teal-soft);border-color:transparent}
 .mc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
 .mc-bal{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 12px}
@@ -257,7 +259,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
   <div class="wrap">
     <div class="brand">
       <span id="brandMascot" aria-hidden="true"></span>
-      <div><span id="brandName"></span></div>
+      <div><span id="brandName"></span><small class="tagline">Every coin counts</small></div>
     </div>
     <nav id="nav"></nav>
     <div class="people">
@@ -280,7 +282,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 "use strict";
 /* ---------- textos: [português, inglês, espanhol] ---------- */
 const D = {
- dad:["Pai","Dad","Papá"], daughter:["Filha","Daughter","Hija"],
+ dad:["Pai","Dad","Papá"], daughter:["Filha","Daughter","Hija"], son:["Filho","Son","Hijo"], sex_f:["Menina","Girl","Niña"], sex_m:["Menino","Boy","Niño"], f_sex:["É menino ou menina?","Boy or girl?","¿Niño o niña?"],
  brand:["Coins","Allowance","Paga"], brand_sub:["poupar juntos","saving together","ahorrar juntos"],
  title:["SuperPiggy · {k}","SuperPiggy · {k}","SuperPiggy · {k}"],
  nav_aria:["Seções","Sections","Secciones"], who_aria:["Quem está usando","Who is using it","Quién lo usa"],
@@ -389,7 +391,7 @@ const D = {
  f_base:["Base do bônus","Bonus base","Base del bono"], f_base_h:["Sobre o que se calcula a porcentagem.","What the percentage is applied to.","Sobre qué se calcula el porcentaje."],
  base_acc:["Saldo acumulado","Accumulated balance","Saldo acumulado"], base_month:["Poupança do mês","Savings of the month","Ahorro del mes"],
  f_tae:["Taxa da conta remunerada (% ao ano)","Savings account rate (% per year)","Tasa de la cuenta remunerada (% anual)"],
- f_tae_h:["Juros que o banco paga por ano sobre o que está no cofre (na planilha: 1,15).","Interest the bank pays per year on what is in the piggy bank (spreadsheet: 1.15).","Intereses que el banco paga al año sobre lo que hay en la hucha (en la hoja: 1,15)."],
+ f_tae_h:["Juros que o banco paga por ano sobre o que está no cofre.","Interest the bank pays per year on what is in the piggy bank.","Intereses que el banco paga al año sobre lo que hay en la hucha."],
  f_init:["Saldo inicial (€)","Initial balance (€)","Saldo inicial (€)"], f_start:["Mês de início","Start month","Mes de inicio"],
  save_set:["Salvar ajustes","Save settings","Guardar ajustes"], set_saved:["Ajustes salvos","Settings saved","Ajustes guardados"],
  bk_h:["Backup","Backup","Copia de seguridad"],
@@ -496,7 +498,7 @@ const D = {
  bk_share:["Salvar em…","Save to…","Guardar en…"],
  cv_sound:["Som do porquinho na abertura","Piggy sound on the cover","Sonido del cerdito en la portada"],
  credits:["Créditos: som do porquinho «pig_idle3» do Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licença CC-BY 3.0.","Credits: piggy sound “pig_idle3” from the Pig SFX Pack by Vinrax (opengameart.org/content/pig-sfx-pack), CC-BY 3.0 license.","Créditos: sonido del cerdito «pig_idle3» del Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licencia CC-BY 3.0."],
- bal_liquid:["Saldo líquido","Net balance","Saldo neto"], bal_conf:["Saldo confirmado","Confirmed balance","Saldo confirmado"], bal_spent:["Gastos do cofre","Spending from the piggy bank","Gastos de la hucha"],
+ bal_liquid:["Saldo líquido","Net balance","Saldo neto"], bal_conf:["Saldo provável","Expected balance","Saldo probable"], bal_spent:["Gastos do cofre","Spending from the piggy bank","Gastos de la hucha"],
  mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_p:["Depósitos confirmados pelo pai, presentes e gastos, mês a mês. O saldo líquido é o confirmado menos os gastos.","Deposits confirmed by dad, gifts and spending, month by month. The net balance is the confirmed one minus spending.","Depósitos confirmados por el padre, regalos y gastos, mes a mes. El saldo neto es el confirmado menos los gastos."],
  mv_none:["Nenhum movimento ainda. Os depósitos aparecem aqui quando o pai confirma o mês.","No movements yet. Deposits show up here when dad confirms the month.","Aún no hay movimientos. Los depósitos aparecen aquí cuando el padre confirma el mes."],
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
@@ -513,7 +515,7 @@ const D = {
  t_proj:["Projeção","Projection","Proyección"],
  pj_h:["Quanto vou gastar de Coins?","How much will I spend on allowance?","¿Cuánto voy a gastar en la paga?"],
  pj_p:["Simule o custo das Coins e do bônus em 1 a 5 anos. É só uma simulação: não altera o plano.","Simulate the cost of allowance and bonus over 1 to 5 years. It's only a simulation: it doesn't change the plan.","Simula el costo de la paga y del bono de 1 a 5 años. Es solo una simulación: no cambia el plan."],
- pj_years:["Período","Period","Período"], pj_y1:["1 ano","1 year","1 año"], pj_yn:["{0} anos","{0} years","{0} años"],
+ pj_years:["Período (anos)","Period (years)","Período (años)"], pj_y1:["1 ano","1 year","1 año"], pj_yn:["{0} anos","{0} years","{0} años"],
  pj_raise:["Reajuste anual (%)","Yearly increase (%)","Aumento anual (%)"],
  pj_raise_h:["Aplicado às Coins, à poupança e ao teto do bônus a cada ano.","Applied to the allowance, the savings and the bonus cap each year.","Se aplica a la paga, al ahorro y al tope del bono cada año."],
  pj_use_plan:["Usar valores do plano","Use plan values","Usar valores del plan"],
@@ -563,10 +565,10 @@ const todayYM = () => { const d = new Date(); return d.getFullYear() + "-" + Str
 const DEFAULTS = {
   filha:"Maria Luiza", pai:"",
   mesada:50, save:50, bonusPct:10, bonusCap:10, bonusGifts:true, base:"acc", tae:1.15, initial:0,
-  start:todayYM(), span:12, months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], seen:null, years:[], raise:0, cats:[], kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
+  sex:"f", start:todayYM(), span:12, months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], seen:null, years:[], raise:0, cats:[], kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
   lang:"pt", theme:"classic", cPai:"#1F5C5A", cFilha:"#E8735A"
 };
-const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","start","span","months","goals","withdrawals","expenses","gifts","seen","years","raise","cats","btnFilha","cFilha"];
+const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","sex","start","span","months","goals","withdrawals","expenses","gifts","seen","years","raise","cats","btnFilha","cFilha"];
 const pickKid = o => { const r = {}; CHILD_KEYS.forEach(k=>{ r[k] = structuredClone(o[k]); }); return r; };
 /* as antigas «retiradas» viram gastos (com o sonho, se houver) */
 function migrateWd(r){
@@ -718,7 +720,7 @@ function doUndo(){
 }
 const isPai = () => S.role==="pai";
 const tabOk = k => (k!=="proj" || isPai()) && (k!=="familia" || (isPai() && S.children.length>1));
-const kidLabel = () => S.btnFilha || (S.children.length>1 ? S.filha : t("daughter"));
+const kidLabel = () => S.btnFilha || (S.children.length>1 ? S.filha : t(S.sex==="m" ? "son" : "daughter"));
 const kidRec = id => id===S.kidId ? S : S.children.find(c=>c.kidId===id);
 const KID_COLORS = ["#E8735A","#7B5CD6","#2E8BC0","#D99A00","#3E9B6B","#C2477B"];
 function switchKid(i){
@@ -728,10 +730,10 @@ function switchKid(i){
   syncKid(); S.cur = i; Object.assign(S, structuredClone(S.children[i]));
   sim = null; spMonth = null; lastCat = null; save(); render(); window.scrollTo({top:0});
 }
-function addKid(name){
+function addKid(name, sex){
   syncKid();
   const k = pickKid(DEFAULTS);
-  Object.assign(k, {kidId:"k"+newId(), filha:name, start:todayYM(), cFilha:KID_COLORS[S.children.length % KID_COLORS.length], btnFilha:""});
+  Object.assign(k, {kidId:"k"+newId(), filha:name, start:todayYM(), cFilha:KID_COLORS[S.children.length % KID_COLORS.length], btnFilha:"", sex:sex==="m" ? "m" : "f"});
   S.children.push(k); switchKid(S.children.length-1); toast(t("kid_added", name));
 }
 function removeCurKid(){
@@ -797,8 +799,8 @@ function mascot(glyph){
 function scene(p){
   p = Math.max(0, Math.min(1, p));
   const col = colors();
-  const trunkH = 46 + 74*p, cx = 360, base = 232;
-  const crownR = 22 + 62*p, cy = base - trunkH - crownR*0.55;
+  const trunkH = 46 + 56*p, cx = 360, base = 232;
+  const crownR = 22 + 46*p, cy = base - trunkH - crownR*0.55;
   const n = Math.round(p*16);
   let coins = "";
   for(let k=0;k<n;k++){
@@ -813,6 +815,14 @@ function scene(p){
     <path d="M58 108c0-16 9-24 21-24s21 8 21 22c-8-6-14-9-21-9s-14 3-21 11z" fill="#3B2A20"/>
     <circle cx="71" cy="114" r="2" fill="#3B2A20"/><circle cx="85" cy="114" r="2" fill="#3B2A20"/>
     <path d="M72 122q6 5 12 0" stroke="#3B2A20" stroke-width="2" fill="none" stroke-linecap="round"/>
+${S.sex==="m" ? `
+    <rect x="153" y="204" width="9" height="30" rx="4" fill="#33475B"/><rect x="167" y="204" width="9" height="30" rx="4" fill="#33475B"/>
+    <rect x="148" y="162" width="34" height="46" rx="10" fill="${col.filha}"/>
+    <circle cx="165" cy="146" r="16" fill="#E8B894"/>
+    <path d="M149 144c0-13 7-19 16-19s17 6 16 19c-4-6-9-9-16-9s-12 3-16 9z" fill="#5A3A26"/>
+    <circle cx="159" cy="148" r="1.7" fill="#3B2A20"/><circle cx="171" cy="148" r="1.7" fill="#3B2A20"/>
+    <path d="M160 154q5 4 10 0" stroke="#3B2A20" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ` : `
     <rect x="152" y="212" width="9" height="22" rx="4" fill="#E8B894"/><rect x="167" y="212" width="9" height="22" rx="4" fill="#E8B894"/>
     <path d="M142 214l10-52h24l10 52z" fill="${col.filha}"/>
     <circle cx="164" cy="144" r="16" fill="#E8B894"/>
@@ -820,6 +830,7 @@ function scene(p){
     <circle cx="146" cy="150" r="6" fill="#5A3A26"/><circle cx="182" cy="150" r="6" fill="#5A3A26"/>
     <circle cx="158" cy="146" r="1.7" fill="#3B2A20"/><circle cx="170" cy="146" r="1.7" fill="#3B2A20"/>
     <path d="M159 152q5 4 10 0" stroke="#3B2A20" stroke-width="2" fill="none" stroke-linecap="round"/>
+    `}
     <path d="M104 166 Q124 184 152 178" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
     <path d="M54 168 q-6 20 0 34" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
     <path d="M${cx-9} ${base} L${cx-5} ${base-trunkH} L${cx+5} ${base-trunkH} L${cx+9} ${base} Z" fill="#8A5A36"/>
@@ -954,7 +965,7 @@ function viewMeses(){
   const mvCard = `<div class="card stack"><h3>${t("mv_h")}</h3><p class="sub">${t("mv_p")}</p>${mvList || `<div class="empty">${t("mv_none")}</div>`}</div>`;
   return `
   <div class="sectionhead"><div><h2>${t("months_h")}</h2><p>${pai?t("months_p_dad"):t("months_p_kid")}</p></div>
-    <div class="row noprint">${pai?`<button class="btn ghost small" data-act="resetmonths">${t("reset_months")}</button>`:""}<button class="btn small" data-act="print">${t("print")}</button></div></div>
+    <div class="row noprint">${pai?`<button class="btn ghost small" data-act="resetmonths">${t("reset_months")}</button>`:""}</div></div>
   <div class="pillrow" style="margin-top:0">
     <div class="pill teal"><b>${money(stt.confirmed)}</b><span>${t("bal_conf")}</span></div>
     <div class="pill grey"><b>${stt.spentOut>0.004?"−"+money(stt.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
@@ -1146,13 +1157,14 @@ function viewAjustes(){
     <button class="btn ghost" data-act="wipe" style="margin-left:auto;color:var(--red)">${t("bk_wipe")}</button></div></div>`;
   const kidsCard = `<div class="card stack"><h3>${t("kids_h")}</h3><p class="sub">${t("kids_p")}</p>
     <div class="swatches" role="group" aria-label="${esc(t("kids_aria"))}">${S.children.map((c,i)=>`<button type="button" class="sw ${i===S.cur?"on":""}" data-act="switchkid" data-i="${i}" aria-pressed="${i===S.cur}">${esc(i===S.cur?S.filha:c.filha)}</button>`).join("")}</div>
-    <form class="addgoal" id="kidForm" style="margin-top:14px"><input type="text" id="kidNew" placeholder="${esc(t("kid_add_ph"))}" maxlength="40" required aria-label="${esc(t("kid_add_ph"))}"><button class="btn coral" type="submit">${t("kid_add")}</button></form>
+    <form class="addgoal" id="kidForm" style="margin-top:14px"><input type="text" id="kidNew" placeholder="${esc(t("kid_add_ph"))}" maxlength="40" required aria-label="${esc(t("kid_add_ph"))}"><select id="kidSex" aria-label="${esc(t("f_sex"))}"><option value="f">${t("sex_f")}</option><option value="m">${t("sex_m")}</option></select><button class="btn coral" type="submit">${t("kid_add")}</button></form>
     ${S.children.length>1 ? `<div class="row" style="margin-top:14px"><button class="btn small" type="button" data-act="syncplan">${t("kid_sync", esc(S.filha))}</button><small style="flex-basis:100%;color:var(--muted)">${t("kid_sync_h")}</small></div>` : ""}
     ${S.children.length>1 ? `<div class="row" style="margin-top:14px"><button class="btn ghost small" type="button" data-act="rmkid" style="color:var(--red)">${t("kid_remove", esc(S.filha))}</button></div>` : ""}</div>`;
   return head + secs + kidsCard + kidLook() + `
   <form class="card stack" id="setForm"><h3>${t("plan_of", esc(S.filha))}</h3>
     <div class="fields">
       ${f("filha",t("f_kid"),S.filha,'type="text" maxlength="40"')}
+      <label class="f">${t("f_sex")}<select id="s_sex"><option value="f" ${S.sex!=="m"?"selected":""}>${t("sex_f")}</option><option value="m" ${S.sex==="m"?"selected":""}>${t("sex_m")}</option></select></label>
       ${f("mesada",t("f_allow"),S.mesada,'type="number" step="0.01" min="0"')}
       ${f("save",t("f_save"),S.save,'type="number" step="0.01" min="0"',t("f_save_h"))}
       ${f("bonusPct",t("f_bpct"),S.bonusPct,'type="number" step="0.1" min="0" max="100"')}
@@ -1454,7 +1466,7 @@ function viewProj(){
   <div class="sectionhead"><div><h2>${t("pj_h")}</h2><p>${t("pj_p")}</p></div></div>
   <div class="card">
     <div style="font-weight:700;font-size:.88rem">${t("pj_years")}</div>
-    <div class="swatches">${[1,2,3,4,5].map(n=>`<button type="button" class="sw ${inv.years===n?"on":""}" data-act="invy" data-v="${n}">${yearsTxt(n)}</button>`).join("")}</div>
+    <div class="swatches">${[1,2,3,4,5].map(n=>`<button type="button" class="sw ${inv.years===n?"on":""}" data-act="invy" data-v="${n}">${n}</button>`).join("")}</div>
     <p class="sub" style="margin:12px 0 0">${t("pj_raise")}: ${t("pj_raise_h")}</p>
     <div class="row" style="margin-top:14px"><button class="btn ghost small" data-act="invreset">${t("pj_use_plan")}</button></div>
   </div>
@@ -1521,7 +1533,7 @@ function viewGastos(){
     <div class="card balance"><h3>${t("wd_avail")}</h3><div class="big">${money(st.now)}</div><div class="meta">${t("wd_avail_p")}</div></div>
     <div class="card"><h3>${t("wd_cost_h")}</h3><p class="sub">${costTxt}</p></div>
   </div>
-  <div class="pillrow" style="margin-top:0">
+  <div class="pillrow" style="margin-top:16px">
     <div class="pill coral"><b>${money(row.spent)}</b><span>${t("sp_plan")}</span></div>
     <div class="pill gold"><b>${money(logged)}</b><span>${t("sp_logged")}</span></div>
     <div class="pill ${left<-0.005?"grey":"teal"}"><b>${money(Math.max(0,left))}</b><span>${t("sp_left")}</span></div>
@@ -1601,7 +1613,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-05.29";
+const APP_VERSION = "2026-12-06.30";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1870,7 +1882,7 @@ function bind(){
     e.preventDefault();
     const name = document.getElementById("kidNew").value.trim(); if(!name) return;
     if(S.children.some((c,i)=>(i===S.cur?S.filha:c.filha).toLowerCase()===name.toLowerCase())){ toast(t("kid_dup")); return; }
-    addKid(name);
+    addKid(name, document.getElementById("kidSex").value);
   });
   const sf = document.getElementById("setForm");
   if(sf) sf.addEventListener("submit", e=>{
@@ -1878,7 +1890,7 @@ function bind(){
     const g = id => document.getElementById("s_"+id).value;
     const num = id => Math.max(0, parseFloat(g(id).replace(",",".")) || 0);
     freezeDone(S);
-    S.filha = g("filha").trim() || DEFAULTS.filha;
+    S.filha = g("filha").trim() || DEFAULTS.filha; S.sex = g("sex") === "m" ? "m" : "f";
     S.mesada = num("mesada"); S.save = num("save"); S.bonusPct = num("bonusPct"); if(S.bonusPct > 100){ S.bonusPct = 100; toast(t("bpct_cap")); } S.bonusCap = num("bonusCap");
     if(S.save > S.mesada){ S.save = S.mesada; toast(t("save_cap", money(S.mesada))); }
     S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = g("start") || todayYM(); S.span = parseInt(g("span"),10) || 12;
