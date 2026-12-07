@@ -1696,7 +1696,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.7";
+const APP_VERSION = "2026-12-07.8";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2087,7 +2087,10 @@ document.addEventListener("change", e=>{
 });
 { let last = 0; const bm = document.getElementById("brandMascot");
   /* o logo inteiro (porquinho, nome e slogan) faz o mesmo som da capa */
-  document.querySelector(".brand").addEventListener("click", ()=>{ if(Date.now() - last < 450) return; last = Date.now(); pigSpeak(bm, true); }); }
+  document.querySelector(".brand").addEventListener("click", ()=>{ if(Date.now() - last < 450) return; last = Date.now();
+    /* no iPhone o áudio antigo pode ficar mudo depois de um tempo: cria um novo no toque, como na abertura da capa */
+    if(AC){ try{ AC.close().catch(()=>{}); }catch(e){} AC = null; }
+    pigSpeak(bm, true); }); }
 document.getElementById("btnPai").onclick = ()=>{ S.role="pai"; save(); render(); };
 document.getElementById("btnFilha").onclick = ()=>{ S.role="filha"; save(); render(); };
 render();
