@@ -78,7 +78,7 @@ main{padding:24px 0 60px}
 .dst-tag.ok{background:#E3F3E6;color:#23753A} .dst-tag.warn{background:#FDEBD8;color:#A3540C}
 .dst .bar.big i{background:var(--dc)}
 .dst-when{margin:10px 0 0;font-size:.9rem} .dst-when .early{color:#23753A} .dst-when .late{color:#B3372B}
-.plankpi{margin-bottom:18px}
+.plankpi{margin-top:18px}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:10px}
 .kpi{background:#F4F0E4;border-radius:14px;padding:12px 14px}
 .kpi b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums} .kpi span{font-size:.82rem;color:var(--muted);font-weight:700}
@@ -1709,7 +1709,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.13";
+const APP_VERSION = "2026-12-07.14";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
