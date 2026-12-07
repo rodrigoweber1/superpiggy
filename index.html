@@ -837,6 +837,8 @@ function addKid(name, sex){
   syncKid();
   const k = pickKid(DEFAULTS);
   Object.assign(k, {kidId:"k"+newId(), filha:name, start:todayYM(), cFilha:KID_COLORS[S.children.length % KID_COLORS.length], btnFilha:"", sex:sex==="m" ? "m" : "f"});
+  // o plano de uma criança nova começa zerado: o pai define os valores
+  Object.assign(k, {mesada:0, save:0, bonusPct:0, bonusCap:0, tae:0, initial:0});
   S.children.push(k); switchKid(S.children.length-1); toast(t("kid_added", name));
 }
 function removeCurKid(){
@@ -1845,7 +1847,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.44";
+const APP_VERSION = "2026-12-07.45";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
