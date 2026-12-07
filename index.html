@@ -1074,15 +1074,25 @@ function chart(c){
   const avg = c.rows.reduce((a,r)=>a+r.bal-r.open,0)/n;
   const goalSvg = !showGoal ? "" : `<line x1="${L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" stroke="#7B5CD6" stroke-width="2" stroke-dasharray="7 5"/>
     <text x="${L+6}" y="${y(goal)-7}" font-size="${fv}" font-weight="800" ${halo} fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
-    ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text x="${x(hit+1)}" y="${y(goal)+28}" text-anchor="middle" font-size="${fa}" font-weight="800" ${halo} fill="#7B5CD6">${monthShort(hit)}</text>`}`;
+    ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text class="hit-month" x="${x(hit+1) + (x(hit+1) > W-R-40 ? -1 : 1) * (y(0)-y(goal) < 32 ? 14 : 5)}" y="${y(0)-y(goal) < 32 ? Math.min(y(0)-4, y(goal)+18) : y(0)-7}" text-anchor="${x(hit+1) > W-R-40 ? "end" : "start"}" font-size="${fa}" font-weight="800" ${halo} fill="#7B5CD6">${monthShort(hit)}</text>`}`;
   const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthIn(hit)) : t("goal_miss", money(goal), money(goal-end.bal))}</p>`;
   /* o valor da linha tracejada fica inteiro abaixo dela: mede a altura da linha onde o texto começa */
   const lk = Math.max(0, n * (x(n) - 6 - (m?70:62) - L) / (W-L-R)), lf = Math.floor(lk);
   const lv = pts[lf].dcum + (pts[Math.min(n, lf+1)].dcum - pts[lf].dcum) * (lk-lf);
-  const cumY = Math.min(H-B-4, Math.max(y(lv), y(end.dcum)) + fv);
+  let cumY = Math.min(H-B-4, Math.max(y(lv), y(end.dcum)) + fv);
+  /* a estrela da meta perto do fim: os valores desviam dela */
+  const sx = hit<0 ? -99 : x(hit+1), sy = y(goal), nearEnd = sx+13 > x(n)-6-(m?70:62);
+  const onStar = ty => nearEnd && ty-fv < sy+13 && ty > sy-13;
+  if(onStar(cumY)) cumY = Math.min(H-B-4, sy+13+fv);
+  let freeX = x(n)-6, freeY = (y(end.bal)-10 + cumY)/2;
+  if(onStar(freeY)){
+    if(sy+13+fv <= cumY-fv-4) freeY = sy+13+fv;
+    else if(sy-15-fv >= y(end.bal)-7) freeY = sy-15;
+    else freeX = sx-16;
+  }
   /* tudo o que entra além das Coins do pai (bônus, juros, presentes e tarefas): sempre no fim, entre os outros dois valores */
   const free = c.tot.bonus + c.tot.interest + c.rows.reduce((a,r)=>a+r.giftV,0);
-  const freeSvg = free<=0.004 ? "" : `<text class="free-tag" x="${x(n)-6}" y="${(y(end.bal)-10 + cumY)/2}" text-anchor="end" font-size="${fv}" font-weight="800" paint-order="stroke" stroke="#FBF0D8" stroke-width="4" stroke-linejoin="round" fill="#6E4A06">${money(free)}</text>`;
+  const freeSvg = free<=0.004 ? "" : `<text class="free-tag" x="${freeX}" y="${freeY}" text-anchor="end" font-size="${fv}" font-weight="800" paint-order="stroke" stroke="#FBF0D8" stroke-width="4" stroke-linejoin="round" fill="#6E4A06">${money(free)}</text>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
@@ -1950,7 +1960,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.70";
+const APP_VERSION = "2026-12-08.71";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
