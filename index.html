@@ -97,7 +97,9 @@ main{padding:24px 0 60px}
 .dst .bar.big i{background:var(--dc)}
 .dst-when{margin:10px 0 0;font-size:.9rem} .dst-when .early{color:#23753A} .dst-when .late{color:#B3372B}
 .planmini{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
-.planmini h4{margin:0 0 4px;font-size:.8rem;color:var(--muted)}
+.planmini h4{margin:0;font-size:.8rem;color:var(--muted)}
+.planmini summary{min-height:32px}
+.planmini summary i{width:8px;height:8px;border-width:0 2px 2px 0}
 .planmini dl{margin:0;display:grid;gap:2px}
 .planmini dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .planmini dd{margin:0;font-weight:800;color:var(--ink,inherit);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -307,7 +309,19 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 @media (max-width:760px){
   .hero,.grid2{grid-template-columns:1fr}
   .balance .big{font-size:2.5rem}
+  /* previsão ao lado do saldo; desce sozinha se o número for grande */
+  .balance .bigrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+  .balance .bigrow .meta{flex:1 1 130px;font-size:.82rem;line-height:1.3}
+  .balance .bigrow .meta b{display:block;font-size:1rem;color:var(--ink)}
   #nav{order:3;margin-left:0;width:100%}
+}
+/* celular: a página em si não rola, só o conteúdo. No iPhone, position:fixed/sticky
+   sobre a rolagem da página deixava o menu subir junto. */
+@media screen and (max-width:760px){
+  html,body{height:100%;overflow:hidden}
+  body{height:100dvh;display:flex;flex-direction:column}
+  header.top{flex:none;position:relative}
+  main{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
 @media print{.updbar{display:none!important}header.top,.noprint,nav,.sheet{display:none!important}body{background:#fff}.card{box-shadow:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -806,6 +820,8 @@ function doUndo(){
   undoSnap = null; sim = null; save(); render(); toast(t("undone"));
 }
 const isPai = () => S.role==="pai";
+// no celular quem rola é o <main>; no desktop, a janela
+const toTop = () => { window.scrollTo(0,0); document.querySelector("main").scrollTop = 0; };
 const tabOk = k => (k!=="proj" || isPai()) && (k!=="familia" || (isPai() && S.children.length>1));
 const kidLabel = () => S.btnFilha || (S.children.length>1 ? S.filha : t(S.sex==="m" ? "son" : "daughter"));
 const kidRec = id => id===S.kidId ? S : S.children.find(c=>c.kidId===id);
@@ -815,7 +831,7 @@ function switchKid(i){ editGoal = null; editCat = null;
   /* no modo filho, cada um só vê a própria conta: trocar de filho é coisa do pai */
   if(!isPai()) return;
   syncKid(); S.cur = i; Object.assign(S, structuredClone(S.children[i]));
-  sim = null; spMonth = null; lastCat = null; save(); render(); window.scrollTo({top:0});
+  sim = null; spMonth = null; lastCat = null; save(); render(); toTop();
 }
 function addKid(name, sex){
   syncKid();
@@ -1029,9 +1045,9 @@ function dreamStatus(st){
 function planMini(){
   const pct = v => (+v).toLocaleString(loc(),{maximumFractionDigits:2}) + "%";
   const row = (v, k) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`;
-  return `<div class="planmini"><h4>${t("pk_h", esc(S.filha))}</h4><dl>
+  return `<details class="planmini acc" id="planAcc" ${planOpen?"open":""}><summary><h4>${t("pk_h", esc(S.filha))}</h4><i aria-hidden="true"></i></summary><dl>
     ${row(money(S.mesada), "pk_coins")}${row(pct(S.bonusPct), "pk_bonus")}${row(money(S.bonusCap), "pk_cap")}${row(pct(S.tae), "pk_int")}${row(spanOf(S), "pk_span")}
-  </dl></div>`;
+  </dl></details>`;
 }
 
 function viewInicio(){
@@ -1057,8 +1073,8 @@ function viewInicio(){
     <div class="card balance">
       <h3>${t("kid_vault")}</h3>
       <div class="meta" style="margin:0 0 2px">${t("bal_liquid")}</div>
-      <div class="big">${money(st.now)}</div>
-      <div class="meta">${t("forecast", money(c.final))}</div>
+      <div class="bigrow"><div class="big">${money(st.now)}</div>
+      <div class="meta">${t("forecast", money(c.final))}</div></div>
       ${monthPay}
       <div class="pillrow">
         <div class="pill teal"><b>${money(st.savedSoFar)}</b><span>${t("saved_by_you")}</span></div>
@@ -1181,8 +1197,8 @@ function giftsCard(ci){
     </form>
     <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></details>`;
 }
-let giftsOpen = false, monthsOpen = false, tasksOpen = false, catsOpen = false;
-document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
+let giftsOpen = false, monthsOpen = false, tasksOpen = false, catsOpen = false, planOpen = false;
+document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="planAcc") planOpen = e.target.open; else if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
 
 function viewSonhos(){
   const st = status(), c = st.c;
@@ -1829,7 +1845,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.42";
+const APP_VERSION = "2026-12-07.43";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1892,7 +1908,7 @@ document.addEventListener("keydown", e=>{
   const tg = e.target; if(tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName) || (tg && tg.isContentEditable)) return;
   if(!document.getElementById("cover").hidden) return;
   const ks = TABS.filter(([k])=>tabOk(k)).map(x=>x[0]), k = ks[+e.key-1];
-  if(k){ tab = k; render(); window.scrollTo({top:0}); }
+  if(k){ tab = k; render(); toTop(); }
 });
 function setTouchIcon(){
   try{
@@ -2187,7 +2203,7 @@ function bind(){
 
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-tab],[data-act]"); if(!el) return;
-  if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; editCat = null; catsOpen = false; render(); window.scrollTo({top:0}); return; }
+  if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; editCat = null; catsOpen = false; render(); toTop(); return; }
   const a = el.dataset.act, i = +el.dataset.i;
   if(a==="confirm"){
     /* confirmar = depositar o valor do plano; um «Poupado» que ficou em 0 por engano volta ao valor do plano */
