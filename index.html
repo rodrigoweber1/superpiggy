@@ -430,8 +430,7 @@ const D = {
  chart_aria:["Gráfico do saldo ao longo de 12 meses","Chart of the balance over 12 months","Gráfico del saldo a lo largo de 12 meses"],
  leg_bal:["Saldo total previsto","Expected total balance","Saldo total previsto"],
  leg_cum:["Coins recebidas do {0}","Coins received from {0}","Coins recibidas de {0}"],
- leg_diff:["Coins recebidas de bônus, juros do banco, presentes e tarefas: {0}","Coins from bonus, bank interest, gifts and chores: {0}","Coins de bono, intereses del banco, regalos y tareas: {0}"], grow_gifts:["presentes","gifts","regalos"], grow_tasks:["tarefas","chores","tareas"],
- grow_tag:["bônus + juros","bonus + interest","bono + intereses"],
+ leg_diff:["Coins recebidas de bônus, juros do banco, presentes e tarefas: {0}","Coins from bonus, bank interest, gifts and chores: {0}","Coins de bono, intereses del banco, regalos y tareas: {0}"],
  months_h:["Os 12 meses","The 12 months","Los 12 meses"],
  months_p_dad:["Altere as Coins ou o valor poupado de cada mês e confirme quando o depósito for feito.","Edit the allowance or the amount saved for each month and confirm when the deposit is made.","Edita la paga o lo ahorrado de cada mes y confirma cuando se haga el depósito."],
  months_p_kid:["Aqui você vê, mês a mês, como seu dinheiro cresce.","Here you see, month by month, how your money grows.","Aquí ves, mes a mes, cómo crece tu dinero."],
@@ -1072,19 +1071,14 @@ function chart(c){
     <text x="${L+6}" y="${y(goal)-7}" font-size="${fv}" font-weight="800" ${halo} fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
     ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text x="${x(hit+1)}" y="${y(goal)+28}" text-anchor="middle" font-size="${fa}" font-weight="800" ${halo} fill="#7B5CD6">${monthShort(hit)}</text>`}`;
   const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthLong(hit)) : t("goal_miss", money(goal), money(goal-end.bal))}</p>`;
-  /* tudo o que entra além da poupança (bônus, juros e, quando houver, presentes e tarefas), junto à faixa amarela */
-  const kept = (S.gifts||[]).filter(g=>g.vault!==false && g.i<n);
+  /* tudo o que entra além das Coins do pai (bônus, juros, presentes e tarefas): só o número, dentro da faixa amarela */
   const free = c.tot.bonus + c.tot.interest + c.rows.reduce((a,r)=>a+r.giftV,0);
-  const extras = [kept.some(g=>!g.task) && t("grow_gifts"), kept.some(g=>g.task) && t("grow_tasks")].filter(Boolean);
-  const lines = [t("grow_tag")].concat(extras.length ? ["+ " + extras.join(" + ")] : []);
-  const fk = Math.max(1, Math.round(n*(m?.5:.72))), fp = pts[fk], fx = x(fk);
-  const tw = m?126:136, th = 23 + lines.length*13;
-  /* no celular a etiqueta fica acima das linhas, para não cobrir os valores; no computador, abaixo da faixa */
-  const fTop = m ? Math.max(T, y(fp.bal)-th-24) : Math.min(y(fp.dcum)+22, y(0)-th-8), fBand = (y(fp.bal)+y(fp.dcum))/2;
-  const freeSvg = free<=0.004 ? "" : `<g class="free-tag"><line x1="${fx}" x2="${fx}" y1="${fBand}" y2="${m ? fTop+th : fTop}" stroke="#B9822A" stroke-width="1.5"/><circle cx="${fx}" cy="${fBand}" r="3" fill="#B9822A"/>
-    <rect x="${fx-tw/2}" y="${fTop}" width="${tw}" height="${th}" rx="8" fill="#FCF0D2" stroke="#E9B44C" stroke-width="1.2"/>
-    <text x="${fx}" y="${fTop+17}" text-anchor="middle" font-size="${m?15:14}" font-weight="800" fill="#6E4A06">+ ${money(free)}</text>
-    ${lines.map((l,i)=>`<text x="${fx}" y="${fTop+30+i*13}" text-anchor="middle" font-size="${m?11.5:11}" font-weight="700" fill="#6E4A06">${l}</text>`).join("")}</g>`;
+  /* escolhe, da direita para a esquerda, um ponto da faixa que não caia sobre a linha da meta nem seu rótulo */
+  const midY = k => (y(pts[k].bal)+y(pts[k].dcum))/2;
+  const livre = k => !showGoal || midY(k) < y(goal)-fv*2.2 || midY(k) > y(goal)+fv*1.2;
+  let fk = Math.max(1, Math.round(n*.84));
+  for(let k=fk; k>=Math.round(n*.4); k--){ if(livre(k)){ fk = k; break; } }
+  const freeSvg = free<=0.004 ? "" : `<text class="free-tag" x="${x(fk)}" y="${midY(fk) + fv*.35}" text-anchor="middle" font-size="${fv}" font-weight="800" paint-order="stroke" stroke="#FBF0D8" stroke-width="4" stroke-linejoin="round" fill="#6E4A06">${money(free)}</text>`;
   /* o valor da linha tracejada fica inteiro abaixo dela: mede a altura da linha onde o texto começa */
   const lk = Math.max(0, n * (x(n) - 6 - (m?70:62) - L) / (W-L-R)), lf = Math.floor(lk);
   const lv = pts[lf].dcum + (pts[Math.min(n, lf+1)].dcum - pts[lf].dcum) * (lk-lf);
@@ -1957,7 +1951,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.63";
+const APP_VERSION = "2026-12-07.64";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
