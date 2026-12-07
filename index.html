@@ -888,7 +888,7 @@ function chart(c){
 }
 
 /* ---------- vistas ---------- */
-const TABS = [["sonhos","t_sonhos"],["meses","t_meses"],["inicio","t_inicio"],["gastos","t_gastos"],["simulador","t_sim"],["aprender","t_aprender"],["familia","t_familia"],["proj","t_proj"],["ajustes","t_ajustes"]];
+const TABS = [["inicio","t_inicio"],["sonhos","t_sonhos"],["meses","t_meses"],["gastos","t_gastos"],["simulador","t_sim"],["aprender","t_aprender"],["familia","t_familia"],["proj","t_proj"],["ajustes","t_ajustes"]];
 
 function viewInicio(){
   const st = status(), c = st.c, p = c.final>0 ? st.now/c.final : 0;
@@ -1638,7 +1638,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.4";
+const APP_VERSION = "2026-12-07.5";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1672,7 +1672,7 @@ const ICON = {
   ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const MAIN_TABS = ["sonhos","meses","inicio","gastos"];
+const MAIN_TABS = ["inicio","sonhos","meses","gastos"];
 const tabLabel = k => t(Object.fromEntries(TABS)[k]);
 function moreTabs(){ return ["simulador","aprender","ajustes"]; }
 function dadTabs(){ return ["familia","proj"].filter(tabOk); }
