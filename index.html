@@ -67,6 +67,7 @@ main{padding:24px 0 60px}
 .bar{height:12px;border-radius:99px;background:#EFE8D8;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .5s}
 .bar.coral i{background:var(--coral)}
+.card p.sub.goalnote{margin:12px 0 0;color:#5B3FB0;font-weight:700}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
 .chart{width:100%;height:auto;display:block}
@@ -318,6 +319,9 @@ const D = {
  grow_title:["Dinheiro que cresce sozinho","Money that grows on its own","Dinero que crece solo"],
  grow_p:["Se poupar todos os meses, em 12 meses o bônus e os juros somam <b>{0}</b> que não saíram do seu bolso.","If you save every month, in 12 months the bonus and interest add up to <b>{0}</b> that didn't come out of your pocket.","Si ahorras todos los meses, en 12 meses el bono y los intereses suman <b>{0}</b> que no salieron de tu bolsillo."],
  bonus_fc:["Bônus previsto","Expected bonus","Bono previsto"], int_fc:["Juros previstos","Expected interest","Intereses previstos"],
+ goal_line:["Meta dos sonhos: {0}","Dreams goal: {0}","Meta de los sueños: {0}"],
+ goal_hit:["Todos os seus sonhos juntos custam {0}. Neste ritmo, você chega lá em {1}.","All your dreams together cost {0}. At this pace you get there in {1}.","Todos tus sueños juntos cuestan {0}. A este ritmo, llegas en {1}."],
+ goal_miss:["Todos os seus sonhos juntos custam {0}. No fim do plano ainda faltam {1}.","All your dreams together cost {0}. At the end of the plan you still need {1}.","Todos tus sueños juntos cuestan {0}. Al final del plan aún faltan {1}."],
  leg_avg:["Média que entra por mês (depósitos, bônus, juros e presentes): {0}","Average coming in per month (deposits, bonus, interest and gifts): {0}","Media que entra al mes (depósitos, bono, intereses y regalos): {0}"],
  chart_title:["Como o cofre cresce","How the piggy bank grows","Cómo crece la hucha"],
  chart_p:["Linha grossa: o saldo. Pontos: meses já depositados.","Thick line: the balance. Dots: months already deposited.","Línea gruesa: el saldo. Puntos: meses ya depositados."],
@@ -856,7 +860,12 @@ function chart(c){
   const col = colors();
   const W=640,H=260,L=52,R=14,T=14,B=30;
   const pts = [{i:-1,bal:S.initial,cum:S.initial,dcum:S.initial}].concat(c.rows);
-  const max = Math.max(10, ...pts.map(p=>p.bal)) * 1.08;
+  /* meta: soma dos sonhos ainda não comprados; entra na escala só se não achatar o gráfico */
+  const goal = S.goals.filter(g=>!boughtGoal(g.id)).reduce((a,g)=>a+g.price,0);
+  const top = Math.max(10, ...pts.map(p=>p.bal));
+  const showGoal = goal>0 && goal <= top*2.5;
+  const max = Math.max(top, showGoal ? goal : 0) * 1.08;
+  const hit = goal>0 ? c.rows.findIndex(r=>r.bal >= goal-0.004) : -1;
   const n = c.rows.length, x = k => L + (W-L-R) * (k/n);
   const y = v => T + (H-T-B) * (1 - v/max);
   const line = key => pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(" ");
@@ -872,9 +881,14 @@ function chart(c){
   let sum=0; const av=c.rows.map((r,i)=>(sum+=r.bal-r.open)/(i+1));
   const avPath = av.map((v,i)=>`${i?"L":"M"}${x(i+1).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
   const avDots = av.map((v,i)=>`<circle cx="${x(i+1)}" cy="${y(v)}" r="3" fill="#C8553D"><title>${monthShort(i)}: ${money(v)}</title></circle>`).join("");
+  const goalSvg = !showGoal ? "" : `<line x1="${L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" stroke="#7B5CD6" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="${L+6}" y="${y(goal)-7}" font-size="13" font-weight="800" fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
+    ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text x="${x(hit+1)}" y="${y(goal)+28}" text-anchor="middle" font-size="12" font-weight="800" fill="#7B5CD6">${monthShort(hit)}</text>`}`;
+  const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthLong(hit)) : t("goal_miss", money(goal), money(goal-end.bal))}</p>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
+    ${goalSvg}
     <path d="${line("dcum")}" fill="none" stroke="#6B7775" stroke-width="2.5" stroke-dasharray="5 5"/>
     <path d="${line("bal")}" fill="none" stroke="${col.pai}" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="${avPath}" fill="none" stroke="#C8553D" stroke-width="2.5" stroke-linejoin="round"/>
@@ -884,7 +898,7 @@ function chart(c){
     <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="13" font-weight="800" fill="${col.pai}">${money(end.bal)}</text>
     <text x="${x(n)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="13" font-weight="800" fill="#6B7775">${money(end.dcum)}</text>
   </svg>
-  <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff")}</span><span style="--c:#C8553D">${t("leg_avg", money(av[n-1]))}</span></div>`;
+  <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff")}</span><span style="--c:#C8553D">${t("leg_avg", money(av[n-1]))}</span></div>${goalTxt}`;
 }
 
 /* ---------- vistas ---------- */
@@ -1638,7 +1652,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.5";
+const APP_VERSION = "2026-12-07.6";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
