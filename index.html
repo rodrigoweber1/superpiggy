@@ -327,7 +327,7 @@ const D = {
  title:["SuperPiggy · {k}","SuperPiggy · {k}","SuperPiggy · {k}"],
  nav_aria:["Seções","Sections","Secciones"], who_aria:["Quem está usando","Who is using it","Quién lo usa"],
  t_inicio:["My SuperPiggy","My SuperPiggy","My SuperPiggy"], t_meses:["Coins","Coins","Coins"], t_sonhos:["Sonhos","Dreams","Sueños"],
- t_sim:["E se…?","What if…?","¿Y si…?"], t_aprender:["Aprender","Learn","Aprender"], t_ajustes:["Ajustes","Settings","Ajustes"],
+ t_aprender:["Aprender","Learn","Aprender"], t_ajustes:["Ajustes","Settings","Ajustes"],
  scene_aria:["Pai e filha de mãos dadas ao lado de um porquinho que cresce com a poupança","Dad and daughter holding hands next to a piggy that grows with savings","Padre e hija de la mano junto a un cerdito que crece con el ahorro"],
 
  greet:["Olá, {0}!","Hi, {0}!","¡Hola, {0}!"],
@@ -949,7 +949,7 @@ function chart(c){
 }
 
 /* ---------- vistas ---------- */
-const TABS = [["inicio","t_inicio"],["sonhos","t_sonhos"],["meses","t_meses"],["gastos","t_gastos"],["simulador","t_sim"],["aprender","t_aprender"],["familia","t_familia"],["proj","t_proj"],["ajustes","t_ajustes"]];
+const TABS = [["inicio","t_inicio"],["sonhos","t_sonhos"],["meses","t_meses"],["gastos","t_gastos"],["aprender","t_aprender"],["familia","t_familia"],["proj","t_proj"],["ajustes","t_ajustes"]];
 
 /* estado de cada sonho no Início: só resultado, o cadastro fica na aba Sonhos */
 function dreamStatus(st){
@@ -1238,8 +1238,9 @@ function viewAprender(){
   const c = calc(S);
   const q = t("q" + (1 + new Date().getDate() % 6));
   const dec = n => String(n).replace(".", S.lang==="en" ? "." : ",");
-  return `
-  <div class="sectionhead"><div><h2>${t("learn_h")}</h2><p>${t("learn_p")}</p></div></div>
+  /* o «E se…?» abre a página; as lições vêm em seguida */
+  return `${viewSimulador()}
+  <div class="sectionhead" style="margin-top:32px"><div><h2>${t("learn_h")}</h2><p>${t("learn_p")}</p></div></div>
   <div class="learn">
     <div class="card"><h3><span class="ico" style="background:var(--teal)">1</span>${t("l1_h")}</h3>
       <p class="sub">${t("l1_p", money(S.mesada), money(Math.min(S.save,S.mesada)))}</p></div>
@@ -1767,7 +1768,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.25";
+const APP_VERSION = "2026-12-07.26";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1803,11 +1804,14 @@ const ICON = {
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const MAIN_TABS = ["inicio","sonhos","meses","gastos"];
 const tabLabel = k => t(Object.fromEntries(TABS)[k]);
-function moreTabs(){ return ["simulador","aprender"]; }
+function moreTabs(){ return ["aprender"]; }
 function dadTabs(){ return ["familia","proj"].filter(tabOk); }
 function renderTabbar(){
+  const btn = k => `<button type="button" data-tab="${k}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""}>${ico(k)}<span>${tabLabel(k)}</span></button>`;
+  /* sem a área do pai, o «Mais» só teria Aprender: ele vai direto para a barra */
+  if(!dadTabs().length){ document.getElementById("tabbar").innerHTML = MAIN_TABS.concat(moreTabs()).map(btn).join(""); return; }
   const inMore = !MAIN_TABS.includes(tab) && tab!=="ajustes"; /* Ajustes fica no canto superior direito */
-  document.getElementById("tabbar").innerHTML = MAIN_TABS.map(k=>`<button type="button" data-tab="${k}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""}>${ico(k)}<span>${tabLabel(k)}</span></button>`).join("")
+  document.getElementById("tabbar").innerHTML = MAIN_TABS.map(btn).join("")
     + `<button type="button" data-act="more" class="${inMore?"on":""}">${inMore ? ico(tab) : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`}<span>${inMore ? tabLabel(tab) : t("t_more")}</span></button>`;
 }
 function openSheet(){
@@ -2012,7 +2016,7 @@ function render(){
   const issue = !dataIssue ? "" : dataIssue==="corrupt"
     ? `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_bad_h")}</b><p style="margin:6px 0 12px">${t("di_bad_p")}</p><div class="row"><button class="btn" data-act="restorefile">${t("di_restore")}</button><button class="btn ghost" data-act="dismississue">${t("di_fresh")}</button></div></div>`
     : `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_none_h")}</b><p style="margin:6px 0 12px">${t("di_none_p")}</p><div class="row"><button class="btn ghost" data-act="dismississue">${t("di_ok")}</button></div></div>`;
-  document.getElementById("view").innerHTML = issue + {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,gastos:viewGastos,proj:viewProj,familia:viewFamilia,simulador:viewSimulador,aprender:viewAprender,ajustes:viewAjustes}[tab]();
+  document.getElementById("view").innerHTML = issue + {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,gastos:viewGastos,proj:viewProj,familia:viewFamilia,aprender:viewAprender,ajustes:viewAjustes}[tab]();
   document.title = t("title");
   bind();
   checkBadges();
