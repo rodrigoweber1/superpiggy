@@ -1912,7 +1912,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.50";
+const APP_VERSION = "2026-12-07.51";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2033,7 +2033,8 @@ async function pigSample(){
   return pigBuf;
 }
 async function oink(force){
-  if(S.coverSound === false && !force) return false;
+  /* na visão do pai o porquinho fica em silêncio */
+  if(isPai() || (S.coverSound === false && !force)) return false;
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if(AC.state !== "running") await Promise.race([AC.resume(), new Promise(r=>setTimeout(r, force ? 800 : 150))]);
@@ -2066,7 +2067,7 @@ function spit(hm){
   }
 }
 /* o porquinho comemora quando entra dinheiro no cofre: moedinhas e o mesmo som da capa */
-const piggyCheer = () => { pigSpeak(document.getElementById("brandMascot")); };
+const piggyCheer = () => { if(!isPai()) pigSpeak(document.getElementById("brandMascot")); };
 /* o porquinho que cresce lança moedas no pai e na criança */
 function spitFamily(){
   const g = document.querySelector(".grow-pig");
@@ -2120,7 +2121,7 @@ function showCover(){
 function closeCover(){
   const el = document.getElementById("cover"); if(el.hidden || closing) return;
   closing = true;
-  if(!oinked && S.coverSound !== false){ pigSpeak(); setTimeout(()=>{ closing = false; closeCover(); closing = true; }, 750); oinked = true; return; }
+  if(!oinked && S.coverSound !== false && !isPai()){ pigSpeak(); setTimeout(()=>{ closing = false; closeCover(); closing = true; }, 750); oinked = true; return; }
   el.classList.add("out");
   try{ sessionStorage.setItem("sp-cover","1"); }catch(e){}
   setTimeout(()=>{ el.hidden = true; if(tab==="inicio") spitFamily(); }, 600);
