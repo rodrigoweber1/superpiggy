@@ -574,6 +574,7 @@ const D = {
  nokid_h:["Nenhum filho cadastrado","No child added yet","Ningún hijo registrado"],
  nokid_p:["Cadastre o primeiro filho para criar o plano e o porquinho dele.","Add your first child to create their plan and piggy bank.","Registra al primer hijo para crear su plan y su hucha."],
  nokid_btn:["Cadastrar filho","Add child","Registrar hijo"],
+ kid_edit:["Corrigir nome de {0}","Edit {0}'s name","Corregir el nombre de {0}"], kid_edit_save:["Salvar","Save","Guardar"],
  kid_add_ph:["Nome do filho ou da filha","Child's name","Nombre del hijo o la hija"], kid_add:["Adicionar","Add","Añadir"],
  kid_added:["{0} adicionado(a)","{0} added","{0} añadido(a)"], kid_dup:["Já existe um filho com esse nome","A child with that name already exists","Ya existe un hijo con ese nombre"],
  m_focus:["Mês a confirmar","Month to confirm","Mes por confirmar"], m_focus_done:["Todos os meses confirmados","All months confirmed","Todos los meses confirmados"], m_all:["Todos os meses","All months","Todos los meses"], m_all_n:["{0} de {1} confirmados","{0} of {1} confirmed","{0} de {1} confirmados"], gp_have:["Você tem {0} de {1}","You have {0} of {1}","Tienes {0} de {1}"], gp_left:["Faltam {0}","{0} to go","Faltan {0}"], gp_ready:["Já dá para comprar!","You can buy it now!","¡Ya puedes comprarlo!"], gp_done:["Sonho conquistado","Dream achieved","Sueño cumplido"], kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
@@ -875,7 +876,7 @@ const kidRec = id => id===S.kidId ? S : S.children.find(c=>c.kidId===id);
 const KID_COLORS = ["#E8735A","#7B5CD6","#2E8BC0","#D99A00","#3E9B6B","#C2477B"];
 /* app novo: nenhum filho cadastrado (o registro atual é só um espaço vazio) */
 const noKid = () => !S.filha;
-function switchKid(i){ editGoal = null; editCat = null;
+function switchKid(i){ editGoal = null; editCat = null; editKid = false;
   if(i===S.cur || !S.children[i]) return;
   /* no modo filho, cada um só vê a própria conta: trocar de filho é coisa do pai */
   if(!isPai()) return;
@@ -1401,6 +1402,7 @@ function viewAprender(){
 }
 
 let setSec = "geral";
+let editKid = false; /* nome e menino/menina só aparecem quando o pai pede para corrigir */
 function kidLookBody(h){
   const col = colors();
   return `<${h}>${t("kid_look_h", esc(S.filha))}</${h}><div class="fields">
@@ -1453,13 +1455,13 @@ function viewAjustes(){
     <div class="swatches" role="group" aria-label="${esc(t("kids_aria"))}">${S.children.map((c,i)=>`<button type="button" class="sw ${i===S.cur?"on":""}" data-act="switchkid" data-i="${i}" aria-pressed="${i===S.cur}">${esc(i===S.cur?S.filha:c.filha)}</button>`).join("")}</div>
     ${kidForm}
     <div class="subsec">${kidLookBody("h4")}</div>
+    ${editKid ? `<form class="addgoal" id="editKidForm" style="margin-top:14px"><input type="text" id="kidName" value="${esc(S.filha)}" maxlength="40" required aria-label="${esc(t("kid_add_ph"))}"><select id="kidNameSex" aria-label="${esc(t("f_sex"))}"><option value="f" ${S.sex!=="m"?"selected":""}>${t("sex_f")}</option><option value="m" ${S.sex==="m"?"selected":""}>${t("sex_m")}</option></select><button class="btn" type="submit">${t("kid_edit_save")}</button><button class="x" type="button" data-act="editkid">${t("scope_cancel")}</button></form>`
+      : `<div class="row" style="margin-top:14px"><button class="btn ghost small" type="button" data-act="editkid">${t("kid_edit", esc(S.filha))}</button></div>`}
     ${S.children.length>1 ? `<div class="row" style="margin-top:14px"><button class="btn small" type="button" data-act="syncplan">${t("kid_sync", esc(S.filha))}</button><small style="flex-basis:100%;color:var(--muted)">${t("kid_sync_h")}</small></div>` : ""}
     ${!noKid() ? `<div class="row" style="margin-top:14px"><button class="btn ghost small" type="button" data-act="rmkid" style="color:var(--red)">${t("kid_remove", esc(S.filha))}</button></div>` : ""}</div>`;
   return head + secs + kidsCard + `
   <form class="card stack" id="setForm"><h3>${t("plan_of", esc(S.filha))}</h3>
     <div class="fields">
-      ${f("filha",t("f_kid"),S.filha,'type="text" maxlength="40"')}
-      <label class="f">${t("f_sex")}<select id="s_sex"><option value="f" ${S.sex!=="m"?"selected":""}>${t("sex_f")}</option><option value="m" ${S.sex==="m"?"selected":""}>${t("sex_m")}</option></select></label>
       ${f("mesada",t("f_allow"),S.mesada,'type="number" step="0.01" min="0"',t("f_allow_h"))}
       ${f("save",t("f_save"),S.save,'type="number" step="0.01" min="0"',t("f_save_h"))}
       ${f("bonusPct",t("f_bpct"),S.bonusPct,'type="number" step="0.1" min="0" max="100"')}
@@ -1922,7 +1924,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.52";
+const APP_VERSION = "2026-12-07.53";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2233,6 +2235,13 @@ function bind(){
     if(S.children.some((c,i)=>(i===S.cur?S.filha:c.filha).toLowerCase()===name.toLowerCase())){ toast(t("kid_dup")); return; }
     addKid(name, document.getElementById("kidSex").value);
   });
+  const ek = document.getElementById("editKidForm");
+  if(ek) ek.addEventListener("submit", e=>{
+    e.preventDefault();
+    const name = document.getElementById("kidName").value.trim(); if(!name) return;
+    if(S.children.some((c,i)=>i!==S.cur && c.filha.toLowerCase()===name.toLowerCase())){ toast(t("kid_dup")); return; }
+    S.filha = name; S.sex = document.getElementById("kidNameSex").value === "m" ? "m" : "f"; editKid = false; save(); render(); toast(t("set_saved"));
+  });
   const sf = document.getElementById("setForm");
   if(sf) sf.addEventListener("submit", e=>{
     e.preventDefault();
@@ -2246,7 +2255,6 @@ function bind(){
     const paid = Object.keys(S.months).filter(k=>S.months[k] && S.months[k].done && +k >= currentIdx()).map(Number).sort((x,y)=>x-y);
     const applySet = alsoPaid => {
     freezeDone(S);
-    S.filha = g("filha").trim() || S.filha; S.sex = g("sex") === "m" ? "m" : "f";
     S.mesada = num("mesada"); S.save = num("save"); S.bonusPct = num("bonusPct"); if(S.bonusPct > 100){ S.bonusPct = 100; toast(t("bpct_cap")); } S.bonusCap = num("bonusCap");
     if(S.save > S.mesada){ S.save = S.mesada; toast(t("save_cap", money(S.mesada))); }
     S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = g("start") || todayYM(); S.span = parseInt(g("span"),10) || 12;
@@ -2301,7 +2309,7 @@ function bind(){
 
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-tab],[data-act]"); if(!el) return;
-  if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; editCat = null; catsOpen = false; render(); toTop(); return; }
+  if(el.dataset.tab){ tab = el.dataset.tab; editKid = false; editGoal = null; editCat = null; catsOpen = false; render(); toTop(); return; }
   const a = el.dataset.act, i = +el.dataset.i;
   if(a==="confirm"){
     /* confirmar = o pagamento do mês entra no cofre */
@@ -2327,7 +2335,8 @@ document.addEventListener("click", e=>{
   else if(a==="undo"){ doUndo(); }
   else if(a==="openkid"){ tab = "inicio"; if(+el.dataset.i===S.cur) render(); else switchKid(+el.dataset.i); }
   else if(a==="switchkid"){ switchKid(+el.dataset.i); }
-  else if(a==="setsec"){ setSec = el.dataset.v; render(); }
+  else if(a==="setsec"){ setSec = el.dataset.v; editKid = false; render(); }
+  else if(a==="editkid"){ editKid = !editKid; render(); const n = document.getElementById("kidName"); if(n) n.focus(); }
   else if(a==="syncplan"){
     if(S.children.length>1 && confirm(t("kid_sync_c", S.filha))){
       withUndo(t("kid_synced"), ()=>{
