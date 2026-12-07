@@ -149,6 +149,9 @@ button.x,.goal button.x{border:0;background:none;color:var(--muted);cursor:point
 .addgoal input[type=text]{flex:2 1 200px}.addgoal input[type=number]{flex:1 1 110px}.addgoal select{flex:1 1 150px}
 
 input[type=range]{width:100%;accent-color:var(--coral);height:28px}
+#simOut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} @media(min-width:900px){#simOut{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.simctl{margin-bottom:16px} .simctl label b{font-size:1.2rem;color:var(--coral)}
+.simctl select{margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#FFFEFB;width:100%;max-width:320px}
 .simout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
 .hbar{display:grid;grid-template-columns:70px 1fr 90px;gap:10px;align-items:center;padding:5px 0;font-size:.9rem}
 .hbar .bar{height:16px}
@@ -207,7 +210,11 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .kidsrow::-webkit-scrollbar{display:none}
 .people{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
 .people .who{flex:none}
-@media (max-width:760px){.people:has(#kids:not([hidden])){flex:1 1 100%}}
+.setbtn{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--cream);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.setbtn svg{width:22px;height:22px}
+.setbtn[aria-current="page"]{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (min-width:761px){.setbtn{margin-left:0}}
+@media (max-width:760px){.people:has(#kids:not([hidden])){flex:1 1 100%;order:2} .top .wrap{column-gap:10px}}
 .kid{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
 .kid.on{background:var(--coral);color:#fff;border-color:transparent}
 @media (pointer:coarse),(max-width:760px){
@@ -301,6 +308,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
       </div>
       <div class="kidsrow" id="kids" role="group" hidden></div>
     </div>
+    <button type="button" id="btnSet" class="setbtn noprint" data-tab="ajustes"></button>
   </div>
 </header>
 <main><div class="wrap" id="view"></div></main>
@@ -403,7 +411,10 @@ const D = {
  wd_for_dream:["para o sonho «{0}»","for the dream “{0}”","para el sueño «{0}»"], undo:["desfazer","undo","deshacer"],
 
  sim_h:["E se eu poupar…?","What if I save…?","¿Y si ahorro…?"],
- sim_p:["Mexa no controle e veja o que acontece ao fim de 12 meses. Não altera o plano.","Move the slider and see what happens after 12 months. It doesn't change the plan.","Mueve el control y mira qué pasa al cabo de 12 meses. No cambia el plan."],
+ sim_p:["Mexa nas barras e veja o que acontece ao fim de 12 meses. Não altera o plano.","Move the sliders and see what happens after 12 months. It doesn't change the plan.","Mueve las barras y mira qué pasa al cabo de 12 meses. No cambia el plan."],
+ sim_gift_label:["Presente que ganho:","A gift I get:","Un regalo que recibo:"], sim_gift_in:["Recebido em {0}","Received in {0}","Recibido en {0}"],
+ sim_task_label:["Ganho com tarefas por mês:","Chore earnings per month:","Gano con tareas al mes:"],
+ sim_extra:["A mais com presente e tarefas","Extra from gift and chores","De más con regalo y tareas"], sim_grow:["Rendimento sobre eles","Growth on them","Rendimiento sobre ellos"],
  sim_label:["Eu poupo por mês:","I save per month:","Ahorro al mes:"],
  sim_bal:["Saldo em 12 meses","Balance in 12 months","Saldo en 12 meses"], sim_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
  sim_spend:["Você pode gastar","You can spend","Puedes gastar"], sim_lost:["A menos do que se poupasse tudo","Less than if you saved it all","Menos que si ahorrases todo"],
@@ -527,11 +538,6 @@ const D = {
  gf_vault:["Guardar no cofre","Put in the piggy bank","Guardar en la hucha"], gf_add:["Adicionar","Add","Añadir"], gf_added:["Presente adicionado","Gift added","Regalo añadido"],
  gf_default:["Presente","Gift","Regalo"], gf_spend:["para gastar","to spend","para gastar"], gf_in_vault:["guardado no cofre","in the piggy bank","en la hucha"],
  gf_none:["Nenhum presente registrado ainda.","No gifts recorded yet.","Aún no hay regalos."], gf_month_aria:["Mês do presente","Gift month","Mes del regalo"],
- gf_sim_h:["E se ela/ele ganhar um presente?","What if she/he gets a gift?","¿Y si recibe un regalo?"],
- gf_sim_h_kid:["E se eu ganhar um presente?","What if I get a gift?","¿Y si recibo un regalo?"],
- gf_sim_p:["Veja quanto um presente de outro parente vira no fim do ano se for para o cofre. É só uma simulação.","See what a gift from another relative becomes by the end of the year if it goes in the piggy bank. It's only a simulation.","Mira en qué se convierte un regalo de otro familiar al final del año si va a la hucha. Es solo una simulación."],
- gf_sim_total:["Saldo final com o presente","Final balance with the gift","Saldo final con el regalo"], gf_sim_diff:["A mais no fim do ano","Extra at year end","De más al final del año"],
- gf_sim_grow:["Rendimento sobre o presente","Growth on the gift","Rendimiento sobre el regalo"],
  f_bgifts:["Bônus do pai sobre presentes","Dad's bonus on gifts","Bono del padre sobre regalos"],
  bg_yes:["Sim, como no resto do cofre","Yes, like the rest of the piggy bank","Sí, como el resto de la hucha"], bg_no:["Não, só sobre as Coins poupadas","No, only on saved allowance","No, solo sobre la paga ahorrada"],
  f_bgifts_h:["Escolha se os presentes guardados no cofre aumentam o bônus mensal.","Choose whether gifts kept in the piggy bank increase the monthly bonus.","Elige si los regalos guardados en la hucha aumentan el bono mensual."],
@@ -1186,44 +1192,44 @@ function viewSimulador(){
   if(sim==null) sim = S.save;
   const max = Math.max(S.mesada, 1);
   sim = Math.min(sim, max);
-  const a = calc(S, sim), b = calc(S, S.mesada);
   const steps = []; for(let v=0; v<max; v+=10) steps.push(v); steps.push(max);
   const results = steps.map(v=>({v, f:calc(S,v).final}));
   const top = Math.max(...results.map(r=>r.f), 1);
   return `
   <div class="sectionhead"><div><h2>${t("sim_h")}</h2><p>${t("sim_p")}</p></div></div>
   <div class="card">
-    <label class="f" for="simR">${t("sim_label")} <b style="font-size:1.2rem;color:var(--coral)" id="simV">${money(sim)}</b></label>
-    <input type="range" id="simR" min="0" max="${max}" step="1" value="${sim}">
-    <div class="simout" id="simOut">${simOut(a,b)}</div>
+    <div class="simctl">
+      <label class="f" for="simR">${t("sim_label")} <b id="simV">${money(sim)}</b></label>
+      <input type="range" id="simR" min="0" max="${max}" step="1" value="${sim}">
+    </div>
+    <div class="simctl">
+      <label class="f" for="simG">${t("sim_gift_label")} <b id="simGV">${money(simX.gift)}</b></label>
+      <input type="range" id="simG" min="0" max="500" step="5" value="${simX.gift}">
+      <select id="simGM" aria-label="${esc(t("gf_month_aria"))}">${calc(S).rows.map(r=>`<option value="${r.i}" ${r.i===simGiftMonth()?"selected":""}>${t("sim_gift_in", monthLong(r.i))}</option>`).join("")}</select>
+    </div>
+    <div class="simctl">
+      <label class="f" for="simT">${t("sim_task_label")} <b id="simTV">${money(simX.task)}</b></label>
+      <input type="range" id="simT" min="0" max="100" step="1" value="${simX.task}">
+    </div>
+    <div class="simout" id="simOut">${simOut()}</div>
   </div>
-  ${simGiftCard()}
   <div class="card stack"><h3>${t("sim_more_h")}</h3><p class="sub">${t("sim_more_p")}</p>
     ${results.map(r=>`<div class="hbar"><span>${money0(r.v)}</span><div class="bar"><i style="width:${r.f/top*100}%"></i></div><b>${money(r.f)}</b></div>`).join("")}
   </div>`;
 }
-let simGift = {amount:50, i:null, vault:true};
-function simGiftOut(){
-  const i = simGift.i ?? Math.max(0, Math.min(NM()-1, currentIdx())), amt = Math.max(0, simGift.amount||0);
-  const base = calc(S, sim==null?S.save:sim), withG = calc(S, sim==null?S.save:sim, [{i, amount:amt, vault:true}]);
-  const diff = withG.final - base.final;
-  return `<div class="pill teal"><b>${money(withG.final)}</b><span>${t("gf_sim_total")}</span></div>
-    <div class="pill gold"><b>+${money(diff)}</b><span>${t("gf_sim_diff")}</span></div>
-    <div class="pill coral"><b>${diff-amt>=0.005?"+"+money(diff-amt):"—"}</b><span>${t("gf_sim_grow")}</span></div>`;
-}
-function simGiftCard(){
-  const sel = simGift.i ?? Math.max(0, Math.min(NM()-1, currentIdx()));
-  return `<div class="card stack"><h3>${t(isPai() ? "gf_sim_h" : "gf_sim_h_kid")}</h3><p class="sub">${t("gf_sim_p")}</p>
-    <div class="addgoal" style="margin-top:0">
-      <select id="sgMonth" aria-label="${esc(t("gf_month_aria"))}">${calc(S).rows.map(r=>`<option value="${r.i}" ${r.i===sel?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select>
-      <input type="number" id="sgAmt" min="0" step="1" value="${simGift.amount}" aria-label="${esc(t("gf_amt_ph"))}">
-    </div>
-    <div class="simout" id="sgOut" style="margin-top:14px">${simGiftOut()}</div></div>`;
-}
-function simOut(a,b){
-  const lost = b.final - a.final;
+/* simulação: um presente no mês escolhido e um ganho com tarefas repetido todos os meses */
+let simX = {gift:0, i:null, task:0};
+const simGiftMonth = () => Math.max(0, Math.min(NM()-1, simX.i ?? currentIdx()));
+function simOut(){
+  const v = sim==null ? S.save : sim;
+  const extra = (simX.gift>0 ? [{i:simGiftMonth(), amount:simX.gift, vault:true}] : [])
+    .concat(simX.task>0 ? Array.from({length:NM()},(_,i)=>({i, amount:simX.task, vault:true})) : []);
+  const a = calc(S, v, extra), plain = calc(S, v), lost = calc(S, S.mesada, extra).final - a.final;
+  const more = a.final - plain.final, put = extra.reduce((x,g)=>x+g.amount,0);
   return `<div class="pill teal"><b>${money(a.final)}</b><span>${t("sim_bal")}</span></div>
+    <div class="pill teal"><b>${more>0.005?"+"+money(more):"—"}</b><span>${t("sim_extra")}</span></div>
     <div class="pill gold"><b>${money(a.tot.bonus)}</b><span>${t("sim_bonus")}</span></div>
+    <div class="pill gold"><b>${more-put>0.005?"+"+money(more-put):"—"}</b><span>${t("sim_grow")}</span></div>
     <div class="pill coral"><b>${money(a.tot.spent)}</b><span>${t("sim_spend")}</span></div>
     <div class="pill grey"><b>${lost>0.005?money(lost):"—"}</b><span>${lost>0.005?t("sim_lost"):t("sim_max")}</span></div>`;
 }
@@ -1270,20 +1276,20 @@ function viewAjustes(){
         <option value="en" ${S.lang==="en"?"selected":""}>English</option>
         <option value="es" ${S.lang==="es"?"selected":""}>Español</option></select></label>
     </div>
-    <div style="font-weight:700;font-size:.88rem">${t("theme_label")}</div>
+    ${!isPai() ? "" : `    <div style="font-weight:700;font-size:.88rem">${t("theme_label")}</div>
     <div class="fields" style="margin-bottom:14px">
       <label class="f">${t("bt_dad")}<input type="text" data-btn="btnPai" value="${esc(S.btnPai||"")}" placeholder="${esc(D.dad[LIDX[S.lang]])}" maxlength="14"></label>
-    </div>
+    </div>`}
     <label class="f" style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" data-cover="1" ${S.cover!==false?"checked":""} style="width:auto;display:inline-block;margin:0"> ${t("cv_set")}</label>
     <label class="f" style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" data-coversound="1" ${S.coverSound!==false?"checked":""} style="width:auto;display:inline-block;margin:0"> ${t("cv_sound")}</label>
     <label class="f" style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" data-coverreduce="1" ${S.coverReduce?"checked":""} style="width:auto;display:inline-block;margin:0"> ${t("cv_reduce")}</label>
     <div class="row" style="margin-bottom:14px"><button class="btn ghost small" type="button" data-act="cover">${t("cv_replay")}</button></div>
-    <div class="swatches">${sw}</div>
+    ${!isPai() ? "" : `<div class="swatches">${sw}</div>
     <div class="row" style="gap:22px">
       <label class="f">${t("c_dad")}<input type="color" data-color="cPai" value="${col.pai}"></label>
-    </div></div>`;
+    </div>`}</div>`;
   const head = `<div class="sectionhead"><div><h2>${t("set_h")}</h2><p>${isPai()?t("set_p_dad"):t("set_p_kid")}</p></div></div>`;
-  if(!isPai()) return head + look + kidLook();
+  if(!isPai()) return head + look + `<div class="stack">${kidLook()}</div>`;
   const f = (id,label,val,extra="",hint="") => `<label class="f">${label}<input id="s_${id}" value="${esc(val)}" ${extra}>${hint?`<small>${hint}</small>`:""}</label>`;
   const secs = `<div class="swatches" style="margin-bottom:14px" role="group">${[["geral","set_sec_gen"],["filhos","set_sec_kids"]].map(([k,l])=>`<button type="button" class="sw ${setSec===k?"on":""}" data-act="setsec" data-v="${k}" aria-pressed="${setSec===k}">${t(l)}</button>`).join("")}</div>`;
   if(setSec==="geral") return head + secs + look + `
@@ -1761,7 +1767,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.22";
+const APP_VERSION = "2026-12-07.25";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1797,10 +1803,10 @@ const ICON = {
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const MAIN_TABS = ["inicio","sonhos","meses","gastos"];
 const tabLabel = k => t(Object.fromEntries(TABS)[k]);
-function moreTabs(){ return ["simulador","aprender","ajustes"]; }
+function moreTabs(){ return ["simulador","aprender"]; }
 function dadTabs(){ return ["familia","proj"].filter(tabOk); }
 function renderTabbar(){
-  const inMore = !MAIN_TABS.includes(tab);
+  const inMore = !MAIN_TABS.includes(tab) && tab!=="ajustes"; /* Ajustes fica no canto superior direito */
   document.getElementById("tabbar").innerHTML = MAIN_TABS.map(k=>`<button type="button" data-tab="${k}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""}>${ico(k)}<span>${tabLabel(k)}</span></button>`).join("")
     + `<button type="button" data-act="more" class="${inMore?"on":""}">${inMore ? ico(tab) : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`}<span>${inMore ? tabLabel(tab) : t("t_more")}</span></button>`;
 }
@@ -1993,8 +1999,11 @@ function render(){
   document.getElementById("nav").setAttribute("aria-label", t("nav_aria"));
   document.getElementById("who").setAttribute("aria-label", t("who_aria"));
   if(!tabOk(tab)) tab = "inicio";
-  document.getElementById("nav").innerHTML = TABS.filter(([k])=>tabOk(k)).map(([k,l])=>`<button type="button" data-tab="${k}" ${tab===k?'aria-current="page"':""}>${t(l)}</button>`).join("");
+  document.getElementById("nav").innerHTML = TABS.filter(([k])=>tabOk(k) && k!=="ajustes").map(([k,l])=>`<button type="button" data-tab="${k}" ${tab===k?'aria-current="page"':""}>${t(l)}</button>`).join("");
   renderTabbar(); closeSheet();
+  const bs = document.getElementById("btnSet");
+  bs.innerHTML = ico("ajustes"); bs.setAttribute("aria-label", t("t_ajustes")); bs.title = t("t_ajustes");
+  if(tab==="ajustes") bs.setAttribute("aria-current","page"); else bs.removeAttribute("aria-current");
   const bp = document.getElementById("btnPai"), bf = document.getElementById("btnFilha");
   bp.textContent = S.btnPai || t("dad"); bf.textContent = kidLabel();
   bp.classList.toggle("on", isPai()); bf.classList.toggle("on", !isPai());
@@ -2010,15 +2019,13 @@ function render(){
 }
 
 function bind(){
-  const r = document.getElementById("simR");
-  if(r) r.addEventListener("input", e=>{
-    sim = +e.target.value;
-    document.getElementById("simV").textContent = money(sim);
-    document.getElementById("simOut").innerHTML = simOut(calc(S,sim), calc(S,S.mesada));
+  const simRefresh = () => { document.getElementById("simOut").innerHTML = simOut(); };
+  [["simR","simV",v=>{ sim = v; }], ["simG","simGV",v=>{ simX.gift = v; }], ["simT","simTV",v=>{ simX.task = v; }]].forEach(([id,out,set])=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener("input", ()=>{ const v = +el.value; set(v); document.getElementById(out).textContent = money(v); simRefresh(); });
   });
-  const sga = document.getElementById("sgAmt"), sgm = document.getElementById("sgMonth");
-  if(sga) sga.addEventListener("input", e=>{ simGift.amount = Math.max(0, parseFloat(e.target.value) || 0); document.getElementById("sgOut").innerHTML = simGiftOut(); });
-  if(sgm) sgm.addEventListener("change", e=>{ simGift.i = +e.target.value; document.getElementById("sgOut").innerHTML = simGiftOut(); });
+  const sgm = document.getElementById("simGM");
+  if(sgm) sgm.addEventListener("change", ()=>{ simX.i = +sgm.value; simRefresh(); });
   const gff = document.getElementById("gfForm");
   if(gff) gff.addEventListener("submit", e=>{
     e.preventDefault();
@@ -2151,6 +2158,7 @@ document.addEventListener("click", e=>{
   else if(a==="canceledit"){ editGoal = null; render(); }
   else if(a==="delgoal"){ editGoal = null; withUndo(t("rm_done"), ()=>{ S.goals.splice(+el.dataset.k,1); }); }
   else if(a==="theme"){
+    if(!isPai()) return;
     S.theme = el.dataset.v;
     if(S.theme!=="custom"){ const th = THEMES[S.theme]; S.cPai = th[0]; S.cFilha = th[1]; S.children.forEach(c=>{ c.cFilha = th[1]; }); }
     save(); render();
