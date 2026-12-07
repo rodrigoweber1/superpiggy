@@ -1467,6 +1467,8 @@ function viewAjustes(){
   return head + secs + kidsCard + `
   <form class="card stack" id="setForm"><h3>${t("plan_of", esc(S.filha))}</h3>
     <div class="fields">
+      ${f("initial",t("f_init"),S.initial,'type="number" step="0.01" min="0"')}
+      ${f("start",t("f_start"),S.start,'type="month"')}
       ${f("mesada",t("f_allow"),S.mesada,'type="number" step="0.01" min="0"',t("f_allow_h"))}
       ${f("save",t("f_save"),S.save,'type="number" step="0.01" min="0"',t("f_save_h"))}
       <fieldset class="bonusgrp"><legend>${t("g_bonus")}</legend><div class="fields">
@@ -1476,8 +1478,6 @@ function viewAjustes(){
       <label class="f">${t("g_base")}<select id="s_base"><option value="acc" ${S.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${S.base==="month"?"selected":""}>${t("base_month")}</option></select><small>${t("f_base_h")}</small></label>
       </div></fieldset>
       ${f("tae",t("f_tae"),S.tae,'type="number" step="0.01" min="0"',t("f_tae_h"))}
-      ${f("initial",t("f_init"),S.initial,'type="number" step="0.01" min="0"')}
-      ${f("start",t("f_start"),S.start,'type="month"')}
       <label class="f">${t("f_span")}<select id="s_span">${[12,24,36,48,60].map(m=>`<option value="${m}" ${NM()===m?"selected":""}>${t("span_opt", m/12, m)}</option>`).join("")}</select><small>${t("f_span_h")}</small></label>
     </div>
     <div class="row" style="margin-top:18px"><button class="btn" type="submit">${t("save_set")}</button></div>
@@ -1931,7 +1931,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.55";
+const APP_VERSION = "2026-12-07.56";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
