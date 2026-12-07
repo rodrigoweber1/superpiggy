@@ -130,6 +130,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink)}
 .mp-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px} .mp-row b{font-size:1.4rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 button.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff}
+dialog.ask{border:0;border-radius:20px;padding:22px;width:min(420px,calc(100vw - 32px));color:var(--ink);box-shadow:0 24px 60px -16px #0007}
+dialog.ask::backdrop{background:#1B2B2A80}
+dialog.ask form{display:grid;gap:10px} dialog.ask h3,dialog.ask p{margin:0} dialog.ask p{margin-bottom:6px}
+dialog.ask .x{justify-self:center;padding:8px 12px}
 button.btn.coral{background:var(--coral-ink)} button.btn.ghost{background:var(--teal-soft);color:var(--teal)}
 button.btn.small{padding:6px 12px;font-size:.84rem}
 button.btn:hover,label.btn:hover{filter:brightness(1.07)}
@@ -430,7 +434,13 @@ const D = {
  th_int:["Juros","Interest","Intereses"], th_bonus:["Bônus","Bonus","Bono"], th_wd:["Saiu do cofre","Left the piggy bank","Salió de la hucha"], th_bal:["Saldo","Balance","Saldo"], total:["Total","Total","Total"],
  aria_allow:["Coins de {0}","Allowance for {0}","Paga de {0}"], aria_saved:["Poupado em {0}","Saved in {0}","Ahorrado en {0}"],
  confirm:["Confirmar","Confirm","Confirmar"], unconfirm:["Desfazer","Undo","Deshacer"], toast_unconfirmed:["{0}: confirmação desfeita","{0}: confirmation undone","{0}: confirmación deshecha"],
- months_note:["Os juros do banco são calculados sobre o saldo do início do mês. As Coins e o bônus do pai entram no fim do mês e passam a render a partir do mês seguinte. Os gastos saem do cofre no início do mês.","Bank interest is calculated on the balance at the start of the month. The allowance and Dad's bonus come in at month-end and start earning the following month. Spending comes out of the piggy bank at the start of the month.","Los intereses se calculan sobre el saldo del inicio del mes. La paga y el bono del padre entran a fin de mes y empiezan a generar intereses el mes siguiente. Los gastos salen de la hucha al inicio del mes."],
+ months_note:["O bônus do pai e os juros do banco são calculados no fim de cada mês, sobre o que ficou depois dos gastos, e rendem a partir do mês seguinte. Enquanto o mês não acaba, aparecem com ≈ porque são só uma previsão.","Dad's bonus and bank interest are worked out at the end of each month, on what is left after spending, and start earning the following month. Until the month ends they show with ≈ because they are only a forecast.","El bono del padre y los intereses se calculan al final de cada mes, sobre lo que queda después de los gastos, y generan a partir del mes siguiente. Mientras el mes no termina, aparecen con ≈ porque son solo una previsión."],
+ from_pend:["No fim do mês entram: bônus de {0} e juros de {1} (valores previstos).","At month-end: {0} bonus and {1} interest (forecast).","A fin de mes entran: bono de {0} e intereses de {1} (previstos)."],
+ scope_h:["Este mês já foi pago","This month is already paid","Este mes ya está pagado"],
+ scope_p:["Pagamento confirmado em {0}. A mudança vale também para esse pagamento?","Payment confirmed for {0}. Should the change apply to it too?","Pago confirmado en {0}. ¿El cambio vale también para ese pago?"],
+ scope_paid:["Valer também para {0}","Apply to {0} too","Valer también para {0}"],
+ scope_next:["Só a partir do próximo","Only from the next one","Solo desde el próximo"],
+ scope_cancel:["Cancelar","Cancel","Cancelar"],
  toast_confirmed:["{0} confirmado","{0} confirmed","{0} confirmado"],
  confirm_reset:["Restaurar as Coins e a poupança de todos os meses para o valor do plano? As confirmações são mantidas.","Restore allowance and savings for all months to the plan values? Confirmations are kept.","¿Restaurar la paga y el ahorro de todos los meses a los valores del plan? Las confirmaciones se mantienen."],
  dreams_h:["Os sonhos de {k}","{k}'s dreams","Los sueños de {k}"],
@@ -498,7 +508,7 @@ const D = {
  f_allow:["Coins mensais (€)","Monthly allowance (€)","Paga mensual (€)"], f_save:["Valor poupado por mês (€)","Amount saved per month (€)","Ahorro por mes (€)"],
  f_save_h:["Usado nas previsões. Ao confirmar um mês, o pagamento inteiro entra no cofre.","Used for forecasts. When a month is confirmed, the whole payment goes into the piggy bank.","Se usa en las previsiones. Al confirmar un mes, el pago entero entra en la hucha."],
  f_bpct:["Bônus do pai (%)","Dad's bonus (%)","Bono del padre (%)"], f_bcap:["Teto do bônus por mês (€)","Bonus cap per month (€)","Tope del bono por mes (€)"],
- f_base:["Base do bônus","Bonus base","Base del bono"], f_base_h:["Sobre o que se calcula a porcentagem.","What the percentage is applied to.","Sobre qué se calcula el porcentaje."],
+ f_base:["Base do bônus","Bonus base","Base del bono"], f_base_h:["Calculado no fim do mês. Poupança do mês = pagamento do mês menos os gastos do mês.","Worked out at month-end. Savings of the month = this month's payment minus this month's spending.","Se calcula a fin de mes. Ahorro del mes = pago del mes menos los gastos del mes."],
  base_acc:["Saldo acumulado","Accumulated balance","Saldo acumulado"], base_month:["Poupança do mês","Savings of the month","Ahorro del mes"],
  f_tae:["Taxa da conta remunerada (% ao ano)","Savings account rate (% per year)","Tasa de la cuenta remunerada (% anual)"],
  f_tae_h:["Juros que o banco paga por ano sobre o que está no cofre.","Interest the bank pays per year on what is in the piggy bank.","Intereses que el banco paga al año sobre lo que hay en la hucha."],
@@ -750,22 +760,25 @@ function applyTheme(){
 const spanOf = s => Math.min(60, Math.max(12, Math.round((s.span||12)/12)*12));
 const NM = () => spanOf(S);
 /* meses confirmados guardam o que foi depositado: mudar o plano nos Ajustes não reescreve o passado */
+const RULE_KEYS = ["bonusPct","bonusCap","base","bonusGifts","tae"];
+const ruleOf = s => Object.fromEntries(RULE_KEYS.map(k=>[k, s[k]]));
 function freezeDone(r){
   const ms = r.months || {}, idx = Object.keys(ms).filter(k=>ms[k] && ms[k].done);
   if(!idx.length) return r;
   const rows = calc(r).rows;
-  idx.forEach(k=>{ const m = ms[k], row = rows[k]; if(!row) return; if(m.received==null) m.received = row.received; if(m.saved==null) m.saved = row.saved; });
+  idx.forEach(k=>{ const m = ms[k], row = rows[k]; if(!row) return; if(m.received==null) m.received = row.received; if(m.saved==null) m.saved = row.saved; if(!m.rule) m.rule = ruleOf(r); });
   return r;
 }
 /* ---------- cálculo (espelha a planilha Excel) ---------- */
 function calc(s, forceSaved, extra){
-  const r = Math.pow(1 + s.tae/100, 1/12) - 1;
   let bal = s.initial, cum = s.initial, dcum = s.initial, gbal = 0;
   const rows = [];
   let tot = {received:0, saved:0, savedNet:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
   const gf = (s.gifts || []).concat(extra || []);
   for(let i=0, N=spanOf(s);i<N;i++){
     const o = (forceSaved==null && s.months[i]) || {};
+    /* mês pago guarda as regras com que foi pago */
+    const p = (o.done && o.rule) || s, r = Math.pow(1 + p.tae/100, 1/12) - 1;
     const received = o.received ?? s.mesada;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
     /* mês confirmado: o pagamento inteiro está no cofre, seja qual for o plano; dele só saem os gastos anotados.
@@ -781,15 +794,15 @@ function calc(s, forceSaved, extra){
     const open = bal - fromBal;
     if(bal > 0) gbal *= open / bal;
     bal = open;
-    /* como na planilha: juros sobre o saldo do início do mês; a mesada e o bônus entram no fim do mês */
+    /* juros e bônus são do fim do mês: calculados sobre o que está no cofre depois dos gastos */
     /* presentes e outros recebimentos: os que vão para o cofre rendem juros como a poupança */
     const gv = gvAll - fromGv, savedNet = saved - fromSaved;
     const dep = savedNet + gv;
-    const interest = bal * r;
-    gbal = gbal + gv + gbal * r;
-    const base0 = s.base==="month" ? savedNet : bal + interest + dep;
-    const base = (s.bonusGifts===false && s.base!=="month") ? Math.max(0, base0 - gbal) : base0;
-    const bonus = Math.min(s.bonusCap, s.bonusPct/100 * base);
+    const interest = (bal + dep) * r;
+    gbal = (gbal + gv) * (1 + r);
+    const base0 = p.base==="month" ? Math.max(0, saved - over) : bal + dep + interest;
+    const base = (p.bonusGifts===false && p.base!=="month") ? Math.max(0, base0 - gbal) : base0;
+    const bonus = Math.min(p.bonusCap, p.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
     cum = Math.max(0, cum - fromBal) + dep;
     dcum = Math.max(0, dcum - fromBal) + savedNet;
@@ -812,12 +825,26 @@ function vaultNow(rec, cc){
   const nx = last + 1;
   const N = spanOf(rec);
   let now = nx < N ? (nx > 0 ? cc.rows[nx-1].bal : rec.initial) : cc.rows[last].bal;
+  /* bônus e juros do mês só entram quando o mês acaba */
+  const ci = idxOf(rec.start);
+  now -= cc.rows.reduce((a,r)=> r.i<=last && r.i>=ci ? a + r.interest + r.bonus : a, 0);
+  now = Math.max(0, now);
   if(nx < N){
     const cur = Math.max(nx, Math.min(N-1, idxOf(rec.start)));
     for(let k=nx; k<=cur; k++) now += cc.rows[k].giftV - cc.rows[k].expV;
     now = Math.max(0, now);
   }
   return now;
+}
+/* mudou o plano com mês já pago: o pai decide a partir de quando vale (Cancelar ou Esc não salva nada) */
+function askScope(months, done){
+  const d = document.createElement("dialog"); d.className = "ask";
+  d.innerHTML = `<form method="dialog"><h3>${t("scope_h")}</h3><p>${t("scope_p", months)}</p>
+    <button class="btn" value="paid">${t("scope_paid", months)}</button>
+    <button class="btn ghost" value="next">${t("scope_next")}</button>
+    <button class="x" value="">${t("scope_cancel")}</button></form>`;
+  d.addEventListener("close", ()=>{ const v = d.returnValue; d.remove(); if(v) done(v==="paid"); });
+  document.body.appendChild(d); d.showModal();
 }
 function toast(x){ const el=document.getElementById("toast"); el.classList.remove("act"); el.textContent=x; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); }
 let undoSnap = null;
@@ -876,14 +903,15 @@ function status(){
   const c = calc(S);
   let last = -1; c.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
-  const now = vaultNow(S, c), noExp = vaultNow(S, calc({...S, expenses:[]})), confirmed = nx > 0 ? c.rows[nx-1].bal : S.initial;
+  const now = vaultNow(S, c), noExp = vaultNow(S, calc({...S, expenses:[]}));
   const curK = Math.max(nx, Math.min(NM()-1, currentIdx()));
   const spentOut = c.rows.filter(r=>r.i<=curK).reduce((a,r)=>a+r.withdrawn,0), lostGain = Math.max(0, noExp - now - spentOut);
-  const done = c.rows.filter(r=>r.done);
-  return {c, last, now, confirmed, spentOut, lostGain,
-    bonusSoFar: done.reduce((a,r)=>a+r.bonus,0),
-    interestSoFar: done.reduce((a,r)=>a+r.interest,0),
-    savedSoFar: done.reduce((a,r)=>a+r.savedNet,0),
+  const ci = currentIdx(), credited = c.rows.filter(r=>r.i<=last && r.i<ci);
+  const open = ci>=0 && ci<=last ? c.rows[ci] : null;
+  return {c, last, now, confirmed:now + spentOut, pending: open ? {bonus:open.bonus, interest:open.interest} : null, spentOut, lostGain,
+    bonusSoFar: credited.reduce((a,r)=>a+r.bonus,0),
+    interestSoFar: credited.reduce((a,r)=>a+r.interest,0),
+    savedSoFar: c.rows.filter(r=>r.done).reduce((a,r)=>a+r.savedNet,0),
     withdrawnSoFar: c.rows.filter(r=>r.i<=nx).reduce((a,r)=>a+r.withdrawn,0)};
 }
 
@@ -1077,7 +1105,7 @@ function fromBox(st){
   return `<details class="planmini acc" id="fromAcc" ${fromOpen?"open":""}><summary><h4>${t("from_h")}</h4><i aria-hidden="true"></i></summary><dl>
     ${row("saved_by_you", money(saved))}${row("dad_bonus", money(st.bonusSoFar))}${row("bank_int", money(st.interestSoFar))}${Math.abs(other)>0.004 ? row("from_other", money(other)) : ""}${st.spentOut>0.004 ? row("bal_spent", "−"+money(st.spentOut)) : ""}
     <div class="sum"><dt>${t("bal_liquid")}</dt><dd>${money(st.now)}</dd></div>
-  </dl>${st.lostGain>0.004 ? `<p>${t("bal_lost", money(st.lostGain))}</p>` : ""}</details>`;
+  </dl>${st.pending && st.pending.bonus + st.pending.interest > 0.004 ? `<p>${t("from_pend", money(st.pending.bonus), money(st.pending.interest))}</p>` : ""}${st.lostGain>0.004 ? `<p>${t("bal_lost", money(st.lostGain))}</p>` : ""}</details>`;
 }
 function planMini(){
   const pct = v => (+v).toLocaleString(loc(),{maximumFractionDigits:2}) + "%";
@@ -1128,7 +1156,10 @@ function viewMeses(){
   const c = calc(S), ci = currentIdx(), pai = isPai();
   const wdTxt = v => v>0 ? "−"+money(v) : "—";
   const cards = [];
+  let lastDone = -1; c.rows.forEach(r=>{ if(r.done) lastDone = r.i; });
   const rowsA = c.rows.map(r=>{
+    const closed = r.i < ci && r.i <= lastDone;
+    const est = v => (!closed && v>0.004 ? "≈ " : "") + money(v);
     const rec = pai ? `<input type="number" step="0.01" min="0" value="${r.received}" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthLong(r.i)))}">` : money(r.received);
     const cut = r.savedNet < r.saved - 0.004;
     const sav = cut ? `<b>${money(r.savedNet)}</b><small class="svplan">${t("sv_plan", money(r.saved))}</small>` : pai && !r.done ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
@@ -1136,15 +1167,15 @@ function viewMeses(){
       (pai ? `<button class="btn small ghost" data-act="confirm" data-i="${r.i}">${t("confirm")}</button>` : `<span class="tag wait">${t("on_way")}</span>`);
     cards.push(`<div class="mcard ${r.done?"done":""} ${r.i===ci?"now":""}">
       <div class="mc-head"><b>${monthLong(r.i)}</b><span>${st}</span></div>
-      <div class="mc-bal"><small>${t(r.done?"th_bal":"bal_prob")}</small><strong>${r.done?money(r.bal):"≈ "+money(r.bal)}</strong></div>
+      <div class="mc-bal"><small>${t(closed?"th_bal":"bal_prob")}</small><strong>${closed?money(r.bal):"≈ "+money(r.bal)}</strong></div>
       <div class="mc-grid">
         <div><small>${t("th_allow")}</small>${rec}</div><div><small>${t("th_saved")}</small>${sav}</div><div><small>${t("th_spent")}</small><b>${money(r.spent)}</b></div>
-        <div><small>${t("th_int")}</small><b>${money(r.interest)}</b></div><div><small>${t("th_bonus")}</small><b class="bonus">${money(r.bonus)}</b></div><div><small>${t("th_wd")}</small><b>${wdTxt(r.withdrawn)}</b></div>
+        <div><small>${t("th_int")}</small><b>${est(r.interest)}</b></div><div><small>${t("th_bonus")}</small><b class="bonus">${est(r.bonus)}</b></div><div><small>${t("th_wd")}</small><b>${wdTxt(r.withdrawn)}</b></div>
         ${r.gift>0?`<div><small>${t("th_gift")}</small><b>${money(r.gift)}</b></div>`:""}
       </div></div>`);
     return `<tr class="${r.done?"done":""} ${r.i===ci?"now":""}">
       <td><b>${monthLong(r.i)}</b></td><td>${rec}</td><td>${r.gift>0?money(r.gift):"—"}</td><td>${sav}</td><td>${money(r.spent)}</td>
-      <td>${money(r.interest)}</td><td class="bonus">${money(r.bonus)}</td><td>${wdTxt(r.withdrawn)}</td><td><b>${r.done?money(r.bal):`<span class="projv" title="${esc(t("bal_prob"))}">≈ ${money(r.bal)}</span>`}</b></td><td>${st}</td></tr>`;
+      <td>${est(r.interest)}</td><td class="bonus">${est(r.bonus)}</td><td>${wdTxt(r.withdrawn)}</td><td><b>${closed?money(r.bal):`<span class="projv" title="${esc(t("bal_prob"))}">≈ ${money(r.bal)}</span>`}</b></td><td>${st}</td></tr>`;
   });
   const rows = rowsA.join("");
   const thead = `<thead><tr><th>${t("th_month")}</th><th>${t("th_allow")}</th><th>${t("th_gift")}</th><th>${t("th_saved")}</th><th>${t("th_spent")}</th><th>${t("th_int")}</th><th>${t("th_bonus")}</th><th>${t("th_wd")}</th><th>${t("th_bal")}</th><th></th></tr></thead>`;
@@ -1667,7 +1698,7 @@ function projectYears(p, kid){
     const f = Math.pow(1 + p.raise/100, y), m = p.mesada*f, sv = Math.min(p.save*f, m), cap = p.bonusCap*f;
     const Y = {allow:0, bonus:0, saved:0, spent:0, interest:0};
     for(let k=0;k<12;k++){
-      const interest = bal * r, base = kid.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
+      const interest = (bal + sv) * r, base = kid.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
       bal += sv + interest + bonus; Y.allow += m; Y.bonus += bonus; Y.saved += sv; Y.spent += m - sv; Y.interest += interest;
     }
     Y.bal = bal; out.push(Y);
@@ -1858,7 +1889,7 @@ function timeTo(price, bonusOn){
   const sv = Math.min(S.save, S.mesada); if(sv<=0) return null;
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, saved = 0, bonusT = 0, intT = 0;
   for(let n=1;n<=240;n++){
-    const interest = bal * r, base = S.base==="month" ? sv : bal + interest + sv;
+    const interest = (bal + sv) * r, base = S.base==="month" ? sv : bal + interest + sv;
     const bonus = bonusOn ? Math.min(S.bonusCap, S.bonusPct/100 * base) : 0;
     bal += sv + interest + bonus; saved += sv; bonusT += bonus; intT += interest;
     if(bal >= price - 1e-9) return {n, saved, bonus:bonusT, interest:intT, bal};
@@ -1878,7 +1909,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.48";
+const APP_VERSION = "2026-12-07.49";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2185,14 +2216,28 @@ function bind(){
   const sf = document.getElementById("setForm");
   if(sf) sf.addEventListener("submit", e=>{
     e.preventDefault();
-    const g = id => document.getElementById("s_"+id).value;
+    /* lê o formulário agora: a resposta ao diálogo chega depois */
+    const vals = Object.fromEntries([...sf.querySelectorAll("[id^=s_]")].map(el=>[el.id.slice(2), el.value]));
+    const g = id => vals[id];
     const num = id => Math.max(0, parseFloat(g(id).replace(",",".")) || 0);
+    const next = {mesada:num("mesada"), bonusPct:Math.min(100, num("bonusPct")), bonusCap:num("bonusCap"), bonusGifts:g("bonusGifts") !== "no", base:g("base"), tae:num("tae")};
+    const changed = Object.keys(next).filter(k=>next[k] !== S[k]);
+    /* meses já pagos que ainda não acabaram; os encerrados nunca mudam */
+    const paid = Object.keys(S.months).filter(k=>S.months[k] && S.months[k].done && +k >= currentIdx()).map(Number).sort((x,y)=>x-y);
+    const applySet = alsoPaid => {
     freezeDone(S);
     S.filha = g("filha").trim() || DEFAULTS.filha; S.sex = g("sex") === "m" ? "m" : "f";
     S.mesada = num("mesada"); S.save = num("save"); S.bonusPct = num("bonusPct"); if(S.bonusPct > 100){ S.bonusPct = 100; toast(t("bpct_cap")); } S.bonusCap = num("bonusCap");
     if(S.save > S.mesada){ S.save = S.mesada; toast(t("save_cap", money(S.mesada))); }
     S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = g("start") || todayYM(); S.span = parseInt(g("span"),10) || 12;
     sim = null; save(); render(); if(!document.getElementById("toast").classList.contains("show")) toast(t("set_saved"));
+    if(alsoPaid){
+      paid.forEach(k=>{ const m = S.months[k]; m.rule = ruleOf(S); if(changed.includes("mesada")){ m.received = S.mesada; m.saved = S.mesada; } });
+      save(); render();
+    }
+    };
+    if(changed.length && paid.length) askScope(paid.map(monthLong).join(", "), applySet);
+    else applySet(false);
   });
   document.querySelectorAll("[data-inv]").forEach(el=>el.addEventListener("input", e=>{
     const [id,k] = e.target.dataset.inv.split(":"), o = inv.kids[id]; o[k] = Math.max(0, parseFloat(e.target.value) || 0);
@@ -2243,7 +2288,7 @@ document.addEventListener("click", e=>{
     const m0 = Object.assign({}, S.months[i]);
     S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
     toast(t("toast_deposit", monthLong(i), money(calc(S).rows[i].saved))); piggyCheer(); }
-  else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
+  else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); delete S.months[i].rule; save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
   else if(a==="laterupdate"){ updDismissed = el.dataset.v; document.getElementById("updbar").hidden = true; }
   else if(a==="checkupd"){ checkUpdate(true); }
