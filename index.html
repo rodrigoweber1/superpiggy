@@ -312,7 +312,7 @@ const D = {
  t_inicio:["My SuperPiggy","My SuperPiggy","My SuperPiggy"], t_meses:["Coins","Coins","Coins"], t_sonhos:["Sonhos","Dreams","Sueños"],
  t_sim:["E se…?","What if…?","¿Y si…?"], t_aprender:["Aprender","Learn","Aprender"], t_ajustes:["Ajustes","Settings","Ajustes"],
  scene_aria:["Pai e filha de mãos dadas ao lado de um porquinho que cresce com a poupança","Dad and daughter holding hands next to a piggy that grows with savings","Padre e hija de la mano junto a un cerdito que crece con el ahorro"],
- seed:["bebê porquinho","baby piggy","cerdito bebé"],
+
  greet:["Olá, {0}!","Hi, {0}!","¡Hola, {0}!"],
  greet_dad_p:["{0} de 12 meses confirmados. Cada mês confirmado faz o porquinho de {k} crescer.","{0} of 12 months confirmed. Every confirmed month makes {k}'s piggy grow.","{0} de 12 meses confirmados. Cada mes confirmado hace crecer el cerdito de {k}."],
  greet_kid_on:["Seu cofre está crescendo. Continue assim!","Your piggy bank is growing. Keep it up!","Tu hucha está creciendo. ¡Sigue así!"],
@@ -869,7 +869,6 @@ ${S.sex==="m" ? `
     <path d="M104 166 Q124 184 152 178" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
     <path d="M54 168 q-6 20 0 34" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
     ${pig}
-    ${p<=0.02 ? `<text x="${cx}" y="${(base-59*k+4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#A8435F">${esc(t("seed"))}</text>`:""}
   </svg>`;
 }
 
@@ -1709,7 +1708,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.14";
+const APP_VERSION = "2026-12-07.15";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
