@@ -82,6 +82,8 @@ main{padding:24px 0 60px}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:10px}
 .kpi{background:#F4F0E4;border-radius:14px;padding:12px 14px}
 .kpi b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums} .kpi span{font-size:.82rem;color:var(--muted);font-weight:700}
+.grow-pig{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pig-hop{transform-box:fill-box;transform-origin:50% 100%}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
 .chart{width:100%;height:auto;display:block}
@@ -626,7 +628,7 @@ let dataIssue = null;
 let S = load();
 function syncKid(){ if(Array.isArray(S.children) && S.children[S.cur]) S.children[S.cur] = pickKid(S); }
 const snapS = () => { syncKid(); return JSON.stringify(S); };
-let tab = "inicio";
+let tab = "inicio", lastShown = "inicio";
 let sim = null;
 
 function load(){
@@ -841,7 +843,7 @@ function scene(p){
   const cx = 360, base = 234;
   const stage = p < 0.35 ? 0 : p < 0.75 ? 1 : 2;
   const k = 1.1 + 1.5*p;
-  const pig = piggy(stage).replace(/<svg[^>]*>/, `<g class="grow-pig" data-stage="${stage}" transform="translate(${(cx+32*k).toFixed(1)} ${(base-59*k).toFixed(1)}) scale(${(-k).toFixed(3)} ${k.toFixed(3)})">`).replace("</svg>", "</g>");
+  const pig = piggy(stage).replace(/<svg[^>]*>/, `<g class="grow-pig" data-stage="${stage}" transform="translate(${(cx+32*k).toFixed(1)} ${(base-59*k).toFixed(1)}) scale(${(-k).toFixed(3)} ${k.toFixed(3)})">`).replace("</svg>", "</g>").replace(/(<g class="grow-pig"[^>]*>)([\s\S]*)<\/g>$/, '$1<g class="pig-hop">$2</g></g>');
   return `<svg viewBox="0 0 480 250" role="img" aria-label="${esc(t("scene_aria"))}">
     <ellipse cx="240" cy="236" rx="228" ry="10" fill="#E9D49A" opacity=".7"/>
     <rect x="62" y="206" width="14" height="28" rx="5" fill="#2A3A39"/><rect x="82" y="206" width="14" height="28" rx="5" fill="#2A3A39"/>
@@ -1708,7 +1710,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.16";
+const APP_VERSION = "2026-12-07.17";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1858,6 +1860,37 @@ function spit(hm){
 }
 /* o porquinho comemora quando entra dinheiro no cofre: moedinhas e o mesmo som da capa */
 const piggyCheer = () => { pigSpeak(document.getElementById("brandMascot")); };
+/* o porquinho que cresce lança moedas no pai e na criança */
+function spitFamily(){
+  const g = document.querySelector(".grow-pig");
+  if(!g || (S.coverReduce && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  const svg = g.ownerSVGElement, m = svg.getScreenCTM(), pm = g.getScreenCTM(); if(!m || !pm) return;
+  g.firstElementChild.animate([{transform:"none"},{transform:"scale(1.1,.9)"},{transform:"scale(.96,1.05)"},{transform:"none"}], {duration:480});
+  let layer = document.getElementById("spitLayer");
+  if(!layer){ layer = document.createElement("div"); layer.id = "spitLayer"; document.body.appendChild(layer); }
+  const mouth = new DOMPoint(55, 42).matrixTransform(pm), sc = m.a, ground = new DOMPoint(0, 230).matrixTransform(m).y;
+  for(let i=0;i<18;i++){
+    const c = document.createElement("i"); c.className = "spitc";
+    const sz = Math.max(9, (12 + Math.random()*8) * sc);
+    c.style.cssText = `width:${sz}px;height:${sz}px;left:${mouth.x}px;top:${mouth.y}px;margin:${-sz/2}px 0 0 ${-sz/2}px`; layer.appendChild(c);
+    /* alvo: um ponto entre o pai (x≈78) e a criança (x≈165) */
+    const tx = new DOMPoint(60 + Math.random()*125, 0).matrixTransform(m).x, dx = tx - mouth.x;
+    const up = (45 + Math.random()*75) * sc, fall = ground - mouth.y - Math.random()*70*sc, rot = -(1 + Math.random())*360;
+    c.animate([
+      {transform:"translate(0,0) scale(.4)", opacity:0, offset:0},
+      {transform:"translate(0,0) scale(.4)", opacity:1, offset:.03, easing:"cubic-bezier(.2,.7,.4,1)"},
+      {transform:`translate(${dx*.55}px,${-up}px) rotate(${rot*.5}deg) scale(1)`, opacity:1, offset:.45, easing:"cubic-bezier(.5,0,.9,.6)"},
+      {transform:`translate(${dx}px,${fall}px) rotate(${rot}deg) scale(1)`, opacity:1, offset:.9},
+      {transform:`translate(${dx}px,${fall}px) rotate(${rot}deg) scale(1)`, opacity:0}
+    ], {duration:1400 + Math.random()*400, delay:i*55, fill:"backwards"}).onfinish = () => c.remove();
+  }
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest || !e.target.closest(".grow-pig")) return;
+  if(AC){ try{ AC.close().catch(()=>{}); }catch(er){} AC = null; }
+  spitFamily(); oink(true);
+});
+
 async function pigSpeak(hm, force){ spit(hm); const ok = await oink(force); if(ok) oinked = true; return ok; }
 
 /* ---------- capa animada ---------- */
@@ -1883,7 +1916,7 @@ function closeCover(){
   if(!oinked && S.coverSound !== false){ pigSpeak(); setTimeout(()=>{ closing = false; closeCover(); closing = true; }, 750); oinked = true; return; }
   el.classList.add("out");
   try{ sessionStorage.setItem("sp-cover","1"); }catch(e){}
-  setTimeout(()=>{ el.hidden = true; }, 600);
+  setTimeout(()=>{ el.hidden = true; if(tab==="inicio") spitFamily(); }, 600);
 }
 document.getElementById("cover").addEventListener("click", closeCover);
 document.addEventListener("keydown", e=>{ if(!document.getElementById("cover").hidden && ["Enter"," ","Escape"].includes(e.key)){ e.preventDefault(); closeCover(); } });
@@ -1902,6 +1935,8 @@ function render(){
   applyTheme();
   document.documentElement.lang = loc();
   document.getElementById("brandMascot").innerHTML = mascot();
+  if(tab==="inicio" && lastShown!=="inicio" && document.getElementById("cover").hidden) setTimeout(spitFamily, 500);
+  lastShown = tab;
   document.getElementById("fav").href = "data:image/svg+xml," + encodeURIComponent(mascot());
   document.getElementById("brandName").textContent = "SuperPiggy";
   document.getElementById("nav").setAttribute("aria-label", t("nav_aria"));
