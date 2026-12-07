@@ -68,6 +68,16 @@ main{padding:24px 0 60px}
 .bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .5s}
 .bar.coral i{background:var(--coral)}
 .card p.sub.goalnote{margin:12px 0 0;color:#5B3FB0;font-weight:700}
+.dst-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:10px}
+.dst{border:1px solid #E8E0D0;border-radius:14px;padding:14px;--dc:#2E8BC0}
+.dst.c1{--dc:#7B5CD6} .dst.c2{--dc:#3E9B6B}
+.dst-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.dst-ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--dc);background:color-mix(in srgb,var(--dc) 14%,#fff);font-size:1.2rem}
+.dst-name{flex:1;min-width:0} .dst-name h4{margin:0;overflow-wrap:anywhere} .dst-name span{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.dst-tag{flex:none;border-radius:99px;padding:3px 10px;font-size:.76rem;font-weight:800}
+.dst-tag.ok{background:#E3F3E6;color:#23753A} .dst-tag.warn{background:#FDEBD8;color:#A3540C}
+.dst .bar.big i{background:var(--dc)}
+.dst-when{margin:10px 0 0;font-size:.9rem} .dst-when .early{color:#23753A} .dst-when .late{color:#B3372B}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
 .chart{width:100%;height:auto;display:block}
@@ -322,6 +332,11 @@ const D = {
  goal_line:["Meta dos sonhos: {0}","Dreams goal: {0}","Meta de los sueños: {0}"],
  goal_hit:["Todos os seus sonhos juntos custam {0}. Neste ritmo, você chega lá em {1}.","All your dreams together cost {0}. At this pace you get there in {1}.","Todos tus sueños juntos cuestan {0}. A este ritmo, llegas en {1}."],
  goal_miss:["Todos os seus sonhos juntos custam {0}. No fim do plano ainda faltam {1}.","All your dreams together cost {0}. At the end of the plan you still need {1}.","Todos tus sueños juntos cuestan {0}. Al final del plan aún faltan {1}."],
+ ds_h:["Estado dos sonhos","Dream progress","Estado de los sueños"],
+ ds_done:["Conquistado","Achieved","Conseguido"], ds_ready:["Já dá!","Ready!","¡Ya alcanza!"], ds_good:["Vai bem","On track","Vas bien"], ds_tight:["Vai justo","Tight","Vas justo"],
+ ds_pace:["Neste ritmo: <b>{0}</b>","At this pace: <b>{0}</b>","A este ritmo: <b>{0}</b>"],
+ ds_never:["Neste ritmo não chega no fim do plano: faltam <b>{0}</b>","At this pace you don't get there within the plan: <b>{0}</b> short","A este ritmo no llegas en el plan: faltan <b>{0}</b>"],
+ ds_early:["{0} antes","{0} early","{0} antes"], ds_late:["{0} depois","{0} late","{0} tarde"], ds_ontime:["no prazo","on time","a tiempo"],
  leg_avg:["Média que entra por mês (depósitos, bônus, juros e presentes): {0}","Average coming in per month (deposits, bonus, interest and gifts): {0}","Media que entra al mes (depósitos, bono, intereses y regalos): {0}"],
  chart_title:["Como o cofre cresce","How the piggy bank grows","Cómo crece la hucha"],
  chart_p:["Linha grossa: o saldo. Pontos: meses já depositados.","Thick line: the balance. Dots: months already deposited.","Línea gruesa: el saldo. Puntos: meses ya depositados."],
@@ -904,6 +919,34 @@ function chart(c){
 /* ---------- vistas ---------- */
 const TABS = [["inicio","t_inicio"],["sonhos","t_sonhos"],["meses","t_meses"],["gastos","t_gastos"],["simulador","t_sim"],["aprender","t_aprender"],["familia","t_familia"],["proj","t_proj"],["ajustes","t_ajustes"]];
 
+/* estado de cada sonho no Início: só resultado, o cadastro fica na aba Sonhos */
+function dreamStatus(st){
+  if(!S.goals.length) return "";
+  const items = S.goals.map((g,k)=>{
+    const bought = boughtGoal(g.id), have = bought || st.now >= g.price;
+    const reach = st.c.rows.find(r=>r.bal >= g.price-0.004);
+    const by = (g.by!=null && st.c.rows[g.by]) ? g.by : null;
+    const good = have || (!!reach && (by==null || reach.i <= by));
+    const pct = bought ? 100 : Math.min(100, st.now/g.price*100);
+    const tag = bought ? ["ok","✓ "+t("ds_done")] : have ? ["ok","✓ "+t("ds_ready")] : good ? ["ok","↗ "+t("ds_good")] : ["warn","! "+t("ds_tight")];
+    let when = "";
+    if(!have){
+      when = reach ? t("ds_pace", monthLong(reach.i)) : t("ds_never", money(g.price - st.c.final));
+      if(reach && by!=null){
+        const d = by - reach.i;
+        when += ` · <b class="${d<0?"late":"early"}">${d===0 ? t("ds_ontime") : t(d>0?"ds_early":"ds_late", monthsTxt(Math.abs(d)))}</b>`;
+      }
+    }
+    return `<div class="dst c${k%3}">
+      <div class="dst-top"><span class="dst-ic" aria-hidden="true">★</span>
+        <div class="dst-name"><h4>${esc(g.name)}</h4><span>${money(bought ? g.price : Math.min(st.now, g.price))} / ${money(g.price)}</span></div>
+        <span class="dst-tag ${tag[0]}">${tag[1]}</span></div>
+      <div class="bar big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pct)}" aria-label="${esc(g.name)}"><i style="width:${pct}%"></i></div>
+      ${when ? `<p class="dst-when">${when}</p>` : ""}</div>`;
+  }).join("");
+  return `<div class="card stack"><h3>${t("ds_h")}</h3><div class="dst-list">${items}</div></div>`;
+}
+
 function viewInicio(){
   const st = status(), c = st.c, p = c.final>0 ? st.now/c.final : 0;
   const ci = currentIdx(); const cur = (ci>=0&&ci<c.rows.length) ? c.rows[ci] : null;
@@ -952,6 +995,7 @@ function viewInicio(){
       <div class="pillrow" style="margin-top:0"><div class="pill gold"><b>${money(c.tot.bonus)}</b><span>${t("bonus_fc")}</span></div><div class="pill coral"><b>${money(c.tot.interest)}</b><span>${t("int_fc")}</span></div></div></div>
   </div>
   <div class="card stack"><h3>${t("chart_title")}</h3><p class="sub">${t("chart_p")}</p>${chart(c)}</div>
+  ${dreamStatus(st)}
   ${viewBadges()}${viewHistory()}`;
 }
 
@@ -1652,7 +1696,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.6";
+const APP_VERSION = "2026-12-07.7";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
