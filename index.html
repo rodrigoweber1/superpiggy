@@ -102,6 +102,9 @@ td .bonus{color:#9A6B00;font-weight:800}
 tfoot td{font-weight:800;border-top:2px solid var(--ink)}
 .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:800}
 .tag.ok{background:#DDF1E3;color:#25693F}.tag.wait{background:#EFEAE0;color:var(--muted)}
+.tag.due{background:#FDEBD8;color:#8F4A0A}
+.mpay{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.mpay div span{display:block;font-size:.82rem;font-weight:700;color:var(--muted)} .mpay b{font-size:1.4rem;font-variant-numeric:tabular-nums}
 
 button.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff}
 button.btn.coral{background:var(--coral)} button.btn.ghost{background:var(--teal-soft);color:var(--teal)}
@@ -320,13 +323,10 @@ const D = {
  greet_dad_p:["{0} de 12 meses confirmados. Cada mês confirmado faz o porquinho de {k} crescer.","{0} of 12 months confirmed. Every confirmed month makes {k}'s piggy grow.","{0} de 12 meses confirmados. Cada mes confirmado hace crecer el cerdito de {k}."],
  greet_kid_on:["Seu cofre está crescendo. Continue assim!","Your piggy bank is growing. Keep it up!","Tu hucha está creciendo. ¡Sigue así!"],
  greet_kid_off:["Quando o {d} confirmar o primeiro mês, seu porquinho começa a crescer.","When your {d} confirms the first month, your piggy starts to grow.","Cuando tu {d} confirme el primer mes, tu cerdito empezará a crecer."],
- month_title:["Este mês · {0}","This month · {0}","Este mes · {0}"],
- month_plan:["Das Coins de {0}, o plano é poupar {1} e gastar {2}.","Of the {0} allowance, the plan is to save {1} and spend {2}.","De la paga de {0}, el plan es ahorrar {1} y gastar {2}."],
- month_bonus:["Poupar hoje rende <b>{0}</b> de bônus do {d} neste mês.","Saving now earns <b>{0}</b> of bonus from {d} this month.","Ahorrar ahora te da <b>{0}</b> de bono de {d} este mes."],
+ mp_now:["Recebimento previsto em {0}","Expected to receive in {0}","Previsto recibir en {0}"], mp_first:["Primeiro recebimento previsto: {0}","First payment expected: {0}","Primer ingreso previsto: {0}"],
+ mp_paid:["Já foi pago","Paid","Ya se pagó"], mp_open:["Ainda não foi pago","Not paid yet","Aún no se pagó"],
  confirm_as:["Confirmar {0} como depositado","Mark {0} as deposited","Confirmar {0} como depositado"],
  deposited:["Depositado","Deposited","Depositado"], on_way:["A caminho","On the way","En camino"],
- plan12:["Plano de 12 meses","12-month plan","Plan de 12 meses"], plan12_p:["{0} até {1}.","{0} to {1}.","{0} hasta {1}."],
- plan12_hint:["Ajuste o mês de início em «Ajustes» se o plano começar em outra data.","Change the start month in “Settings” if the plan starts on another date.","Cambia el mes de inicio en «Ajustes» si el plan empieza en otra fecha."],
  kid_vault:["Cofre de {k}","{k}'s piggy bank","Hucha de {k}"],
  forecast:["Previsão para daqui a 12 meses: <b>{0}</b>","Forecast for 12 months from now: <b>{0}</b>","Previsión a 12 meses: <b>{0}</b>"],
  saved_by_you:["Poupado por você","Saved by you","Ahorrado por ti"], dad_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
@@ -645,7 +645,7 @@ function save(){ syncKid(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }
 /* ---------- idioma ---------- */
 const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loc = () => LANGS[S.lang] || LANGS.pt;
-const PLAN_KEYS = new Set(["greet_dad_p","plan12","forecast","chart_aria","months_h","wd_cost","fam_months","fam_forecast","fam_plan12","xl_fc","sim_p","sim_bal","sim_more_p","dream_no","b_year_d","b_year_e","ny_p","ny_kid"]);
+const PLAN_KEYS = new Set(["greet_dad_p","forecast","chart_aria","months_h","wd_cost","fam_months","fam_forecast","fam_plan12","xl_fc","sim_p","sim_bal","sim_more_p","dream_no","b_year_d","b_year_e","ny_p","ny_kid"]);
 function t(k, ...a){
   const e = D[k]; let s = e ? (e[LIDX[S.lang]] ?? e[0]) : k;
   if(e && NM()!==12 && PLAN_KEYS.has(k)) s = s.replace(/\b12 (meses|months|mês)/g, NM()+" $1").replace(/\b12\b(?= (meses|months))/g, NM());
@@ -979,16 +979,12 @@ function viewInicio(){
   const nyCard = allDone ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>${t("ny_h")}</b><br>${isPai()?t("ny_p", money(c.final)):t("ny_kid")}</div>${isPai()?`<button class="btn" data-act="newyear">${t("ny_btn")}</button>`:""}</div>` : "";
   const stale = isPai() && doneN>0 && (!S.lastBackup || Date.now()-new Date(S.lastBackup) > 30*864e5);
   const bkCard = stale ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div>${t("bk_remind")}</div><button class="btn small" data-act="export">${t("bk_remind_btn")}</button></div>` : "";
-  const mesInfo = cur ? `
-    <div class="card">
-      <h3>${t("month_title", monthLong(ci))}</h3>
-      <p class="sub">${t("month_plan", money(cur.received), money(cur.saved), money(cur.spent))}</p>
-      <div class="bar coral" aria-hidden="true"><i style="width:${cur.received?cur.saved/cur.received*100:0}%"></i></div>
-      <p class="sub" style="margin-top:10px">${t("month_bonus", money(cur.bonus))}</p>
-      ${cur.done?`<span class="tag ok">${t("deposited")}</span>`:""}
-    </div>` : `
-    <div class="card"><h3>${t("plan12")}</h3><p class="sub">${t("plan12_p", monthLong(0), monthLong(c.rows.length-1))}</p>
-    <p class="sub">${t("plan12_hint")}</p></div>`;
+  /* recebimento do mês (ou o primeiro, se o plano ainda não começou) e se já foi pago */
+  const due = cur || (ci<0 ? c.rows[0] : null);
+  const monthPay = !due ? "" : `<div class="mpay">
+        <div><span>${t(cur ? "mp_now" : "mp_first", monthLong(due.i))}</span><b>${money(due.received)}</b></div>
+        <span class="tag ${due.done?"ok":"due"}">${due.done ? "✓ "+t("mp_paid") : t("mp_open")}</span>
+      </div>`;
   return `${bkCard}${nyCard}
   <div class="hero">
     <div class="card scene"><div class="hello">${greet}</div>${scene(Math.sqrt(p))}</div>
@@ -997,6 +993,7 @@ function viewInicio(){
       <div class="meta" style="margin:0 0 2px">${t("bal_liquid")}</div>
       <div class="big">${money(st.now)}</div>
       <div class="meta">${t("forecast", money(c.final))}</div>
+      ${monthPay}
       <div class="pillrow">
         <div class="pill teal"><b>${money(st.savedSoFar)}</b><span>${t("saved_by_you")}</span></div>
         <div class="pill gold"><b>${money(st.bonusSoFar)}</b><span>${t("dad_bonus")}</span></div>
@@ -1010,7 +1007,6 @@ function viewInicio(){
       ${planMini()}
     </div>
   </div>
-  <div class="stack">${mesInfo}</div>
   <div class="card stack"><h3>${t("chart_title")}</h3><p class="sub">${t("chart_p")}</p>${chart(c)}</div>
   ${dreamStatus(st)}
   ${viewBadges()}${viewHistory()}`;
@@ -1713,7 +1709,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.19";
+const APP_VERSION = "2026-12-07.20";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
