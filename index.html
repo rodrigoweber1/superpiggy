@@ -1738,7 +1738,7 @@ function viewGastos(){
       const raw = c.own ? S.cats.find(x=>x.id===c.id).name : (S.catNames||{})[c.id] || t("cat_"+c.id);
       if(c.id===editCat) return `<form class="addgoal catedit" id="catEditForm">
         <input type="text" id="catEditName" value="${esc(raw)}" maxlength="30" aria-label="${esc(t("cat_edit_aria", raw))}" ${c.own?"required":`placeholder="${esc(t("cat_"+c.id))}"`}>
-        <button class="btn coral small" type="submit">${t("ge_save")}</button><button class="btn ghost small" type="button" data-act="cancelcat">${t("ge_cancel")}</button></form>`;
+        <button class="btn coral small" type="submit">${t("ge_save")}</button><button class="btn ghost small" type="button" data-act="cancelcat">✕ ${t("ge_cancel")}</button></form>`;
       return `<div class="catrow"><span>${c.name}</span><button class="x" data-act="editcat" data-id="${c.id}">${t("ge_edit")}</button>${c.own ? `<button class="x" data-act="delcat" data-id="${c.id}">${t("remove")}</button>` : ""}</div>`;
     }).join("")}</div>
     <form class="addgoal" id="catForm" style="margin-top:0">
@@ -1804,7 +1804,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.35";
+const APP_VERSION = "2026-12-07.36";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1861,7 +1861,7 @@ function openSheet(){
 const closeSheet = () => { document.getElementById("sheet").hidden = true; };
 document.getElementById("sheetBd").addEventListener("click", closeSheet);
 document.addEventListener("keydown", e=>{
-  if(e.key==="Escape"){ closeSheet(); document.getElementById("toast").classList.remove("show"); return; }
+  if(e.key==="Escape"){ closeSheet(); document.getElementById("toast").classList.remove("show"); if(editCat!==null || editGoal!==null){ editCat = null; editGoal = null; render(); } return; }
   if(e.ctrlKey || e.metaKey || e.altKey || !/^[1-9]$/.test(e.key)) return;
   const tg = e.target; if(tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName) || (tg && tg.isContentEditable)) return;
   if(!document.getElementById("cover").hidden) return;
