@@ -1027,11 +1027,11 @@ function chart(c){
   const fa = m?14:11, fv = m?15:13; /* letras dos eixos e dos valores */
   const halo = 'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"';
   const pts = [{i:-1,bal:S.initial,cum:S.initial,dcum:S.initial}].concat(c.rows);
-  /* meta: soma dos sonhos ainda não comprados; entra na escala só se não achatar o gráfico */
+  /* meta: soma dos sonhos ainda não comprados; aparece sempre, e a escala se ajusta a ela */
   const goal = S.goals.filter(g=>!boughtGoal(g.id)).reduce((a,g)=>a+g.price,0);
   const top = Math.max(10, ...pts.map(p=>p.bal));
-  const showGoal = goal>0 && goal <= top*2.5;
-  const max = Math.max(top, showGoal ? goal : 0) * 1.08;
+  const showGoal = goal>0;
+  const max = Math.max(top, goal) * 1.08;
   const hit = goal>0 ? c.rows.findIndex(r=>r.bal >= goal-0.004) : -1;
   const n = c.rows.length, x = k => L + (W-L-R) * (k/n);
   const y = v => T + (H-T-B) * (1 - v/max);
@@ -1080,9 +1080,9 @@ function chart(c){
     ${avDots}
     ${dots}
     ${freeSvg}
-    <text x="${x(n)-6}" y="${y(av[n-1])-9}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#B0432C">${money(av[n-1])}</text>
+    ${av[n-1]<=0.004 ? "" : `<text x="${x(n)-6}" y="${y(av[n-1])-9}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#B0432C">${money(av[n-1])}</text>`}
     <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="${col.pai}">${money(end.bal)}</text>
-    <text class="cum-end" x="${x(n)-2}" y="${cumY}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#4F5B59">${money(end.dcum)}</text>
+    ${Math.abs(end.bal - end.dcum)<=0.004 ? "" : `<text class="cum-end" x="${x(n)-2}" y="${cumY}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#4F5B59">${money(end.dcum)}</text>`}
   </svg>
   <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff", lines.join(" "), money(free))}</span><span style="--c:#C8553D">${t("leg_avg", money(av[n-1]))}</span></div>${goalTxt}`;
 }
@@ -1938,7 +1938,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.57";
+const APP_VERSION = "2026-12-07.58";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
