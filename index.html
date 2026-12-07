@@ -66,6 +66,7 @@ main{padding:24px 0 60px}
 .bar{height:12px;border-radius:99px;background:#EFE8D8;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .5s}
 .bar.coral i{background:var(--coral)}
+.avgh{margin:22px 0 4px;font-size:1rem}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
 .chart{width:100%;height:auto;display:block}
@@ -317,6 +318,8 @@ const D = {
  grow_title:["Dinheiro que cresce sozinho","Money that grows on its own","Dinero que crece solo"],
  grow_p:["Se poupar todos os meses, em 12 meses o bônus e os juros somam <b>{0}</b> que não saíram do seu bolso.","If you save every month, in 12 months the bonus and interest add up to <b>{0}</b> that didn't come out of your pocket.","Si ahorras todos los meses, en 12 meses el bono y los intereses suman <b>{0}</b> que no salieron de tu bolsillo."],
  bonus_fc:["Bônus previsto","Expected bonus","Bono previsto"], int_fc:["Juros previstos","Expected interest","Intereses previstos"],
+ avg_title:["Média de bônus + juros por mês","Average bonus + interest per month","Media de bono + intereses al mes"],
+ avg_p:["Média prevista em {0} meses: {1} por mês. A linha mostra como a média muda a cada mês.","Expected average over {0} months: {1} per month. The line shows how the average changes each month.","Media prevista en {0} meses: {1} al mes. La línea muestra cómo cambia la media cada mes."],
  chart_title:["Como o cofre cresce","How the piggy bank grows","Cómo crece la hucha"],
  chart_p:["Linha grossa: o saldo. Pontos: meses já depositados.","Thick line: the balance. Dots: months already deposited.","Línea gruesa: el saldo. Puntos: meses ya depositados."],
  chart_aria:["Gráfico do saldo ao longo de 12 meses","Chart of the balance over 12 months","Gráfico del saldo a lo largo de 12 meses"],
@@ -872,10 +875,32 @@ function chart(c){
     <path d="${line("dcum")}" fill="none" stroke="#6B7775" stroke-width="2.5" stroke-dasharray="5 5"/>
     <path d="${line("bal")}" fill="none" stroke="${col.pai}" stroke-width="3.5" stroke-linejoin="round"/>
     ${dots}
-    <text x="${x(12)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="13" font-weight="800" fill="${col.pai}">${money(end.bal)}</text>
-    <text x="${x(12)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="13" font-weight="800" fill="#6B7775">${money(end.dcum)}</text>
+    <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="13" font-weight="800" fill="${col.pai}">${money(end.bal)}</text>
+    <text x="${x(n)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="13" font-weight="800" fill="#6B7775">${money(end.dcum)}</text>
   </svg>
   <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff")}</span></div>`;
+}
+
+/* média de bônus + juros por mês, acumulada até cada mês */
+function avgChart(c){
+  const W=640,H=170,L=52,R=14,T=26,B=30, n=c.rows.length;
+  let sum=0; const av=c.rows.map((r,i)=>(sum+=r.bonus+r.interest)/(i+1));
+  const max=Math.max(1,...av)*1.1;
+  const x=k=>L+(W-L-R)*(k/n), y=v=>T+(H-T-B)*(1-v/max);
+  let grid="";
+  for(let g=0;g<=2;g++){ const v=max*g/2; grid+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E0D0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6B7775">${money0(v)}</text>`; }
+  const stp = n<=12 ? 2 : n<=24 ? 3 : n<=36 ? 4 : 6;
+  let xl=""; for(let k=1;k<=n;k++){ if(k%stp===0||k===1||k===n) xl+=`<text x="${x(k)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6B7775">${monthShort(k-1)}</text>`; }
+  const path=av.map((v,i)=>`${i?"L":"M"}${x(i+1).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const dots=av.map((v,i)=>`<circle cx="${x(i+1)}" cy="${y(v)}" r="${c.rows[i].done?5:2.5}" fill="#9A6A12"${c.rows[i].done?' stroke="#fff" stroke-width="2"':""}><title>${monthShort(i)}: ${money(v)}</title></circle>`).join("");
+  return `<h4 class="avgh">${t("avg_title")}</h4><p class="sub">${t("avg_p", n, money(av[n-1]))}</p>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("avg_title"))}">
+    ${grid}${xl}
+    <path d="${path}" fill="none" stroke="#9A6A12" stroke-width="3" stroke-linejoin="round"/>
+    ${dots}
+    <text x="${x(1)+6}" y="${y(av[0])+18}" text-anchor="middle" font-size="13" font-weight="800" fill="#9A6A12">${money(av[0])}</text>
+    <text x="${W-R}" y="${y(av[n-1])-10}" text-anchor="end" font-size="13" font-weight="800" fill="#9A6A12">${money(av[n-1])}</text>
+  </svg>`;
 }
 
 /* ---------- vistas ---------- */
@@ -928,7 +953,7 @@ function viewInicio(){
       <p class="sub">${t("grow_p", money(c.tot.bonus+c.tot.interest))}</p>
       <div class="pillrow" style="margin-top:0"><div class="pill gold"><b>${money(c.tot.bonus)}</b><span>${t("bonus_fc")}</span></div><div class="pill coral"><b>${money(c.tot.interest)}</b><span>${t("int_fc")}</span></div></div></div>
   </div>
-  <div class="card stack"><h3>${t("chart_title")}</h3><p class="sub">${t("chart_p")}</p>${chart(c)}</div>
+  <div class="card stack"><h3>${t("chart_title")}</h3><p class="sub">${t("chart_p")}</p>${chart(c)}${avgChart(c)}</div>
   ${viewBadges()}${viewHistory()}`;
 }
 
@@ -1629,7 +1654,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-06.36";
+const APP_VERSION = "2026-12-07.1";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
