@@ -496,7 +496,7 @@ const D = {
  plan_h:["Plano e valores","Plan and amounts","Plan e importes"],
  f_kid:["Nome da filha","Daughter's name","Nombre de la hija"], f_dad:["Como a filha chama você","What your daughter calls you","Cómo te llama tu hija"],
  f_allow:["Coins mensais (€)","Monthly allowance (€)","Paga mensual (€)"], f_save:["Valor poupado por mês (€)","Amount saved per month (€)","Ahorro por mes (€)"],
- f_save_h:["Nunca passa das Coins do mês.","Never exceeds the month's allowance.","Nunca supera la paga del mes."],
+ f_save_h:["Usado nas previsões. Ao confirmar um mês, o pagamento inteiro entra no cofre.","Used for forecasts. When a month is confirmed, the whole payment goes into the piggy bank.","Se usa en las previsiones. Al confirmar un mes, el pago entero entra en la hucha."],
  f_bpct:["Bônus do pai (%)","Dad's bonus (%)","Bono del padre (%)"], f_bcap:["Teto do bônus por mês (€)","Bonus cap per month (€)","Tope del bono por mes (€)"],
  f_base:["Base do bônus","Bonus base","Base del bono"], f_base_h:["Sobre o que se calcula a porcentagem.","What the percentage is applied to.","Sobre qué se calcula el porcentaje."],
  base_acc:["Saldo acumulado","Accumulated balance","Saldo acumulado"], base_month:["Poupança do mês","Savings of the month","Ahorro del mes"],
@@ -512,7 +512,7 @@ const D = {
  t_gastos:["Gastos","Spending","Gastos"],
  sp_h:["Gastos do mês","Spending by month","Gastos del mes"],
  sp_p:["Anote o que foi comprado. Cada gasto é descontado do cofre no início do mês escolhido. Se for para um sonho, escolha o sonho: ele fica marcado como comprado.","Note what was bought. Each expense comes out of the piggy bank at the start of the chosen month. If it's for a dream, pick the dream: it gets marked as bought.","Anota lo que se compró. Cada gasto se descuenta de la hucha al inicio del mes elegido. Si es para un sueño, elige el sueño: queda marcado como comprado."],
- sp_month:["Mês","Month","Mes"], sp_plan:["Separado para gastar","Set aside to spend","Apartado para gastar"], sp_logged:["Gasto no mês","Spent this month","Gastado en el mes"], sp_left:["Resta do separado","Left of that","Queda de lo apartado"], sp_allsave:["Neste mês o plano é poupar tudo: o que for gasto sai do cofre.","This month the plan is to save everything: whatever is spent comes out of the piggy bank.","Este mes el plan es ahorrarlo todo: lo que se gaste sale de la hucha."],
+ sp_month:["Mês","Month","Mes"], sp_plan:["Separado para gastar","Set aside to spend","Apartado para gastar"], sp_logged:["Gasto no mês","Spent this month","Gastado en el mes"], sp_left:["Resta do separado","Left of that","Queda de lo apartado"], sp_paid:["O pagamento deste mês está no cofre: o que for gasto sai de lá.","This month's payment is in the piggy bank: whatever is spent comes out of it.","El pago de este mes está en la hucha: lo que se gaste sale de ahí."], sp_allsave:["Neste mês o plano é poupar tudo: o que for gasto sai do cofre.","This month the plan is to save everything: whatever is spent comes out of the piggy bank.","Este mes el plan es ahorrarlo todo: lo que se gaste sale de la hucha."],
  sp_over:["Passou {0} do previsto para gastar neste mês.","You went {0} over the spending plan this month.","Te pasaste {0} de lo previsto para gastar este mes."],
  sp_ok:["Dentro do previsto. Continue assim!","Within plan. Keep it up!","Dentro de lo previsto. ¡Sigue así!"],
  sp_note:["O que comprou?","What did you buy?","¿Qué compraste?"], sp_add:["Anotar gasto","Add expense","Anotar gasto"], sp_added:["Gasto anotado","Expense added","Gasto anotado"],
@@ -768,7 +768,9 @@ function calc(s, forceSaved, extra){
     const o = (forceSaved==null && s.months[i]) || {};
     const received = o.received ?? s.mesada;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
-    const saved = Math.max(0, Math.min(want, received));
+    /* mês confirmado: o pagamento inteiro está no cofre, seja qual for o plano; dele só saem os gastos anotados.
+       O «poupado por mês» dos Ajustes vale para as previsões dos meses ainda não pagos */
+    const saved = o.done ? Math.max(0, received) : Math.max(0, Math.min(want, received));
     const spent = received - saved;
     /* todo gasto anotado no mês sai do cofre: primeiro do saldo que já estava lá, depois do que entra no mês
        (presentes e, por último, a poupança). Assim juros e bônus já são calculados sobre o que realmente sobrou */
@@ -1129,7 +1131,7 @@ function viewMeses(){
   const rowsA = c.rows.map(r=>{
     const rec = pai ? `<input type="number" step="0.01" min="0" value="${r.received}" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthLong(r.i)))}">` : money(r.received);
     const cut = r.savedNet < r.saved - 0.004;
-    const sav = cut ? `<b>${money(r.savedNet)}</b><small class="svplan">${t("sv_plan", money(r.saved))}</small>` : pai ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
+    const sav = cut ? `<b>${money(r.savedNet)}</b><small class="svplan">${t("sv_plan", money(r.saved))}</small>` : pai && !r.done ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
     const st = r.done ? `<span class="tag ok">${t("deposited")}</span>${pai?` <button class="x" data-act="unconfirm" data-i="${r.i}">${t("unconfirm").toLowerCase()}</button>`:""}` :
       (pai ? `<button class="btn small ghost" data-act="confirm" data-i="${r.i}">${t("confirm")}</button>` : `<span class="tag wait">${t("on_way")}</span>`);
     cards.push(`<div class="mcard ${r.done?"done":""} ${r.i===ci?"now":""}">
@@ -1793,7 +1795,7 @@ function viewGastos(){
       <button class="btn coral" type="submit">${t("cat_create")}</button>
     </form>
     <button class="btn ghost small" type="button" data-act="closecats" style="margin-top:14px">${t("cat_close")}</button>`;
-  const msg = row.spent<=0.004 ? t("sp_allsave") : logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
+  const msg = row.done ? t("sp_paid") : row.spent<=0.004 ? t("sp_allsave") : logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
   const list = mine.map(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; return `<div class="goal"><div><h4>${e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))}</h4><div class="when">${catName(catOf(e))}${gl ? " · " + t("wd_for_dream", esc(gl.name)) : ""}</div></div>
       <div class="price">${money(e.amount)}<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button></div></div>`; }).join("");
   return `
@@ -1876,7 +1878,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.47";
+const APP_VERSION = "2026-12-07.48";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2237,9 +2239,8 @@ document.addEventListener("click", e=>{
   if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; editCat = null; catsOpen = false; render(); toTop(); return; }
   const a = el.dataset.act, i = +el.dataset.i;
   if(a==="confirm"){
-    /* confirmar = depositar o valor do plano; um «Poupado» que ficou em 0 por engano volta ao valor do plano */
+    /* confirmar = o pagamento do mês entra no cofre */
     const m0 = Object.assign({}, S.months[i]);
-    if(calc(S).rows[i].saved <= 0 && S.save > 0) delete m0.saved;
     S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
     toast(t("toast_deposit", monthLong(i), money(calc(S).rows[i].saved))); piggyCheer(); }
   else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
