@@ -12,7 +12,7 @@
 <link rel="icon" id="fav" href="data:,">
 <style>
 :root{
-  --cream:#FBF6EC; --paper:#FFFFFF; --ink:#23302F; --muted:#6B7775; --line:#E8E0D0;
+  --cream:#FBF6EC; --paper:#FFFFFF; --ink:#23302F; --muted:#5C6866; --coral-ink:#B0523F; --line:#E8E0D0;
   --teal:#1F5C5A; --coral:#E8735A; --gold:#E9B44C; --gold-soft:#FBF0D3; --green:#3E8E5A; --red:#C4452F;
   --teal-soft:color-mix(in srgb,var(--teal) 15%,#fff); --coral-soft:color-mix(in srgb,var(--coral) 20%,#fff);
   --r:18px; --shadow:0 1px 0 rgba(35,48,47,.04),0 8px 24px -12px rgba(35,48,47,.18);
@@ -61,7 +61,7 @@ header.top{background:var(--paper);border-bottom:1px solid var(--line);position:
 .who{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:3px}
 .who button{border:0;background:none;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer}
 .who button.on.pai{background:var(--teal);color:#fff}
-.who button.on.filha{background:var(--coral);color:#fff}
+.who button.on.filha{background:var(--coral-ink);color:#fff}
 
 main{padding:24px 0 60px}
 .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:stretch}
@@ -98,7 +98,9 @@ main{padding:24px 0 60px}
 .dst-when{margin:10px 0 0;font-size:.9rem} .dst-when .early{color:#23753A} .dst-when .late{color:#B3372B}
 .planmini{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
 .planmini h4{margin:0;font-size:.8rem;color:var(--muted)}
-.planmini summary{min-height:32px}
+.planmini summary{min-height:44px}
+.planmini .sum{border-top:1px solid var(--line);padding-top:4px;margin-top:2px;color:var(--ink);font-weight:800}
+.planmini p{margin:8px 0 0}
 .planmini summary i{width:8px;height:8px;border-width:0 2px 2px 0}
 .planmini dl{margin:0;display:grid;gap:2px}
 .planmini dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -128,11 +130,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink)}
 .mp-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px} .mp-row b{font-size:1.4rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 button.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff}
-button.btn.coral{background:var(--coral)} button.btn.ghost{background:var(--teal-soft);color:var(--teal)}
+button.btn.coral{background:var(--coral-ink)} button.btn.ghost{background:var(--teal-soft);color:var(--teal)}
 button.btn.small{padding:6px 12px;font-size:.84rem}
 button.btn:hover,label.btn:hover{filter:brightness(1.07)}
 label.btn{display:inline-block;border-radius:12px;padding:9px 16px;font-weight:800;background:var(--teal-soft);color:var(--teal);cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8A5A00;outline-offset:2px}
+.cover button:focus-visible,.toast button:focus-visible{outline-color:var(--gold)}
 
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 label.f{display:block;font-weight:700;font-size:.88rem}
@@ -169,14 +172,16 @@ label.f input[type=color]{display:block;margin-top:6px;width:64px;height:40px;bo
 .gp-left{margin-top:6px;font-weight:800;font-size:.92rem;color:var(--ink)}
 .gp-left:empty{display:none}
 .goal .price{font-weight:800;text-align:right}
+.gacts{grid-column:1/-1;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px}
+.gacts button.x{min-height:36px;padding:0 8px}
 button.x,.goal button.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.8rem;text-decoration:underline}
 .addgoal{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .addgoal input,.addgoal select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#FFFEFB}
 .addgoal input[type=text]{flex:2 1 200px}.addgoal input[type=number]{flex:1 1 110px}.addgoal select{flex:1 1 150px}
 
-input[type=range]{width:100%;accent-color:var(--coral);height:28px}
+input[type=range]{width:100%;accent-color:var(--coral-ink);height:28px}
 #simOut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} @media(min-width:900px){#simOut{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.simctl{margin-bottom:16px} .simctl label b{font-size:1.2rem;color:var(--coral)}
+.simctl{margin-bottom:16px} .simctl label b{font-size:1.2rem;color:var(--coral-ink)}
 .simctl select{margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#FFFEFB;width:100%;max-width:320px}
 .simout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
 .hbar{display:grid;grid-template-columns:70px 1fr 90px;gap:10px;align-items:center;padding:5px 0;font-size:.9rem}
@@ -244,7 +249,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 @media (min-width:761px){.setbtn{margin-left:0}}
 @media (max-width:760px){.people:has(#kids:not([hidden])){flex:1 1 100%;order:2} .top .wrap{column-gap:10px}}
 .kid{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
-.kid.on{background:var(--coral);color:#fff;border-color:transparent}
+.kid.on{background:var(--coral-ink);color:#fff;border-color:transparent}
 @media (pointer:coarse),(max-width:760px){
   button.btn,label.btn,button.x,.sw,.kid{min-height:44px}
   .who button{min-height:36px}
@@ -380,7 +385,7 @@ const D = {
  greet_kid_off:["Quando o {d} confirmar o primeiro mês, seu porquinho começa a crescer.","When your {d} confirms the first month, your piggy starts to grow.","Cuando tu {d} confirme el primer mes, tu cerdito empezará a crecer."],
  mp_now:["Recebimento previsto em {0}","Expected to receive in {0}","Previsto recibir en {0}"], mp_first:["Primeiro recebimento previsto: {0}","First payment expected: {0}","Primer ingreso previsto: {0}"],
  mp_paid:["Já foi pago","Paid","Ya se pagó"], mp_open:["Ainda não foi pago","Not paid yet","Aún no se pagó"],
- ge_edit:["editar","edit","editar"], ge_save:["Salvar","Save","Guardar"], ge_cancel:["Cancelar","Cancel","Cancelar"], ge_done:["Sonho atualizado.","Dream updated.","Sueño actualizado."],
+ ge_up:["priorizar","move up","priorizar"], dream_order:["O dinheiro do cofre vai primeiro para o sonho de cima. O que sobrar vai para o seguinte.","The money in the piggy bank goes to the top dream first. What is left goes to the next one.","El dinero de la hucha va primero al sueño de arriba. Lo que sobre pasa al siguiente."], ge_edit:["editar","edit","editar"], ge_save:["Salvar","Save","Guardar"], ge_cancel:["Cancelar","Cancel","Cancelar"], ge_done:["Sonho atualizado.","Dream updated.","Sueño actualizado."],
  tk_h:["Tarefas e recompensas","Chores and rewards","Tareas y recompensas"],
  tk_p:["Combine uma tarefa e o valor dela. Só o {d} confirma que foi feita; aí o valor entra no cofre, como um presente.","Agree on a chore and its value. Only {d} confirms it was done; then the money goes into the piggy bank, like a gift.","Acuerda una tarea y su valor. Solo {d} confirma que se hizo; entonces el dinero entra en la hucha, como un regalo."],
  tk_name_ph:["Qual é a tarefa?","What's the chore?","¿Cuál es la tarea?"], tk_amt_ph:["Recompensa (€)","Reward (€)","Recompensa (€)"], tk_add:["Adicionar tarefa","Add chore","Añadir tarea"],
@@ -441,7 +446,7 @@ const D = {
  dream_tip:["Dica para conversar: o que é uma <b>necessidade</b> e o que é um <b>desejo</b>? Um sonho grande pode merecer esperar alguns meses.","Conversation tip: what is a <b>need</b> and what is a <b>want</b>? A big dream may be worth waiting a few months for.","Idea para conversar: ¿qué es una <b>necesidad</b> y qué es un <b>deseo</b>? Un sueño grande puede merecer esperar unos meses."],
 
 
- wd_avail:["Disponível no cofre","Available in the piggy bank","Disponible en la hucha"], wd_avail_p:["Saldo atual, já descontados os gastos.","Current balance, after spending.","Saldo actual, ya descontados los gastos."],
+ wd_avail:["No cofre agora","In the piggy bank now","En la hucha ahora"], wd_avail_p:["Saldo atual, já descontados os gastos.","Current balance, after spending.","Saldo actual, ya descontados los gastos."],
  wd_cost_h:["O custo de gastar do cofre","The cost of spending from the piggy bank","El costo de gastar de la hucha"],
  wd_cost:["Você já gastou <b>{0}</b> do cofre. Isso reduz em <b>{1}</b> o saldo previsto para daqui a 12 meses: {0} que saíram e <b>{2}</b> de juros e bônus que esse dinheiro ainda renderia até lá (o bônus do pai é calculado sobre o saldo de cada mês).","You have spent <b>{0}</b> from the piggy bank. That lowers the balance forecast for 12 months from now by <b>{1}</b>: {0} that left and <b>{2}</b> of interest and bonus that money would still have earned by then (the dad's bonus is calculated on each month's balance).","Ya gastaste <b>{0}</b> de la hucha. Eso reduce en <b>{1}</b> el saldo previsto a 12 meses: {0} que salieron y <b>{2}</b> de intereses y bono que ese dinero aún habría generado hasta entonces (el bono del padre se calcula sobre el saldo de cada mes)."],
  wd_cost_none:["Nenhum gasto até agora. O dinheiro que fica no cofre continua rendendo juros e bônus.","No spending so far. Money left in the piggy bank keeps earning interest and bonus.","Ningún gasto hasta ahora. El dinero que queda en la hucha sigue generando intereses y bono."],
@@ -507,7 +512,7 @@ const D = {
  t_gastos:["Gastos","Spending","Gastos"],
  sp_h:["Gastos do mês","Spending by month","Gastos del mes"],
  sp_p:["Anote o que foi comprado. Cada gasto é descontado do cofre no início do mês escolhido. Se for para um sonho, escolha o sonho: ele fica marcado como comprado.","Note what was bought. Each expense comes out of the piggy bank at the start of the chosen month. If it's for a dream, pick the dream: it gets marked as bought.","Anota lo que se compró. Cada gasto se descuenta de la hucha al inicio del mes elegido. Si es para un sueño, elige el sueño: queda marcado como comprado."],
- sp_month:["Mês","Month","Mes"], sp_plan:["Para gastar no mês","To spend this month","Para gastar en el mes"], sp_logged:["Já anotado","Logged so far","Ya anotado"], sp_left:["Ainda disponível","Still available","Aún disponible"],
+ sp_month:["Mês","Month","Mes"], sp_plan:["Separado para gastar","Set aside to spend","Apartado para gastar"], sp_logged:["Gasto no mês","Spent this month","Gastado en el mes"], sp_left:["Resta do separado","Left of that","Queda de lo apartado"], sp_allsave:["Neste mês o plano é poupar tudo: o que for gasto sai do cofre.","This month the plan is to save everything: whatever is spent comes out of the piggy bank.","Este mes el plan es ahorrarlo todo: lo que se gaste sale de la hucha."],
  sp_over:["Passou {0} do previsto para gastar neste mês.","You went {0} over the spending plan this month.","Te pasaste {0} de lo previsto para gastar este mes."],
  sp_ok:["Dentro do previsto. Continue assim!","Within plan. Keep it up!","Dentro de lo previsto. ¡Sigue así!"],
  sp_note:["O que comprou?","What did you buy?","¿Qué compraste?"], sp_add:["Anotar gasto","Add expense","Anotar gasto"], sp_added:["Gasto anotado","Expense added","Gasto anotado"],
@@ -598,8 +603,8 @@ const D = {
  bk_share:["Salvar em…","Save to…","Guardar en…"],
  cv_sound:["Som do porquinho na abertura","Piggy sound on the cover","Sonido del cerdito en la portada"],
  credits:["Créditos: som do porquinho «pig_idle3» do Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licença CC-BY 3.0.","Credits: piggy sound “pig_idle3” from the Pig SFX Pack by Vinrax (opengameart.org/content/pig-sfx-pack), CC-BY 3.0 license.","Créditos: sonido del cerdito «pig_idle3» del Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licencia CC-BY 3.0."],
- bal_liquid:["Saldo líquido","Net balance","Saldo neto"], bal_conf:["Saldo provável","Expected balance","Saldo probable"], bal_spent:["Gastos do cofre","Spending from the piggy bank","Gastos de la hucha"],
- mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_p:["Depósitos confirmados pelo pai, tarefas, presentes e gastos, mês a mês. O saldo líquido é o confirmado menos os gastos.","Deposits confirmed by dad, chores, gifts and spending, month by month. The net balance is the confirmed one minus spending.","Depósitos confirmados por el padre, tareas, regalos y gastos, mes a mes. El saldo neto es el confirmado menos los gastos."],
+ bal_liquid:["No cofre agora","In the piggy bank now","En la hucha ahora"], bal_conf:["Entrou no cofre","Went into the piggy bank","Entró en la hucha"], from_h:["De onde vem esse valor","Where this amount comes from","De dónde viene este valor"], from_other:["Presentes, tarefas e saldo inicial","Gifts, chores and starting balance","Regalos, tareas y saldo inicial"], bal_spent:["Gastos do cofre","Spending from the piggy bank","Gastos de la hucha"],
+ mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_count:["{0} lançamento(s)","{0} entries","{0} movimientos"], mv_p:["Depósitos confirmados pelo pai, tarefas, presentes e gastos, mês a mês. No cofre agora é o que entrou menos os gastos.","Deposits confirmed by dad, chores, gifts and spending, month by month. What is in the piggy bank now is what went in minus spending.","Depósitos confirmados por el padre, tareas, regalos y gastos, mes a mes. Lo que hay en la hucha es lo que entró menos los gastos."],
  mv_none:["Nenhum movimento ainda. Os depósitos aparecem aqui quando o pai confirma o mês.","No movements yet. Deposits show up here when dad confirms the month.","Aún no hay movimientos. Los depósitos aparecen aquí cuando el padre confirma el mes."],
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
  toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
@@ -728,9 +733,17 @@ function colors(){
   if(S.theme==="custom") return {pai:S.cPai, filha:S.cFilha};
   const th = THEMES[S.theme] || THEMES.classic; return {pai:th[0], filha:th[1]};
 }
+/* a cor da criança é livre: para texto e botões, escurece até dar 4,5:1 sobre o branco e o creme */
+function readable(hex){
+  let c = [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  if(c.some(isNaN)) return hex;
+  const lum = v => v.map(x=>{ x/=255; return x<=.03928 ? x/12.92 : Math.pow((x+.055)/1.055, 2.4); }).reduce((a,x,i)=>a + x*[.2126,.7152,.0722][i], 0);
+  while(lum(c) > .165) c = c.map(x=>Math.floor(x*.95));
+  return "#" + c.map(x=>x.toString(16).padStart(2,"0")).join("");
+}
 function applyTheme(){
   const c = colors(), r = document.documentElement.style;
-  r.setProperty("--teal", c.pai); r.setProperty("--coral", c.filha);
+  r.setProperty("--teal", c.pai); r.setProperty("--coral", c.filha); r.setProperty("--coral-ink", readable(c.filha));
 }
 
 /* duração do plano em meses: 12, 24, 36, 48 ou 60 */
@@ -844,6 +857,17 @@ function removeCurKid(){
   Object.assign(S, structuredClone(S.children[S.cur])); sim = null; spMonth = null; lastCat = null;
 }
 const boughtGoal = id => (S.expenses||[]).some(e=>e.goal===id);
+/* o dinheiro do cofre é um só: vai primeiro para o sonho de cima e o que sobra para o seguinte.
+   have = quanto já cabe neste sonho; need = quanto o cofre precisa ter para chegar até ele */
+function dreamSplit(now){
+  let used = 0;
+  return S.goals.map(g=>{
+    if(boughtGoal(g.id)) return {bought:true, have:g.price, need:0, ready:true};
+    const before = used; used += g.price;
+    const have = Math.max(0, Math.min(g.price, now - before));
+    return {bought:false, have, need:used, ready:have >= g.price-0.004};
+  });
+}
 const newId = () => Date.now()*1000 + Math.floor(Math.random()*1000);
 
 function status(){
@@ -1016,16 +1040,17 @@ const TABS = [["sonhos","t_sonhos"],["meses","t_meses"],["inicio","t_inicio"],["
 /* estado de cada sonho no Início: só resultado, o cadastro fica na aba Sonhos */
 function dreamStatus(st){
   if(!S.goals.length) return "";
+  const split = dreamSplit(st.now);
   const items = S.goals.map((g,k)=>{
-    const bought = boughtGoal(g.id), have = bought || st.now >= g.price;
-    const reach = st.c.rows.find(r=>r.bal >= g.price-0.004);
+    const d0 = split[k], bought = d0.bought, have = d0.ready;
+    const reach = st.c.rows.find(r=>r.i > st.last && r.bal >= d0.need-0.004);
     const by = (g.by!=null && st.c.rows[g.by]) ? g.by : null;
     const good = have || (!!reach && (by==null || reach.i <= by));
-    const pct = bought ? 100 : Math.min(100, st.now/g.price*100);
+    const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
     const tag = bought ? ["ok","✓ "+t("ds_done")] : have ? ["ok","✓ "+t("ds_ready")] : good ? ["ok","↗ "+t("ds_good")] : ["warn","! "+t("ds_tight")];
     let when = "";
     if(!have){
-      when = reach ? t("ds_pace", monthLong(reach.i)) : t("ds_never", money(g.price - st.c.final));
+      when = reach ? t("ds_pace", monthLong(reach.i)) : t("ds_never", money(d0.need - st.c.final));
       if(reach && by!=null){
         const d = by - reach.i;
         when += ` · <b class="${d<0?"late":"early"}">${d===0 ? t("ds_ontime") : t(d>0?"ds_early":"ds_late", monthsTxt(Math.abs(d)))}</b>`;
@@ -1033,7 +1058,7 @@ function dreamStatus(st){
     }
     return `<div class="dst c${k%3}">
       <div class="dst-top"><span class="dst-ic" aria-hidden="true">★</span>
-        <div class="dst-name"><h4>${esc(g.name)}</h4><span>${money(bought ? g.price : Math.min(st.now, g.price))} / ${money(g.price)}</span></div>
+        <div class="dst-name"><h4>${esc(g.name)}</h4><span>${money(d0.have)} / ${money(g.price)}</span></div>
         <span class="dst-tag ${tag[0]}">${tag[1]}</span></div>
       <div class="bar big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pct)}" aria-label="${esc(g.name)}"><i style="width:${pct}%"></i></div>
       ${when ? `<p class="dst-when">${when}</p>` : ""}</div>`;
@@ -1042,6 +1067,16 @@ function dreamStatus(st){
 }
 
 /* os números do plano definidos em Ajustes */
+/* a conta do número principal, recolhida: as parcelas somam exatamente o que há no cofre */
+function fromBox(st){
+  const saved = st.c.rows.filter(r=>r.done).reduce((a,r)=>a+r.saved,0);
+  const other = st.now + st.spentOut - saved - st.bonusSoFar - st.interestSoFar;
+  const row = (k, v) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`;
+  return `<details class="planmini acc" id="fromAcc" ${fromOpen?"open":""}><summary><h4>${t("from_h")}</h4><i aria-hidden="true"></i></summary><dl>
+    ${row("saved_by_you", money(saved))}${row("dad_bonus", money(st.bonusSoFar))}${row("bank_int", money(st.interestSoFar))}${Math.abs(other)>0.004 ? row("from_other", money(other)) : ""}${st.spentOut>0.004 ? row("bal_spent", "−"+money(st.spentOut)) : ""}
+    <div class="sum"><dt>${t("bal_liquid")}</dt><dd>${money(st.now)}</dd></div>
+  </dl>${st.lostGain>0.004 ? `<p>${t("bal_lost", money(st.lostGain))}</p>` : ""}</details>`;
+}
 function planMini(){
   const pct = v => (+v).toLocaleString(loc(),{maximumFractionDigits:2}) + "%";
   const row = (v, k) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`;
@@ -1076,14 +1111,7 @@ function viewInicio(){
       <div class="bigrow"><div class="big">${money(st.now)}</div>
       <div class="meta">${t("forecast", money(c.final))}</div></div>
       ${monthPay}
-      <div class="pillrow">
-        <div class="pill teal"><b>${money(st.savedSoFar)}</b><span>${t("saved_by_you")}</span></div>
-        <div class="pill gold"><b>${money(st.bonusSoFar)}</b><span>${t("dad_bonus")}</span></div>
-        <div class="pill coral"><b>${money(st.interestSoFar)}</b><span>${t("bank_int")}</span></div>
-        <div class="pill teal"><b>${money(st.confirmed)}</b><span>${t("bal_conf")}</span></div>
-        <div class="pill grey"><b>${st.spentOut>0.004?"−"+money(st.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
-      </div>
-      ${st.lostGain>0.004 ? `<p class="sub" style="margin:10px 0 0">${t("bal_lost", money(st.lostGain))}</p>` : ""}
+      ${fromBox(st)}
       <div style="margin-top:18px"><div class="bar" aria-label="${esc(t("progress_aria"))}"><i style="width:${(p*100).toFixed(1)}%"></i></div>
       <div class="legend" style="margin-top:6px">${t("progress_txt", Math.round(p*100), money(c.final))}</div></div>
       ${planMini()}
@@ -1133,12 +1161,12 @@ function viewMeses(){
   (S.gifts||[]).filter(g=>g.vault!==false).forEach(g=>mv.push({i:g.i, k:1, label:t(g.task ? "mv_task" : "mv_gift", g.from ? esc(g.from) : t("gf_default")), amt:g.amount}));
   (S.expenses||[]).forEach(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; mv.push({i:e.i, k:2, label:t("mv_spend", e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))), amt:-e.amount}); });
   mv.sort((a,b)=>a.i-b.i || a.k-b.k);
-  const mvList = mv.map(m=>`<div class="goal"><div><h4>${m.label}</h4><div class="when">${monthLong(m.i)}</div></div><div class="price" style="${m.amt<0?"color:var(--coral)":""}">${m.amt<0?"−":"+"}${money(Math.abs(m.amt))}</div></div>`).join("");
-  const mvCard = `<div class="card stack"><h3>${t("mv_h")}</h3><p class="sub">${t("mv_p")}</p>${mvList || `<div class="empty">${t("mv_none")}</div>`}</div>`;
+  const mvList = mv.map(m=>`<div class="goal"><div><h4>${m.label}</h4><div class="when">${monthLong(m.i)}</div></div><div class="price" style="${m.amt<0?"color:var(--coral-ink)":""}">${m.amt<0?"−":"+"}${money(Math.abs(m.amt))}</div></div>`).join("");
+  const mvCard = `<details class="card stack acc" id="mvAcc" ${mvOpen?"open":""}><summary><span><h3>${t("mv_h")}</h3><small>${mv.length ? t("mv_count", mv.length) : t("mv_none")}</small></span><i aria-hidden="true"></i></summary><p class="sub">${t("mv_p")}</p>${mvList || `<div class="empty">${t("mv_none")}</div>`}</details>`;
   return `
-  <div class="sectionhead"><div><h2>${t("months_h")}</h2><p>${pai?t("months_p_dad"):t("months_p_kid")}</p></div>
-    <div class="row noprint">${pai?`<button class="btn ghost small" data-act="resetmonths">${t("reset_months")}</button>`:""}</div></div>
-  <div class="pillrow" style="margin-top:0">
+  <div class="sectionhead"><div><h2>${t("months_h")}</h2><p>${pai?t("months_p_dad"):t("months_p_kid")}</p></div></div>
+  <div class="card"><h3>${t(fi < 0 ? "m_focus_done" : "m_focus")}</h3><div class="tablewrap only-desk"><table>${thead}<tbody>${rowsA[fi < 0 ? c.rows.length-1 : fi]}</tbody></table></div><div class="only-mob">${cards[fi < 0 ? c.rows.length-1 : fi]}</div></div>
+  <div class="pillrow">
     <div class="pill teal"><b>${money(stt.confirmed)}</b><span>${t("bal_conf")}</span></div>
     <div class="pill grey"><b>${stt.spentOut>0.004?"−"+money(stt.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
     <div class="pill gold"><b>${money(stt.now)}</b><span>${t("bal_liquid")}</span></div>
@@ -1147,7 +1175,6 @@ function viewMeses(){
   ${tasksCard()}
   ${giftsCard(ci)}
   ${mvCard}
-  <div class="card"><h3>${t(fi < 0 ? "m_focus_done" : "m_focus")}</h3><div class="tablewrap only-desk"><table>${thead}<tbody>${rowsA[fi < 0 ? c.rows.length-1 : fi]}</tbody></table></div><div class="only-mob">${cards[fi < 0 ? c.rows.length-1 : fi]}</div></div>
   <details class="card stack acc" id="monthsAcc" ${monthsOpen?"open":""}><summary><span><h3>${t("m_all")}</h3><small>${t("m_all_n", c.rows.filter(r=>r.done).length, c.rows.length)}</small></span><i aria-hidden="true"></i></summary>
   <div class="tablewrap only-desk"><table>
     ${thead}
@@ -1155,7 +1182,7 @@ function viewMeses(){
     <tfoot><tr><td>${t("total")}</td><td>${money(c.tot.received)}</td><td>${money(c.tot.gifts)}</td><td>${money(c.tot.savedNet)}</td><td>${money(c.tot.spent)}</td><td>${money(c.tot.interest)}</td><td>${money(c.tot.bonus)}</td><td>${wdTxt(c.tot.withdrawn)}</td><td>${money(c.final)}</td><td></td></tr></tfoot>
   </table></div>
   <div class="only-mob">${cards.join("")}</div>
-  <p class="sub" style="margin:12px 0 0">${t("months_note")}</p></details>`;
+  <p class="sub" style="margin:12px 0 0">${t("months_note")}</p>${pai?`<button class="btn ghost small noprint" type="button" data-act="resetmonths" style="margin-top:12px">${t("reset_months")}</button>`:""}</details>`;
 }
 /* uma tarefa está feita quando existe o recebimento que a confirmação criou */
 const taskGift = (rec, id) => (rec.gifts||[]).find(g=>g.task===id);
@@ -1197,12 +1224,13 @@ function giftsCard(ci){
     </form>
     <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></details>`;
 }
-let giftsOpen = false, monthsOpen = false, tasksOpen = false, catsOpen = false, planOpen = false;
-document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="planAcc") planOpen = e.target.open; else if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
+let giftsOpen = false, monthsOpen = false, tasksOpen = false, catsOpen = false, planOpen = false, fromOpen = false, mvOpen = false;
+document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="fromAcc") fromOpen = e.target.open; else if(e.target.id==="mvAcc") mvOpen = e.target.open; else if(e.target.id==="planAcc") planOpen = e.target.open; else if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
 
 function viewSonhos(){
   const st = status(), c = st.c;
   const monthOpts = sel => `<option value="">${t("goal_by_none")}</option>` + Array.from({length:NM()},(_,i)=>`<option value="${i}" ${i===sel?"selected":""}>${monthLong(i)}</option>`).join("");
+  const split = dreamSplit(st.now), pending = split.filter(d=>!d.bought).length;
   const items = S.goals.map((g,k)=>{
     if(k===editGoal) return `<div class="goal editing"><form class="addgoal" id="geditForm">
       <input type="text" id="geName" value="${esc(g.name)}" maxlength="60" required aria-label="${esc(t("dream_aria"))}">
@@ -1210,34 +1238,37 @@ function viewSonhos(){
       <select id="geBy" aria-label="${esc(t("goal_by_aria"))}">${monthOpts(g.by)}</select>
       <button class="btn coral" type="submit">${t("ge_save")}</button><button class="btn ghost" type="button" data-act="canceledit">${t("ge_cancel")}</button>
     </form></div>`;
-    const bought = boughtGoal(g.id);
-    const reach = c.rows.find(r=>r.bal>=g.price);
-    const pct = bought ? 100 : Math.min(100, st.now/g.price*100);
+    const d0 = split[k], bought = d0.bought;
+    const reach = c.rows.find(r=>r.i > st.last && r.bal >= d0.need-0.004);
+    const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
+    const canUp = !bought && split.slice(0,k).some(d=>!d.bought);
     const when = bought ? `<span class="tag ok">${t("bought_tag")}</span> ${t("bought_txt")}` :
-      st.now>=g.price ? t("dream_have") :
-      reach ? t("dream_reach", monthLong(reach.i), money(g.price-st.now)) : t("dream_no", money(g.price-c.final));
+      d0.ready ? t("dream_have") :
+      reach ? t("dream_reach", monthLong(reach.i), money(g.price-d0.have)) : t("dream_no", money(d0.need-c.final));
     let dl = "";
     if(!bought && g.by!=null && c.rows[g.by]){
       const nx = Math.min(NM(), st.last+1), proj = c.rows[g.by].bal, lab = monthLong(g.by);
-      if(st.now>=g.price || proj>=g.price) dl = t("goal_ok", lab);
+      if(d0.ready || proj>=d0.need) dl = t("goal_ok", lab);
       else if(g.by < nx) dl = t("goal_past", lab);
       else {
-        const short = g.price - proj, extra = short/(g.by-nx+1);
+        const short = d0.need - proj, extra = short/(g.by-nx+1);
         dl = (Math.min(S.save,S.mesada) + extra > S.mesada + 0.005) ? t("goal_imp", lab, money(short)) : t("goal_short", lab, money(short), money(extra));
       }
       dl = `<div class="when" style="margin-top:2px"><b>${dl}</b></div>`;
     }
     return `<div class="goal"><div><h4>${esc(g.name)}</h4><div class="when">${when}</div>${dl}</div>
-      <div class="price">${money(g.price)}<br><button class="x" data-act="editgoal" data-k="${k}">${t("ge_edit")}</button><button class="x" data-act="delgoal" data-k="${k}">${t("remove")}</button></div>
+      <div class="price">${money(g.price)}</div>
       <div class="gprog">
-        <div class="gp-top"><span>${bought ? t("gp_done") : t("gp_have", money(Math.min(st.now, g.price)), money(g.price))}</span><b>${Math.floor(pct)}%</b></div>
+        <div class="gp-top"><span>${bought ? t("gp_done") : t("gp_have", money(d0.have), money(g.price))}</span><b>${Math.floor(pct)}%</b></div>
         <div class="bar big ${pct>=100?"":"coral"}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pct)}" aria-label="${esc(g.name)}"><i style="width:${pct}%"></i></div>
-        <div class="gp-left">${bought ? "" : st.now>=g.price ? t("gp_ready") : t("gp_left", money(g.price-st.now))}</div>
-      </div></div>`;
+        <div class="gp-left">${bought ? "" : d0.ready ? t("gp_ready") : t("gp_left", money(g.price-d0.have))}</div>
+      </div>
+      <div class="gacts">${canUp ? `<button class="x" data-act="goalup" data-k="${k}">↑ ${t("ge_up")}</button>` : ""}<button class="x" data-act="editgoal" data-k="${k}">${t("ge_edit")}</button><button class="x" data-act="delgoal" data-k="${k}">${t("remove")}</button></div></div>`;
   }).join("");
   return `
   <div class="sectionhead"><div><h2>${t("dreams_h")}</h2><p>${t("dreams_p")}</p></div></div>
   <div class="card">
+    ${pending>1 ? `<p class="sub">${t("dream_order")}</p>` : ""}
     ${items || `<div class="empty">${t("dream_empty")}</div>`}
     <form class="addgoal" id="goalForm">
       <input type="text" id="gName" placeholder="${esc(t("dream_name_ph"))}" maxlength="60" required aria-label="${esc(t("dream_aria"))}">
@@ -1312,11 +1343,11 @@ function viewAprender(){
   <div class="learn">
     <div class="card"><h3><span class="ico" style="background:var(--teal)">1</span>${t("l1_h")}</h3>
       <p class="sub">${t("l1_p", money(S.mesada), money(Math.min(S.save,S.mesada)))}</p></div>
-    <div class="card"><h3><span class="ico" style="background:var(--gold)">2</span>${t("l2_h")}</h3>
+    <div class="card"><h3><span class="ico" style="background:var(--gold);color:var(--ink)">2</span>${t("l2_h")}</h3>
       <p class="sub">${t("l2_p", dec(S.bonusPct), money(S.bonusCap), money(c.tot.bonus))}</p></div>
-    <div class="card"><h3><span class="ico" style="background:var(--coral)">3</span>${t("l3_h")}</h3>
+    <div class="card"><h3><span class="ico" style="background:var(--coral-ink)">3</span>${t("l3_h")}</h3>
       <p class="sub">${t("l3_p", dec(S.tae), money(c.tot.interest))}</p></div>
-    <div class="card"><h3><span class="ico" style="background:#6B7775">4</span>${t("l4_h")}</h3>
+    <div class="card"><h3><span class="ico" style="background:var(--muted)">4</span>${t("l4_h")}</h3>
       <p class="sub">${t("l4_p")}</p></div>
   </div>
   <div class="card stack"><h3>${t("ct_h")}</h3><p class="sub">${t("ct_p")}</p>
@@ -1592,7 +1623,7 @@ function viewFamilia(){
     let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
     const now = vaultNow(rec, cc);
     const bought = id => (rec.expenses||[]).some(e=>e.goal===id);
-    const goal = (rec.goals||[]).filter(g=>!bought(g.id)).sort((a,b)=>a.price-b.price)[0];
+    const goal = (rec.goals||[]).filter(g=>!bought(g.id))[0];
     return {i, rec, cc, now, doneN:cc.rows.filter(r=>r.done).length, goal, color: colF || rec.cFilha};
   });
   const sum = f => data.reduce((a,d)=>a+f(d),0);
@@ -1762,7 +1793,7 @@ function viewGastos(){
       <button class="btn coral" type="submit">${t("cat_create")}</button>
     </form>
     <button class="btn ghost small" type="button" data-act="closecats" style="margin-top:14px">${t("cat_close")}</button>`;
-  const msg = logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
+  const msg = row.spent<=0.004 ? t("sp_allsave") : logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
   const list = mine.map(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; return `<div class="goal"><div><h4>${e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))}</h4><div class="when">${catName(catOf(e))}${gl ? " · " + t("wd_for_dream", esc(gl.name)) : ""}</div></div>
       <div class="price">${money(e.amount)}<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button></div></div>`; }).join("");
   return `
@@ -1773,9 +1804,9 @@ function viewGastos(){
     <div class="card"><h3>${t("wd_cost_h")}</h3><p class="sub">${costTxt}</p></div>
   </div>
   <div class="pillrow" style="margin-top:16px">
-    <div class="pill coral"><b>${money(row.spent)}</b><span>${t("sp_plan")}</span></div>
+    ${row.spent>0.004 ? `<div class="pill coral"><b>${money(row.spent)}</b><span>${t("sp_plan")}</span></div>` : ""}
     <div class="pill gold"><b>${money(logged)}</b><span>${t("sp_logged")}</span></div>
-    <div class="pill ${left<-0.005?"grey":"teal"}"><b>${money(Math.max(0,left))}</b><span>${t("sp_left")}</span></div>
+    ${row.spent>0.004 ? `<div class="pill ${left<-0.005?"grey":"teal"}"><b>${money(Math.max(0,left))}</b><span>${t("sp_left")}</span></div>` : ""}
   </div>
   ${msg?`<div class="note stack">${msg}</div>`:""}
   <div class="card stack"><h3>${t("sp_list", monthLong(m))}</h3>
@@ -1845,7 +1876,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.46";
+const APP_VERSION = "2026-12-07.47";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2252,6 +2283,8 @@ document.addEventListener("click", e=>{
   else if(a==="delex"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
   else if(a==="editgoal"){ editGoal = +el.dataset.k; render(); const f = document.getElementById("geName"); if(f) f.focus(); }
   else if(a==="canceledit"){ editGoal = null; render(); }
+  else if(a==="goalup"){ const k = +el.dataset.k; let j = k-1; while(j>=0 && boughtGoal(S.goals[j].id)) j--;
+    if(j>=0){ editGoal = null; [S.goals[j], S.goals[k]] = [S.goals[k], S.goals[j]]; save(); render(); } }
   else if(a==="delgoal"){ editGoal = null; withUndo(t("rm_done"), ()=>{ S.goals.splice(+el.dataset.k,1); }); }
   else if(a==="theme"){
     if(!isPai()) return;
