@@ -91,7 +91,7 @@ main{padding:24px 0 60px}
 .dst.c1{--dc:#7B5CD6} .dst.c2{--dc:#3E9B6B}
 .dst-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
 .dst-ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--dc);background:color-mix(in srgb,var(--dc) 14%,#fff);font-size:1.2rem}
-.dst-name{flex:1;min-width:0} .dst-name h4{margin:0;overflow-wrap:anywhere} .dst-name span{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.dst-name{flex:1;min-width:0} .dst-name h4{margin:0;overflow-wrap:anywhere} .dst-name span{display:block;font-size:.82rem;color:var(--muted);white-space:nowrap} .dst-prio{display:block;font-size:.82rem}
 .dst-tag{flex:none;border-radius:99px;padding:3px 10px;font-size:.76rem;font-weight:800}
 .dst-tag.ok{background:#E3F3E6;color:#23753A} .dst-tag.warn{background:#FDEBD8;color:#A3540C}
 .dst .bar.big i{background:var(--dc)}
@@ -414,6 +414,7 @@ const D = {
  goal_line:["Meta dos sonhos: {0}","Dreams goal: {0}","Meta de los sueños: {0}"],
  goal_hit:["Todos os seus sonhos juntos custam {0}. Neste ritmo, você chega lá em {1}.","All your dreams together cost {0}. At this pace you get there in {1}.","Todos tus sueños juntos cuestan {0}. A este ritmo, llegas en {1}."],
  goal_miss:["Todos os seus sonhos juntos custam {0}. No fim do plano ainda faltam {1}.","All your dreams together cost {0}. At the end of the plan you still need {1}.","Todos tus sueños juntos cuestan {0}. Al final del plan aún faltan {1}."],
+ ds_prio:["{0}ª prioridade","Priority {0}","Prioridad {0}"],
  ds_h:["Estado dos sonhos","Dream progress","Estado de los sueños"],
  ds_done:["Conquistado","Achieved","Conseguido"], ds_ready:["Já dá!","Ready!","¡Ya alcanza!"], ds_good:["Vai bem","On track","Vas bien"], ds_tight:["Vai justo","Tight","Vas justo"],
  ds_pace:["Neste ritmo: <b>{0}</b>","At this pace: <b>{0}</b>","A este ritmo: <b>{0}</b>"],
@@ -1125,7 +1126,7 @@ function dreamStatus(st){
     }
     return `<div class="dst c${k%3}">
       <div class="dst-top"><span class="dst-ic" aria-hidden="true">★</span>
-        <div class="dst-name"><h4>${esc(g.name)}</h4><span>${money(d0.have)} / ${money(g.price)}</span></div>
+        <div class="dst-name"><h4>${esc(g.name)}</h4>${bought ? "" : `<b class="dst-prio">${t("ds_prio", split.slice(0,k).filter(x=>!x.bought).length + 1)}</b>`}<span>${money(d0.have)} / ${money(g.price)}</span></div>
         <span class="dst-tag ${tag[0]}">${tag[1]}</span></div>
       <div class="bar big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pct)}" aria-label="${esc(g.name)}"><i style="width:${pct}%"></i></div>
       ${when ? `<p class="dst-when">${when}</p>` : ""}</div>`;
@@ -1952,7 +1953,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.60";
+const APP_VERSION = "2026-12-07.61";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
