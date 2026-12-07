@@ -416,6 +416,7 @@ const D = {
  sim_p:["Mexa nas barras e veja o que acontece ao fim de 12 meses. Não altera o plano.","Move the sliders and see what happens after 12 months. It doesn't change the plan.","Mueve las barras y mira qué pasa al cabo de 12 meses. No cambia el plan."],
  sim_gift_label:["Presente que ganho:","A gift I get:","Un regalo que recibo:"], sim_gift_in:["Recebido em {0}","Received in {0}","Recibido en {0}"],
  sim_task_label:["Ganho com tarefas por mês:","Chore earnings per month:","Gano con tareas al mes:"],
+ sim_more_x:["Já inclui o presente e as tarefas simulados acima.","Includes the gift and chores simulated above.","Incluye el regalo y las tareas simulados arriba."],
  sim_extra:["A mais com presente e tarefas","Extra from gift and chores","De más con regalo y tareas"], sim_grow:["Rendimento sobre eles","Growth on them","Rendimiento sobre ellos"],
  sim_label:["Eu poupo por mês:","I save per month:","Ahorro al mes:"],
  sim_bal:["Saldo em 12 meses","Balance in 12 months","Saldo en 12 meses"], sim_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
@@ -1209,9 +1210,6 @@ function viewSimulador(){
   if(sim==null) sim = S.save;
   const max = Math.max(S.mesada, 1);
   sim = Math.min(sim, max);
-  const steps = []; for(let v=0; v<max; v+=10) steps.push(v); steps.push(max);
-  const results = steps.map(v=>({v, f:calc(S,v).final}));
-  const top = Math.max(...results.map(r=>r.f), 1);
   return `
   <div class="sectionhead"><div><h2>${t("sim_h")}</h2><p>${t("sim_p")}</p></div></div>
   <div class="card">
@@ -1230,17 +1228,26 @@ function viewSimulador(){
     </div>
     <div class="simout" id="simOut">${simOut()}</div>
   </div>
-  <div class="card stack"><h3>${t("sim_more_h")}</h3><p class="sub">${t("sim_more_p")}</p>
-    ${results.map(r=>`<div class="hbar"><span>${money0(r.v)}</span><div class="bar"><i style="width:${r.f/top*100}%"></i></div><b>${money(r.f)}</b></div>`).join("")}
+  <div class="card stack"><h3>${t("sim_more_h")}</h3><div id="simMore">${simMore()}</div>
   </div>`;
 }
 /* simulação: um presente no mês escolhido e um ganho com tarefas repetido todos os meses */
 let simX = {gift:0, i:null, task:0};
 const simGiftMonth = () => Math.max(0, Math.min(NM()-1, simX.i ?? currentIdx()));
+/* o que as barras de cima acrescentam: o presente no mês escolhido e as tarefas de todos os meses */
+const simExtra = () => (simX.gift>0 ? [{i:simGiftMonth(), amount:simX.gift, vault:true}] : [])
+  .concat(simX.task>0 ? Array.from({length:NM()},(_,i)=>({i, amount:simX.task, vault:true})) : []);
+function simMore(){
+  const extra = simExtra(), max = Math.max(S.mesada, 1);
+  const steps = []; for(let v=0; v<max; v+=10) steps.push(v); steps.push(max);
+  const results = steps.map(v=>({v, f:calc(S,v,extra).final}));
+  const top = Math.max(...results.map(r=>r.f), 1);
+  return `<p class="sub">${t("sim_more_p")}${extra.length ? " " + t("sim_more_x") : ""}</p>
+    ${results.map(r=>`<div class="hbar"><span>${money0(r.v)}</span><div class="bar"><i style="width:${r.f/top*100}%"></i></div><b>${money(r.f)}</b></div>`).join("")}`;
+}
 function simOut(){
   const v = sim==null ? S.save : sim;
-  const extra = (simX.gift>0 ? [{i:simGiftMonth(), amount:simX.gift, vault:true}] : [])
-    .concat(simX.task>0 ? Array.from({length:NM()},(_,i)=>({i, amount:simX.task, vault:true})) : []);
+  const extra = simExtra();
   const a = calc(S, v, extra), plain = calc(S, v), lost = calc(S, S.mesada, extra).final - a.final;
   const more = a.final - plain.final, put = extra.reduce((x,g)=>x+g.amount,0);
   return `<div class="pill teal"><b>${money(a.final)}</b><span>${t("sim_bal")}</span></div>
@@ -1785,7 +1792,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.32";
+const APP_VERSION = "2026-12-07.33";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2041,7 +2048,7 @@ function render(){
 }
 
 function bind(){
-  const simRefresh = () => { document.getElementById("simOut").innerHTML = simOut(); };
+  const simRefresh = () => { document.getElementById("simOut").innerHTML = simOut(); document.getElementById("simMore").innerHTML = simMore(); };
   [["simR","simV",v=>{ sim = v; }], ["simG","simGV",v=>{ simX.gift = v; }], ["simT","simTV",v=>{ simX.task = v; }]].forEach(([id,out,set])=>{
     const el = document.getElementById(id);
     if(el) el.addEventListener("input", ()=>{ const v = +el.value; set(v); document.getElementById(out).textContent = money(v); simRefresh(); });
