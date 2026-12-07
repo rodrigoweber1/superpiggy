@@ -134,6 +134,8 @@ dialog.ask{border:0;border-radius:20px;padding:22px;width:min(420px,calc(100vw -
 dialog.ask::backdrop{background:#1B2B2A80}
 dialog.ask form{display:grid;gap:10px} dialog.ask h3,dialog.ask p{margin:0} dialog.ask p{margin-bottom:6px}
 dialog.ask .x{justify-self:center;padding:8px 12px}
+.appver{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 12px;padding:18px 16px 8px;font-size:.78rem;color:var(--muted)}
+.appver button{background:none;border:0;padding:8px 4px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 button.btn.coral{background:var(--coral-ink)} button.btn.ghost{background:var(--teal-soft);color:var(--teal)}
 button.btn.small{padding:6px 12px;font-size:.84rem}
 button.btn:hover,label.btn:hover{filter:brightness(1.07)}
@@ -364,7 +366,7 @@ input[type=range]{width:100%;accent-color:var(--coral-ink);height:28px}
     <button type="button" id="btnSet" class="setbtn noprint" data-tab="ajustes"></button>
   </div>
 </header>
-<main><div class="wrap" id="view"></div></main>
+<main><div class="wrap" id="view"></div><footer class="appver noprint" id="appver"></footer></main>
 <div class="cover" id="cover" role="dialog" aria-modal="true" aria-label="SuperPiggy" hidden></div>
 <div class="updbar" id="updbar" role="status" hidden></div>
 <nav class="tabbar" id="tabbar"></nav>
@@ -1924,7 +1926,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.53";
+const APP_VERSION = "2026-12-07.54";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2178,6 +2180,7 @@ function render(){
     ? `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_bad_h")}</b><p style="margin:6px 0 12px">${t("di_bad_p")}</p><div class="row"><button class="btn" data-act="restorefile">${t("di_restore")}</button><button class="btn ghost" data-act="dismississue">${t("di_fresh")}</button></div></div>`
     : `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_none_h")}</b><p style="margin:6px 0 12px">${t("di_none_p")}</p><div class="row"><button class="btn ghost" data-act="dismississue">${t("di_ok")}</button></div></div>`;
   document.getElementById("view").innerHTML = issue + (noKid() && tab!=="ajustes" ? viewNoKid() : {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,gastos:viewGastos,proj:viewProj,familia:viewFamilia,aprender:viewAprender,ajustes:viewAjustes}[tab]());
+  document.getElementById("appver").innerHTML = `<span>SuperPiggy · ${t("upd_ver", APP_VERSION)}</span><button type="button" data-act="checkupd">${t("upd_check")}</button>`;
   document.title = noKid() ? "SuperPiggy" : t("title");
   bind();
   if(!noKid()) checkBadges();
