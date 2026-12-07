@@ -391,6 +391,7 @@ const D = {
  greet_dad_p:["{0} de 12 meses confirmados. Cada mês confirmado faz o porquinho de {k} crescer.","{0} of 12 months confirmed. Every confirmed month makes {k}'s piggy grow.","{0} de 12 meses confirmados. Cada mes confirmado hace crecer el cerdito de {k}."],
  greet_kid_on:["Seu cofre está crescendo. Continue assim!","Your piggy bank is growing. Keep it up!","Tu hucha está creciendo. ¡Sigue así!"],
  greet_kid_off:["Quando o {d} confirmar o primeiro mês, seu porquinho começa a crescer.","When your {d} confirms the first month, your piggy starts to grow.","Cuando tu {d} confirme el primer mes, tu cerdito empezará a crecer."],
+ mp_last:["Último pagamento: {0}","Last payment: {0}","Último pago: {0}"], mp_late:["{0} ainda não foi pago","{0} has not been paid yet","{0} aún no se ha pagado"],
  mp_now:["Recebimento previsto em {0}","Expected to receive in {0}","Previsto recibir en {0}"], mp_first:["Primeiro recebimento previsto: {0}","First payment expected: {0}","Primer ingreso previsto: {0}"],
  mp_paid:["Já foi pago","Paid","Ya se pagó"], mp_open:["Ainda não foi pago","Not paid yet","Aún no se pagó"],
  ge_up:["priorizar","move up","priorizar"], dream_order:["O dinheiro do cofre vai primeiro para o sonho de cima. O que sobrar vai para o seguinte.","The money in the piggy bank goes to the top dream first. What is left goes to the next one.","El dinero de la hucha va primero al sueño de arriba. Lo que sobre pasa al siguiente."], ge_edit:["editar","edit","editar"], ge_save:["Salvar","Save","Guardar"], ge_cancel:["Cancelar","Cancel","Cancelar"], ge_done:["Sonho atualizado.","Dream updated.","Sueño actualizado."],
@@ -1164,11 +1165,14 @@ function viewInicio(){
   const nyCard = allDone ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>${t("ny_h")}</b><br>${isPai()?t("ny_p", money(c.final)):t("ny_kid")}</div>${isPai()?`<button class="btn" data-act="newyear">${t("ny_btn")}</button>`:""}</div>` : "";
   const stale = isPai() && doneN>0 && (!S.lastBackup || Date.now()-new Date(S.lastBackup) > 30*864e5);
   const bkCard = stale ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div>${t("bk_remind")}</div><button class="btn small" data-act="export">${t("bk_remind_btn")}</button></div>` : "";
-  /* recebimento do mês (ou o primeiro, se o plano ainda não começou) e se já foi pago */
-  const due = cur || (ci<0 ? c.rows[0] : null);
+  /* o último pagamento realizado; sem nenhum, o recebimento previsto. Se o mês atual ainda não foi pago, avisa */
+  const paid = c.rows.filter(r=>r.done).pop();
+  const due = paid || cur || (ci<0 ? c.rows[0] : null);
+  const late = paid && cur && !cur.done && cur.i > paid.i;
   const monthPay = !due ? "" : `<div class="mpay">
-        <span class="mp-label">${t(cur ? "mp_now" : "mp_first", monthLong(due.i))}</span>
+        <span class="mp-label">${t(paid ? "mp_last" : cur ? "mp_now" : "mp_first", monthLong(due.i))}</span>
         <div class="mp-row"><b>${money(due.received)}</b><span class="tag ${due.done?"ok":"due"}">${due.done ? "✓ "+t("mp_paid") : t("mp_open")}</span></div>
+        ${late ? `<span class="mp-label" style="margin-top:6px">${t("mp_late", monthLong(cur.i))}</span>` : ""}
       </div>`;
   return `${bkCard}${nyCard}
   <div class="hero">
@@ -1953,7 +1957,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.61";
+const APP_VERSION = "2026-12-07.62";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
