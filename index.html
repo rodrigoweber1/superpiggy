@@ -1071,18 +1071,13 @@ function chart(c){
     <text x="${L+6}" y="${y(goal)-7}" font-size="${fv}" font-weight="800" ${halo} fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
     ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text x="${x(hit+1)}" y="${y(goal)+28}" text-anchor="middle" font-size="${fa}" font-weight="800" ${halo} fill="#7B5CD6">${monthShort(hit)}</text>`}`;
   const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthLong(hit)) : t("goal_miss", money(goal), money(goal-end.bal))}</p>`;
-  /* tudo o que entra além das Coins do pai (bônus, juros, presentes e tarefas): só o número, dentro da faixa amarela */
-  const free = c.tot.bonus + c.tot.interest + c.rows.reduce((a,r)=>a+r.giftV,0);
-  /* escolhe, da direita para a esquerda, um ponto da faixa que não caia sobre a linha da meta nem seu rótulo */
-  const midY = k => (y(pts[k].bal)+y(pts[k].dcum))/2;
-  const livre = k => !showGoal || midY(k) < y(goal)-fv*2.2 || midY(k) > y(goal)+fv*1.2;
-  let fk = Math.max(1, Math.round(n*.84));
-  for(let k=fk; k>=Math.round(n*.4); k--){ if(livre(k)){ fk = k; break; } }
-  const freeSvg = free<=0.004 ? "" : `<text class="free-tag" x="${x(fk)}" y="${midY(fk) + fv*.35}" text-anchor="middle" font-size="${fv}" font-weight="800" paint-order="stroke" stroke="#FBF0D8" stroke-width="4" stroke-linejoin="round" fill="#6E4A06">${money(free)}</text>`;
   /* o valor da linha tracejada fica inteiro abaixo dela: mede a altura da linha onde o texto começa */
   const lk = Math.max(0, n * (x(n) - 6 - (m?70:62) - L) / (W-L-R)), lf = Math.floor(lk);
   const lv = pts[lf].dcum + (pts[Math.min(n, lf+1)].dcum - pts[lf].dcum) * (lk-lf);
   const cumY = Math.min(H-B-4, Math.max(y(lv), y(end.dcum)) + fv);
+  /* tudo o que entra além das Coins do pai (bônus, juros, presentes e tarefas): sempre no fim, entre os outros dois valores */
+  const free = c.tot.bonus + c.tot.interest + c.rows.reduce((a,r)=>a+r.giftV,0);
+  const freeSvg = free<=0.004 ? "" : `<text class="free-tag" x="${x(n)-6}" y="${(y(end.bal)-10 + cumY)/2}" text-anchor="end" font-size="${fv}" font-weight="800" paint-order="stroke" stroke="#FBF0D8" stroke-width="4" stroke-linejoin="round" fill="#6E4A06">${money(free)}</text>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
@@ -1951,7 +1946,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.64";
+const APP_VERSION = "2026-12-07.65";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
