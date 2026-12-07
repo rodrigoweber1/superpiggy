@@ -438,7 +438,7 @@ const D = {
  th_int:["Juros","Interest","Intereses"], th_bonus:["Bônus","Bonus","Bono"], th_wd:["Saiu do cofre","Left the piggy bank","Salió de la hucha"], th_bal:["Saldo","Balance","Saldo"], total:["Total","Total","Total"],
  aria_allow:["Coins de {0}","Allowance for {0}","Paga de {0}"], aria_saved:["Poupado em {0}","Saved in {0}","Ahorrado en {0}"],
  confirm:["Confirmar","Confirm","Confirmar"], unconfirm:["Desfazer","Undo","Deshacer"], toast_unconfirmed:["{0}: confirmação desfeita","{0}: confirmation undone","{0}: confirmación deshecha"],
- months_note:["O bônus do pai e os juros do banco são calculados no fim de cada mês, sobre o que ficou depois dos gastos, e rendem a partir do mês seguinte. Enquanto o mês não acaba, aparecem com ≈ porque são só uma previsão.","Dad's bonus and bank interest are worked out at the end of each month, on what is left after spending, and start earning the following month. Until the month ends they show with ≈ because they are only a forecast.","El bono del padre y los intereses se calculan al final de cada mes, sobre lo que queda después de los gastos, y generan a partir del mes siguiente. Mientras el mes no termina, aparecen con ≈ porque son solo una previsión."],
+ months_note:["O bônus do pai e os juros do banco são calculados no fim de cada mês, sobre o que ficou depois dos gastos. O mês termina quando o calendário vira, quando o mês seguinte é confirmado ou quando todos os meses estão confirmados. Antes disso, aparecem com ≈ porque são só uma previsão.","Dad's bonus and bank interest are worked out at the end of each month, on what is left after spending. A month ends when the calendar turns, when the next month is confirmed or when every month is confirmed. Until then they show with ≈ because they are only a forecast.","El bono del padre y los intereses se calculan al final de cada mes, sobre lo que queda después de los gastos. El mes termina cuando cambia el calendario, cuando se confirma el mes siguiente o cuando todos los meses están confirmados. Antes aparecen con ≈ porque son solo una previsión."],
  from_pend:["No fim do mês entram: bônus de {0} e juros de {1} (valores previstos).","At month-end: {0} bonus and {1} interest (forecast).","A fin de mes entran: bono de {0} e intereses de {1} (previstos)."],
  scope_h:["Este mês já foi pago","This month is already paid","Este mes ya está pagado"],
  scope_p:["Pagamento confirmado em {0}. A mudança de bônus ou juros vale também para esse mês? O valor pago não muda.","Payment confirmed for {0}. Should the bonus or interest change apply to it too? The amount paid stays the same.","Pago confirmado en {0}. ¿El cambio de bono o intereses vale también para ese mes? El importe pagado no cambia."],
@@ -831,14 +831,20 @@ const monthShort = i => cap(monthDate(i).toLocaleDateString(loc(),{month:"short"
 function idxOf(start){ const [y,m] = start.split("-").map(Number); const d=new Date(); return (d.getFullYear()-y)*12 + d.getMonth()-(m-1); }
 function currentIdx(){ return idxOf(S.start); }
 /* cofre agora = saldo dos meses confirmados + presentes que já chegaram − gastos já anotados (até o mês atual) */
+/* mês em andamento (bônus e juros ainda por entrar): só o último confirmado, se o calendário não virou.
+   Um mês termina quando o calendário vira, quando um mês seguinte é confirmado ou quando o plano todo está confirmado */
+function openMonth(rec, cc){
+  let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
+  return last >= 0 && last >= idxOf(rec.start) && !cc.rows.every(r=>r.done) ? last : -1;
+}
 function vaultNow(rec, cc){
   let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
   const nx = last + 1;
   const N = spanOf(rec);
   let now = nx < N ? (nx > 0 ? cc.rows[nx-1].bal : rec.initial) : cc.rows[last].bal;
   /* bônus e juros do mês só entram quando o mês acaba */
-  const ci = idxOf(rec.start);
-  now -= cc.rows.reduce((a,r)=> r.i<=last && r.i>=ci ? a + r.interest + r.bonus : a, 0);
+  const om = openMonth(rec, cc);
+  if(om >= 0) now -= cc.rows[om].interest + cc.rows[om].bonus;
   now = Math.max(0, now);
   if(nx < N){
     const cur = Math.max(nx, Math.min(N-1, idxOf(rec.start)));
@@ -923,8 +929,8 @@ function status(){
   const now = vaultNow(S, c), noExp = vaultNow(S, calc({...S, expenses:[]}));
   const curK = Math.max(nx, Math.min(NM()-1, currentIdx()));
   const spentOut = c.rows.filter(r=>r.i<=curK).reduce((a,r)=>a+r.withdrawn,0), lostGain = Math.max(0, noExp - now - spentOut);
-  const ci = currentIdx(), credited = c.rows.filter(r=>r.i<=last && r.i<ci);
-  const open = ci>=0 && ci<=last ? c.rows[ci] : null;
+  const om = openMonth(S, c), credited = c.rows.filter(r=>r.i<=last && r.i!==om);
+  const open = om >= 0 ? c.rows[om] : null;
   return {c, last, now, confirmed:now + spentOut, pending: open ? {bonus:open.bonus, interest:open.interest} : null, spentOut, lostGain,
     bonusSoFar: credited.reduce((a,r)=>a+r.bonus,0),
     interestSoFar: credited.reduce((a,r)=>a+r.interest,0),
@@ -1174,8 +1180,9 @@ function viewMeses(){
   const wdTxt = v => v>0 ? "−"+money(v) : "—";
   const cards = [];
   let lastDone = -1; c.rows.forEach(r=>{ if(r.done) lastDone = r.i; });
+  const om = openMonth(S, c);
   const rowsA = c.rows.map(r=>{
-    const closed = r.i < ci && r.i <= lastDone;
+    const closed = r.i <= lastDone && r.i !== om;
     const est = v => (!closed && v>0.004 ? "≈ " : "") + money(v);
     const rec = pai ? `<input type="number" step="0.01" min="0" value="${r.received || (r.done ? 0 : "")}" placeholder="0" inputmode="decimal" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthLong(r.i)))}">` : money(r.received);
     const cut = r.savedNet < r.saved - 0.004;
@@ -1931,7 +1938,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.56";
+const APP_VERSION = "2026-12-07.57";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
