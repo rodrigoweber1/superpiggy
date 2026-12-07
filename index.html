@@ -437,12 +437,12 @@ const D = {
  months_note:["O bônus do pai e os juros do banco são calculados no fim de cada mês, sobre o que ficou depois dos gastos, e rendem a partir do mês seguinte. Enquanto o mês não acaba, aparecem com ≈ porque são só uma previsão.","Dad's bonus and bank interest are worked out at the end of each month, on what is left after spending, and start earning the following month. Until the month ends they show with ≈ because they are only a forecast.","El bono del padre y los intereses se calculan al final de cada mes, sobre lo que queda después de los gastos, y generan a partir del mes siguiente. Mientras el mes no termina, aparecen con ≈ porque son solo una previsión."],
  from_pend:["No fim do mês entram: bônus de {0} e juros de {1} (valores previstos).","At month-end: {0} bonus and {1} interest (forecast).","A fin de mes entran: bono de {0} e intereses de {1} (previstos)."],
  scope_h:["Este mês já foi pago","This month is already paid","Este mes ya está pagado"],
- scope_p:["Pagamento confirmado em {0}. A mudança vale também para esse pagamento?","Payment confirmed for {0}. Should the change apply to it too?","Pago confirmado en {0}. ¿El cambio vale también para ese pago?"],
+ scope_p:["Pagamento confirmado em {0}. A mudança de bônus ou juros vale também para esse mês? O valor pago não muda.","Payment confirmed for {0}. Should the bonus or interest change apply to it too? The amount paid stays the same.","Pago confirmado en {0}. ¿El cambio de bono o intereses vale también para ese mes? El importe pagado no cambia."],
  scope_paid:["Valer também para {0}","Apply to {0} too","Valer también para {0}"],
  scope_next:["Só a partir do próximo","Only from the next one","Solo desde el próximo"],
  scope_cancel:["Cancelar","Cancel","Cancelar"],
  toast_confirmed:["{0} confirmado","{0} confirmed","{0} confirmado"],
- confirm_reset:["Restaurar as Coins e a poupança de todos os meses para o valor do plano? As confirmações são mantidas.","Restore allowance and savings for all months to the plan values? Confirmations are kept.","¿Restaurar la paga y el ahorro de todos los meses a los valores del plan? Las confirmaciones se mantienen."],
+ confirm_reset:["Voltar os meses ainda não confirmados à sugestão dos Ajustes? Meses já pagos não mudam.","Set months not yet confirmed back to the suggestion in Settings? Paid months stay as they are.","¿Volver los meses sin confirmar a la sugerencia de los Ajustes? Los meses pagados no cambian."],
  dreams_h:["Os sonhos de {k}","{k}'s dreams","Los sueños de {k}"],
  dreams_p:["Escolher um objetivo dá sentido a cada euro poupado.","Choosing a goal gives meaning to every euro saved.","Elegir un objetivo da sentido a cada euro ahorrado."],
  bought_tag:["Comprado","Bought","Comprado"], bought_txt:["Sonho realizado com o dinheiro do cofre!","Dream fulfilled with the piggy bank money!","¡Sueño cumplido con el dinero de la hucha!"],
@@ -508,7 +508,7 @@ const D = {
  f_allow:["Coins mensais (€)","Monthly allowance (€)","Paga mensual (€)"], f_save:["Valor poupado por mês (€)","Amount saved per month (€)","Ahorro por mes (€)"],
  f_save_h:["Usado nas previsões. Ao confirmar um mês, o pagamento inteiro entra no cofre.","Used for forecasts. When a month is confirmed, the whole payment goes into the piggy bank.","Se usa en las previsiones. Al confirmar un mes, el pago entero entra en la hucha."],
  f_bpct:["Bônus do pai (%)","Dad's bonus (%)","Bono del padre (%)"], f_bcap:["Teto do bônus por mês (€)","Bonus cap per month (€)","Tope del bono por mes (€)"],
- f_base:["Base do bônus","Bonus base","Base del bono"], f_base_h:["Calculado no fim do mês. Poupança do mês = pagamento do mês menos os gastos do mês.","Worked out at month-end. Savings of the month = this month's payment minus this month's spending.","Se calcula a fin de mes. Ahorro del mes = pago del mes menos los gastos del mes."],
+ f_base:["Base do bônus","Bonus base","Base del bono"], f_base_h:["Calculado no fim do mês. Poupança do mês = pagamento, presentes e tarefas do mês, menos os gastos do mês.","Worked out at month-end. Savings of the month = this month's payment, gifts and chores, minus this month's spending.","Se calcula a fin de mes. Ahorro del mes = pago, regalos y tareas del mes, menos los gastos del mes."],
  base_acc:["Saldo acumulado","Accumulated balance","Saldo acumulado"], base_month:["Poupança do mês","Savings of the month","Ahorro del mes"],
  f_tae:["Taxa da conta remunerada (% ao ano)","Savings account rate (% per year)","Tasa de la cuenta remunerada (% anual)"],
  f_tae_h:["Juros que o banco paga por ano sobre o que está no cofre.","Interest the bank pays per year on what is in the piggy bank.","Intereses que el banco paga al año sobre lo que hay en la hucha."],
@@ -598,9 +598,9 @@ const D = {
  gf_vault:["Guardar no cofre","Put in the piggy bank","Guardar en la hucha"], gf_add:["Adicionar","Add","Añadir"], gf_added:["Presente adicionado","Gift added","Regalo añadido"],
  gf_default:["Presente","Gift","Regalo"], gf_spend:["para gastar","to spend","para gastar"], gf_in_vault:["guardado no cofre","in the piggy bank","en la hucha"],
  gf_none:["Nenhum presente registrado ainda.","No gifts recorded yet.","Aún no hay regalos."], gf_month_aria:["Mês do presente","Gift month","Mes del regalo"],
- f_bgifts:["Bônus do pai sobre presentes","Dad's bonus on gifts","Bono del padre sobre regalos"],
+ f_bgifts:["Bônus do pai sobre presentes e tarefas","Dad's bonus on gifts and chores","Bono del padre sobre regalos y tareas"],
  bg_yes:["Sim, como no resto do cofre","Yes, like the rest of the piggy bank","Sí, como el resto de la hucha"], bg_no:["Não, só sobre as Coins poupadas","No, only on saved allowance","No, solo sobre la paga ahorrada"],
- f_bgifts_h:["Escolha se os presentes guardados no cofre aumentam o bônus mensal.","Choose whether gifts kept in the piggy bank increase the monthly bonus.","Elige si los regalos guardados en la hucha aumentan el bono mensual."],
+ f_bgifts_h:["Escolha se os presentes e as tarefas pagas aumentam o bônus mensal.","Choose whether gifts and paid chores increase the monthly bonus.","Elige si los regalos y las tareas pagadas aumentan el bono mensual."],
  fd_h:["Pasta no computador","Folder on this computer","Carpeta en este ordenador"],
  fd_p:["Escolha uma pasta (por exemplo, dentro do OneDrive ou Google Drive) e o app grava nela um arquivo de backup a cada alteração.","Pick a folder (for example inside OneDrive or Google Drive) and the app writes a backup file to it after every change.","Elige una carpeta (por ejemplo, dentro de OneDrive o Google Drive) y la app guarda en ella un archivo de copia tras cada cambio."],
  fd_pick:["Escolher pasta","Choose folder","Elegir carpeta"], fd_change:["Trocar pasta","Change folder","Cambiar carpeta"], fd_stop:["Parar","Stop","Detener"], fd_allow:["Permitir acesso","Allow access","Permitir acceso"],
@@ -617,6 +617,9 @@ const D = {
  mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_count:["{0} lançamento(s)","{0} entries","{0} movimientos"], mv_p:["Depósitos confirmados pelo pai, tarefas, presentes e gastos, mês a mês. No cofre agora é o que entrou menos os gastos.","Deposits confirmed by dad, chores, gifts and spending, month by month. What is in the piggy bank now is what went in minus spending.","Depósitos confirmados por el padre, tareas, regalos y gastos, mes a mes. Lo que hay en la hucha es lo que entró menos los gastos."],
  mv_none:["Nenhum movimento ainda. Os depósitos aparecem aqui quando o pai confirma o mês.","No movements yet. Deposits show up here when dad confirms the month.","Aún no hay movimientos. Los depósitos aparecen aquí cuando el padre confirma el mes."],
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
+ need_value:["Escreva o valor recebido antes de confirmar.","Enter the amount received before confirming.","Escribe el importe recibido antes de confirmar."],
+ coins_edit_h:["O valor sugerido vem dos Ajustes. Você pode mudar antes ou depois de confirmar; meses já pagos ficam em «Todos os meses».","The suggested amount comes from Settings. You can change it before or after confirming; paid months are under “All months”.","El importe sugerido viene de los Ajustes. Puedes cambiarlo antes o después de confirmar; los meses pagados están en «Todos los meses»."],
+ f_allow_h:["É uma sugestão: o valor de cada mês é confirmado na aba Coins.","A suggestion: each month's amount is confirmed in the Coins tab.","Es una sugerencia: el importe de cada mes se confirma en la pestaña Coins."],
  toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
  bal_lost:["Gastar do cofre também reduz os juros e o bônus: {0} a menos que esse dinheiro deixou de render.","Spending from the piggy bank also lowers interest and bonus: {0} less that money no longer earns.","Gastar de la hucha también reduce los intereses y el bono: {0} menos que ese dinero ya no genera."],
  bal_prob:["Saldo provável","Expected balance","Saldo probable"], f_span:["Duração do plano","Plan length","Duración del plan"], f_span_h:["Quantos meses o plano cobre. Juros, bônus, gráfico e previsão passam a valer para todo o período.","How many months the plan covers. Interest, bonus, chart and forecast cover the whole period.","Cuántos meses cubre el plan. Intereses, bono, gráfico y previsión valen para todo el período."], span_opt:["{0} ano(s) · {1} meses","{0} year(s) · {1} months","{0} año(s) · {1} meses"], sv_plan:["plano {0}","plan {0}","plan {0}"], undo_btn:["Desfazer","Undo","Deshacer"], undone:["Desfeito","Undone","Deshecho"],
@@ -800,7 +803,7 @@ function calc(s, forceSaved, extra){
     const dep = savedNet + gv;
     const interest = (bal + dep) * r;
     gbal = (gbal + gv) * (1 + r);
-    const base0 = p.base==="month" ? Math.max(0, saved - over) : bal + dep + interest;
+    const base0 = p.base==="month" ? Math.max(0, saved + (p.bonusGifts===false ? 0 : gvAll) - over) : bal + dep + interest;
     const base = (p.bonusGifts===false && p.base!=="month") ? Math.max(0, base0 - gbal) : base0;
     const bonus = Math.min(p.bonusCap, p.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
@@ -1160,7 +1163,7 @@ function viewMeses(){
   const rowsA = c.rows.map(r=>{
     const closed = r.i < ci && r.i <= lastDone;
     const est = v => (!closed && v>0.004 ? "≈ " : "") + money(v);
-    const rec = pai ? `<input type="number" step="0.01" min="0" value="${r.received}" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthLong(r.i)))}">` : money(r.received);
+    const rec = pai ? `<input type="number" step="0.01" min="0" value="${r.received || (r.done ? 0 : "")}" placeholder="0" inputmode="decimal" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthLong(r.i)))}">` : money(r.received);
     const cut = r.savedNet < r.saved - 0.004;
     const sav = cut ? `<b>${money(r.savedNet)}</b><small class="svplan">${t("sv_plan", money(r.saved))}</small>` : pai && !r.done ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
     const st = r.done ? `<span class="tag ok">${t("deposited")}</span>${pai?` <button class="x" data-act="unconfirm" data-i="${r.i}">${t("unconfirm").toLowerCase()}</button>`:""}` :
@@ -1198,7 +1201,7 @@ function viewMeses(){
   const mvCard = `<details class="card stack acc" id="mvAcc" ${mvOpen?"open":""}><summary><span><h3>${t("mv_h")}</h3><small>${mv.length ? t("mv_count", mv.length) : t("mv_none")}</small></span><i aria-hidden="true"></i></summary><p class="sub">${t("mv_p")}</p>${mvList || `<div class="empty">${t("mv_none")}</div>`}</details>`;
   return `
   <div class="sectionhead"><div><h2>${t("months_h")}</h2><p>${pai?t("months_p_dad"):t("months_p_kid")}</p></div></div>
-  <div class="card"><h3>${t(fi < 0 ? "m_focus_done" : "m_focus")}</h3><div class="tablewrap only-desk"><table>${thead}<tbody>${rowsA[fi < 0 ? c.rows.length-1 : fi]}</tbody></table></div><div class="only-mob">${cards[fi < 0 ? c.rows.length-1 : fi]}</div></div>
+  <div class="card"><h3>${t(fi < 0 ? "m_focus_done" : "m_focus")}</h3><div class="tablewrap only-desk"><table>${thead}<tbody>${rowsA[fi < 0 ? c.rows.length-1 : fi]}</tbody></table></div><div class="only-mob">${cards[fi < 0 ? c.rows.length-1 : fi]}</div>${pai?`<p class="sub" style="margin:10px 0 0">${t("coins_edit_h")}</p>`:""}</div>
   <div class="pillrow">
     <div class="pill teal"><b>${money(stt.confirmed)}</b><span>${t("bal_conf")}</span></div>
     <div class="pill grey"><b>${stt.spentOut>0.004?"−"+money(stt.spentOut):money(0)}</b><span>${t("bal_spent")}</span></div>
@@ -1447,7 +1450,7 @@ function viewAjustes(){
     <div class="fields">
       ${f("filha",t("f_kid"),S.filha,'type="text" maxlength="40"')}
       <label class="f">${t("f_sex")}<select id="s_sex"><option value="f" ${S.sex!=="m"?"selected":""}>${t("sex_f")}</option><option value="m" ${S.sex==="m"?"selected":""}>${t("sex_m")}</option></select></label>
-      ${f("mesada",t("f_allow"),S.mesada,'type="number" step="0.01" min="0"')}
+      ${f("mesada",t("f_allow"),S.mesada,'type="number" step="0.01" min="0"',t("f_allow_h"))}
       ${f("save",t("f_save"),S.save,'type="number" step="0.01" min="0"',t("f_save_h"))}
       ${f("bonusPct",t("f_bpct"),S.bonusPct,'type="number" step="0.1" min="0" max="100"')}
       ${f("bonusCap",t("f_bcap"),S.bonusCap,'type="number" step="0.01" min="0"')}
@@ -1909,7 +1912,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.49";
+const APP_VERSION = "2026-12-07.50";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2220,8 +2223,8 @@ function bind(){
     const vals = Object.fromEntries([...sf.querySelectorAll("[id^=s_]")].map(el=>[el.id.slice(2), el.value]));
     const g = id => vals[id];
     const num = id => Math.max(0, parseFloat(g(id).replace(",",".")) || 0);
-    const next = {mesada:num("mesada"), bonusPct:Math.min(100, num("bonusPct")), bonusCap:num("bonusCap"), bonusGifts:g("bonusGifts") !== "no", base:g("base"), tae:num("tae")};
-    const changed = Object.keys(next).filter(k=>next[k] !== S[k]);
+    const next = {bonusPct:Math.min(100, num("bonusPct")), bonusCap:num("bonusCap"), bonusGifts:g("bonusGifts") !== "no", base:g("base"), tae:num("tae")};
+    const changed = RULE_KEYS.filter(k=>next[k] !== S[k]);
     /* meses já pagos que ainda não acabaram; os encerrados nunca mudam */
     const paid = Object.keys(S.months).filter(k=>S.months[k] && S.months[k].done && +k >= currentIdx()).map(Number).sort((x,y)=>x-y);
     const applySet = alsoPaid => {
@@ -2232,7 +2235,7 @@ function bind(){
     S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = g("start") || todayYM(); S.span = parseInt(g("span"),10) || 12;
     sim = null; save(); render(); if(!document.getElementById("toast").classList.contains("show")) toast(t("set_saved"));
     if(alsoPaid){
-      paid.forEach(k=>{ const m = S.months[k]; m.rule = ruleOf(S); if(changed.includes("mesada")){ m.received = S.mesada; m.saved = S.mesada; } });
+      paid.forEach(k=>{ S.months[k].rule = ruleOf(S); });
       save(); render();
     }
     };
@@ -2286,9 +2289,15 @@ document.addEventListener("click", e=>{
   if(a==="confirm"){
     /* confirmar = o pagamento do mês entra no cofre */
     const m0 = Object.assign({}, S.months[i]);
+    const inp = el.closest(".mcard,tr") && el.closest(".mcard,tr").querySelector('input[data-f="received"]');
+    if(inp && inp.value !== inp.defaultValue){ if(inp.value.trim()==="") delete m0.received; else m0.received = Math.max(0, parseFloat(inp.value) || 0); }
+    if(!((m0.received ?? S.mesada) > 0)){ toast(t("need_value")); if(inp) inp.focus(); return; }
+    /* auto = veio da sugestão dos Ajustes; ao desfazer, volta a seguir a sugestão */
+    m0.auto = {received: m0.received==null, saved: m0.saved==null};
     S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
     toast(t("toast_deposit", monthLong(i), money(calc(S).rows[i].saved))); piggyCheer(); }
-  else if(a==="unconfirm"){ S.months[i] = Object.assign({}, S.months[i], {done:false}); delete S.months[i].rule; save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
+  else if(a==="unconfirm"){ const m = Object.assign({}, S.months[i], {done:false}); delete m.rule;
+    Object.keys(m.auto || {}).forEach(k=>{ if(m.auto[k]) delete m[k]; }); delete m.auto; S.months[i] = m; save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
   else if(a==="laterupdate"){ updDismissed = el.dataset.v; document.getElementById("updbar").hidden = true; }
   else if(a==="checkupd"){ checkUpdate(true); }
@@ -2339,7 +2348,7 @@ document.addEventListener("click", e=>{
     save(); render();
   }
   else if(a==="print"){ window.print(); }
-  else if(a==="resetmonths"){ if(confirm(t("confirm_reset"))){ withUndo(t("rs_done"), ()=>{ Object.keys(S.months).forEach(k=>{ S.months[k]={done:S.months[k].done}; }); }); } }
+  else if(a==="resetmonths"){ if(confirm(t("confirm_reset"))){ withUndo(t("rs_done"), ()=>{ Object.keys(S.months).forEach(k=>{ if(!S.months[k].done) delete S.months[k]; }); }); } }
   else if(a==="exportxlsx"){ downloadXlsx(); }
   else if(a==="sharexlsx"){ shareXlsx(); }
   else if(a==="pickdir"){ dirPick(); }
@@ -2351,6 +2360,7 @@ document.addEventListener("click", e=>{
   }
   else if(a==="wipe"){ if(confirm(t("wipe_confirm"))){ withUndo(t("wipe_done"), ()=>{ const lang=S.lang; S = normalize({lang}); sim=null; inv=null; }); } }
 });
+document.addEventListener("mousedown", e=>{ if(e.target.closest('[data-act="confirm"]')) e.preventDefault(); });
 document.addEventListener("change", e=>{
   const d = e.target.dataset || {};
   if("coversound" in d){ S.coverSound = e.target.checked; save(); return; }
@@ -2363,6 +2373,9 @@ document.addEventListener("change", e=>{
   if(d.color){ S[d.color] = e.target.value; S.theme = "custom"; save(); render(); return; }
   if(d.f){
     const i = +d.i;
+    const old = S.months[i] || {};
+    if(old.done && e.target.value.trim() === ""){ render(); return; } /* mês pago não volta à sugestão */
+    if(old.auto && d.f in old.auto) old.auto[d.f] = false; /* digitado pelo pai */
     if(e.target.value.trim() === ""){ /* campo apagado: volta ao valor padrão do plano, em vez de virar 0 */
       const m = Object.assign({}, S.months[i]); delete m[d.f]; S.months[i] = m; save(); render(); return;
     }
