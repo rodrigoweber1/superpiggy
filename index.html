@@ -241,6 +241,8 @@ input[type=range]{width:100%;accent-color:var(--coral-ink);height:28px}
 @media (prefers-reduced-motion:reduce){.cover:not(.force) *{animation:none!important;opacity:1!important;transform:none!important}.cover:not(.force) .cn{display:none}}
 .only-mob{display:none}
 .kidsrow[hidden]{display:none}
+.bonusgrp{grid-column:1/-1;margin:0;padding:6px 14px 14px;border:1px solid var(--line);border-radius:16px;min-width:0}
+.bonusgrp legend{font-weight:800;padding:0 6px}
 .fields.five{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
 .fields.five label.f{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
 .kidsrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -509,6 +511,7 @@ const D = {
  f_kid:["Nome da filha","Daughter's name","Nombre de la hija"], f_dad:["Como a filha chama você","What your daughter calls you","Cómo te llama tu hija"],
  f_allow:["Coins mensais (€)","Monthly allowance (€)","Paga mensual (€)"], f_save:["Valor poupado por mês (€)","Amount saved per month (€)","Ahorro por mes (€)"],
  f_save_h:["Usado nas previsões. Ao confirmar um mês, o pagamento inteiro entra no cofre.","Used for forecasts. When a month is confirmed, the whole payment goes into the piggy bank.","Se usa en las previsiones. Al confirmar un mes, el pago entero entra en la hucha."],
+ g_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"], g_pct:["Porcentagem (%)","Percentage (%)","Porcentaje (%)"], g_cap:["Teto por mês (€)","Cap per month (€)","Tope por mes (€)"], g_gifts:["Inclui presentes e tarefas","Includes gifts and chores","Incluye regalos y tareas"], g_base:["Calculado sobre","Calculated on","Calculado sobre"],
  f_bpct:["Bônus do pai (%)","Dad's bonus (%)","Bono del padre (%)"], f_bcap:["Teto do bônus por mês (€)","Bonus cap per month (€)","Tope del bono por mes (€)"],
  f_base:["Base do bônus","Bonus base","Base del bono"], f_base_h:["Calculado no fim do mês. Poupança do mês = pagamento, presentes e tarefas do mês, menos os gastos do mês.","Worked out at month-end. Savings of the month = this month's payment, gifts and chores, minus this month's spending.","Se calcula a fin de mes. Ahorro del mes = pago, regalos y tareas del mes, menos los gastos del mes."],
  base_acc:["Saldo acumulado","Accumulated balance","Saldo acumulado"], base_month:["Poupança do mês","Savings of the month","Ahorro del mes"],
@@ -604,7 +607,7 @@ const D = {
  gf_default:["Presente","Gift","Regalo"], gf_spend:["para gastar","to spend","para gastar"], gf_in_vault:["guardado no cofre","in the piggy bank","en la hucha"],
  gf_none:["Nenhum presente registrado ainda.","No gifts recorded yet.","Aún no hay regalos."], gf_month_aria:["Mês do presente","Gift month","Mes del regalo"],
  f_bgifts:["Bônus do pai sobre presentes e tarefas","Dad's bonus on gifts and chores","Bono del padre sobre regalos y tareas"],
- bg_yes:["Sim, como no resto do cofre","Yes, like the rest of the piggy bank","Sí, como el resto de la hucha"], bg_no:["Não, só sobre as Coins poupadas","No, only on saved allowance","No, solo sobre la paga ahorrada"],
+ bg_yes:["Sim","Yes","Sí"], bg_no:["Não, só as Coins","No, allowance only","No, solo la paga"],
  f_bgifts_h:["Escolha se os presentes e as tarefas pagas aumentam o bônus mensal.","Choose whether gifts and paid chores increase the monthly bonus.","Elige si los regalos y las tareas pagadas aumentan el bono mensual."],
  fd_h:["Pasta no computador","Folder on this computer","Carpeta en este ordenador"],
  fd_p:["Escolha uma pasta (por exemplo, dentro do OneDrive ou Google Drive) e o app grava nela um arquivo de backup a cada alteração.","Pick a folder (for example inside OneDrive or Google Drive) and the app writes a backup file to it after every change.","Elige una carpeta (por ejemplo, dentro de OneDrive o Google Drive) y la app guarda en ella un archivo de copia tras cada cambio."],
@@ -1466,10 +1469,12 @@ function viewAjustes(){
     <div class="fields">
       ${f("mesada",t("f_allow"),S.mesada,'type="number" step="0.01" min="0"',t("f_allow_h"))}
       ${f("save",t("f_save"),S.save,'type="number" step="0.01" min="0"',t("f_save_h"))}
-      ${f("bonusPct",t("f_bpct"),S.bonusPct,'type="number" step="0.1" min="0" max="100"')}
-      ${f("bonusCap",t("f_bcap"),S.bonusCap,'type="number" step="0.01" min="0"')}
-      <label class="f">${t("f_bgifts")}<select id="s_bonusGifts"><option value="yes" ${S.bonusGifts!==false?"selected":""}>${t("bg_yes")}</option><option value="no" ${S.bonusGifts===false?"selected":""}>${t("bg_no")}</option></select><small>${t("f_bgifts_h")}</small></label>
-      <label class="f">${t("f_base")}<select id="s_base"><option value="acc" ${S.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${S.base==="month"?"selected":""}>${t("base_month")}</option></select><small>${t("f_base_h")}</small></label>
+      <fieldset class="bonusgrp"><legend>${t("g_bonus")}</legend><div class="fields">
+      ${f("bonusPct",t("g_pct"),S.bonusPct,'type="number" step="0.1" min="0" max="100"')}
+      ${f("bonusCap",t("g_cap"),S.bonusCap,'type="number" step="0.01" min="0"')}
+      <label class="f">${t("g_gifts")}<select id="s_bonusGifts"><option value="yes" ${S.bonusGifts!==false?"selected":""}>${t("bg_yes")}</option><option value="no" ${S.bonusGifts===false?"selected":""}>${t("bg_no")}</option></select><small>${t("f_bgifts_h")}</small></label>
+      <label class="f">${t("g_base")}<select id="s_base"><option value="acc" ${S.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${S.base==="month"?"selected":""}>${t("base_month")}</option></select><small>${t("f_base_h")}</small></label>
+      </div></fieldset>
       ${f("tae",t("f_tae"),S.tae,'type="number" step="0.01" min="0"',t("f_tae_h"))}
       ${f("initial",t("f_init"),S.initial,'type="number" step="0.01" min="0"')}
       ${f("start",t("f_start"),S.start,'type="month"')}
@@ -1926,7 +1931,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.54";
+const APP_VERSION = "2026-12-07.55";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
