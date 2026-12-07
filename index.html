@@ -103,8 +103,9 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink)}
 .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:800}
 .tag.ok{background:#DDF1E3;color:#25693F}.tag.wait{background:#EFEAE0;color:var(--muted)}
 .tag.due{background:#FDEBD8;color:#8F4A0A}
-.mpay{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
-.mpay div span{display:block;font-size:.82rem;font-weight:700;color:var(--muted)} .mpay b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.mpay{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.mp-label{display:block;font-size:.82rem;font-weight:700;color:var(--muted)}
+.mp-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px} .mp-row b{font-size:1.4rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 button.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff}
 button.btn.coral{background:var(--coral)} button.btn.ghost{background:var(--teal-soft);color:var(--teal)}
@@ -1014,8 +1015,8 @@ function viewInicio(){
   /* recebimento do mês (ou o primeiro, se o plano ainda não começou) e se já foi pago */
   const due = cur || (ci<0 ? c.rows[0] : null);
   const monthPay = !due ? "" : `<div class="mpay">
-        <div><span>${t(cur ? "mp_now" : "mp_first", monthLong(due.i))}</span><b>${money(due.received)}</b></div>
-        <span class="tag ${due.done?"ok":"due"}">${due.done ? "✓ "+t("mp_paid") : t("mp_open")}</span>
+        <span class="mp-label">${t(cur ? "mp_now" : "mp_first", monthLong(due.i))}</span>
+        <div class="mp-row"><b>${money(due.received)}</b><span class="tag ${due.done?"ok":"due"}">${due.done ? "✓ "+t("mp_paid") : t("mp_open")}</span></div>
       </div>`;
   return `${bkCard}${nyCard}
   <div class="hero">
@@ -1780,7 +1781,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.30";
+const APP_VERSION = "2026-12-07.31";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
