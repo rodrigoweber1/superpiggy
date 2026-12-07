@@ -131,6 +131,7 @@ label.f input[type=color]{display:block;margin-top:6px;width:64px;height:40px;bo
 .goal{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:14px 0;border-top:1px solid var(--line)}
 .goal:first-of-type{border-top:0}
 .goal h4{margin:0;font-size:1.02rem}
+.tk-act{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center} .tk-act input{width:110px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#FFFEFB}
 .goal.editing{grid-template-columns:1fr} .goal.editing .addgoal{margin-top:0}
 .subsec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)} .subsec h4{margin:0 0 8px;font-size:1.02rem}
 .goal .when{color:var(--muted);font-size:.88rem}
@@ -328,6 +329,15 @@ const D = {
  mp_now:["Recebimento previsto em {0}","Expected to receive in {0}","Previsto recibir en {0}"], mp_first:["Primeiro recebimento previsto: {0}","First payment expected: {0}","Primer ingreso previsto: {0}"],
  mp_paid:["Já foi pago","Paid","Ya se pagó"], mp_open:["Ainda não foi pago","Not paid yet","Aún no se pagó"],
  ge_edit:["editar","edit","editar"], ge_save:["Salvar","Save","Guardar"], ge_cancel:["Cancelar","Cancel","Cancelar"], ge_done:["Sonho atualizado.","Dream updated.","Sueño actualizado."],
+ tk_h:["Tarefas e recompensas","Chores and rewards","Tareas y recompensas"],
+ tk_p:["Combine uma tarefa e o valor dela. Só o {d} confirma que foi feita; aí o valor entra no cofre, como um presente.","Agree on a chore and its value. Only {d} confirms it was done; then the money goes into the piggy bank, like a gift.","Acuerda una tarea y su valor. Solo {d} confirma que se hizo; entonces el dinero entra en la hucha, como un regalo."],
+ tk_name_ph:["Qual é a tarefa?","What's the chore?","¿Cuál es la tarea?"], tk_amt_ph:["Recompensa (€)","Reward (€)","Recompensa (€)"], tk_add:["Adicionar tarefa","Add chore","Añadir tarea"],
+ tk_none:["Nenhuma tarefa ainda.","No chores yet.","Aún no hay tareas."], tk_count:["{0} aguardando · {1} feita(s)","{0} pending · {1} done","{0} pendiente(s) · {1} hecha(s)"],
+ tk_wait:["Aguardando confirmação","Waiting for confirmation","Esperando confirmación"], tk_by:["Sugerida por {0}","Suggested by {0}","Sugerida por {0}"],
+ tk_done_in:["Feita · entrou no cofre em {0}","Done · added to the piggy bank in {0}","Hecha · entró en la hucha en {0}"],
+ tk_confirm:["Confirmar como feita","Confirm as done","Confirmar como hecha"], tk_undo:["desfazer","undo","deshacer"], tk_val_aria:["Valor da recompensa de {0}","Reward value for {0}","Valor de la recompensa de {0}"],
+ tk_added:["Tarefa adicionada.","Chore added.","Tarea añadida."], tk_toast:["Tarefa confirmada: {0} no cofre.","Chore confirmed: {0} in the piggy bank.","Tarea confirmada: {0} en la hucha."], tk_undone:["Confirmação desfeita.","Confirmation undone.","Confirmación deshecha."],
+ mv_task:["Tarefa: {0}","Chore: {0}","Tarea: {0}"],
  confirm_as:["Confirmar {0} como depositado","Mark {0} as deposited","Confirmar {0} como depositado"],
  deposited:["Depositado","Deposited","Depositado"], on_way:["A caminho","On the way","En camino"],
  kid_vault:["Cofre de {k}","{k}'s piggy bank","Hucha de {k}"],
@@ -538,7 +548,7 @@ const D = {
  cv_sound:["Som do porquinho na abertura","Piggy sound on the cover","Sonido del cerdito en la portada"],
  credits:["Créditos: som do porquinho «pig_idle3» do Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licença CC-BY 3.0.","Credits: piggy sound “pig_idle3” from the Pig SFX Pack by Vinrax (opengameart.org/content/pig-sfx-pack), CC-BY 3.0 license.","Créditos: sonido del cerdito «pig_idle3» del Pig SFX Pack, de Vinrax (opengameart.org/content/pig-sfx-pack), licencia CC-BY 3.0."],
  bal_liquid:["Saldo líquido","Net balance","Saldo neto"], bal_conf:["Saldo provável","Expected balance","Saldo probable"], bal_spent:["Gastos do cofre","Spending from the piggy bank","Gastos de la hucha"],
- mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_p:["Depósitos confirmados pelo pai, presentes e gastos, mês a mês. O saldo líquido é o confirmado menos os gastos.","Deposits confirmed by dad, gifts and spending, month by month. The net balance is the confirmed one minus spending.","Depósitos confirmados por el padre, regalos y gastos, mes a mes. El saldo neto es el confirmado menos los gastos."],
+ mv_h:["Registro do cofre","Piggy bank record","Registro de la hucha"], mv_p:["Depósitos confirmados pelo pai, tarefas, presentes e gastos, mês a mês. O saldo líquido é o confirmado menos os gastos.","Deposits confirmed by dad, chores, gifts and spending, month by month. The net balance is the confirmed one minus spending.","Depósitos confirmados por el padre, tareas, regalos y gastos, mes a mes. El saldo neto es el confirmado menos los gastos."],
  mv_none:["Nenhum movimento ainda. Os depósitos aparecem aqui quando o pai confirma o mês.","No movements yet. Deposits show up here when dad confirms the month.","Aún no hay movimientos. Los depósitos aparecen aquí cuando el padre confirma el mes."],
  mv_deposit:["Depósito confirmado","Deposit confirmed","Depósito confirmado"], mv_gift:["Presente: {0}","Gift: {0}","Regalo: {0}"], mv_spend:["Gasto: {0}","Spending: {0}","Gasto: {0}"],
  toast_deposit:["Depósito de {1} confirmado em {0}","Deposit of {1} confirmed for {0}","Depósito de {1} confirmado en {0}"],
@@ -604,10 +614,10 @@ const todayYM = () => { const d = new Date(); return d.getFullYear() + "-" + Str
 const DEFAULTS = {
   filha:"Maria Luiza", pai:"",
   mesada:50, save:50, bonusPct:10, bonusCap:10, bonusGifts:true, base:"acc", tae:1.15, initial:0,
-  sex:"f", start:todayYM(), span:12, months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], seen:null, years:[], raise:0, cats:[], kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
+  sex:"f", start:todayYM(), span:12, months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], tasks:[], seen:null, years:[], raise:0, cats:[], kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
   lang:"pt", theme:"classic", cPai:"#1F5C5A", cFilha:"#E8735A"
 };
-const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","sex","start","span","months","goals","withdrawals","expenses","gifts","seen","years","raise","cats","btnFilha","cFilha"];
+const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","sex","start","span","months","goals","withdrawals","expenses","gifts","tasks","seen","years","raise","cats","btnFilha","cFilha"];
 const pickKid = o => { const r = {}; CHILD_KEYS.forEach(k=>{ r[k] = structuredClone(o[k]); }); return r; };
 /* as antigas «retiradas» viram gastos (com o sonho, se houver) */
 function migrateWd(r){
@@ -1052,7 +1062,7 @@ function viewMeses(){
   const fi = c.rows.findIndex(r=>!r.done);
   const mv = [];
   c.rows.forEach(r=>{ if(r.done) mv.push({i:r.i, k:0, label:t("mv_deposit"), amt:r.saved}); });
-  (S.gifts||[]).filter(g=>g.vault!==false).forEach(g=>mv.push({i:g.i, k:1, label:t("mv_gift", g.from ? esc(g.from) : t("gf_default")), amt:g.amount}));
+  (S.gifts||[]).filter(g=>g.vault!==false).forEach(g=>mv.push({i:g.i, k:1, label:t(g.task ? "mv_task" : "mv_gift", g.from ? esc(g.from) : t("gf_default")), amt:g.amount}));
   (S.expenses||[]).forEach(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; mv.push({i:e.i, k:2, label:t("mv_spend", e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))), amt:-e.amount}); });
   mv.sort((a,b)=>a.i-b.i || a.k-b.k);
   const mvList = mv.map(m=>`<div class="goal"><div><h4>${m.label}</h4><div class="when">${monthLong(m.i)}</div></div><div class="price" style="${m.amt<0?"color:var(--coral)":""}">${m.amt<0?"−":"+"}${money(Math.abs(m.amt))}</div></div>`).join("");
@@ -1066,6 +1076,7 @@ function viewMeses(){
     <div class="pill gold"><b>${money(stt.now)}</b><span>${t("bal_liquid")}</span></div>
   </div>
   ${stt.lostGain>0.004 ? `<p class="sub" style="margin:-6px 0 14px">${t("bal_lost", money(stt.lostGain))}</p>` : ""}
+  ${tasksCard()}
   ${giftsCard(ci)}
   ${mvCard}
   <div class="card"><h3>${t(fi < 0 ? "m_focus_done" : "m_focus")}</h3><div class="tablewrap only-desk"><table>${thead}<tbody>${rowsA[fi < 0 ? c.rows.length-1 : fi]}</tbody></table></div><div class="only-mob">${cards[fi < 0 ? c.rows.length-1 : fi]}</div></div>
@@ -1078,11 +1089,34 @@ function viewMeses(){
   <div class="only-mob">${cards.join("")}</div>
   <p class="sub" style="margin:12px 0 0">${t("months_note")}</p></details>`;
 }
+/* uma tarefa está feita quando existe o recebimento que a confirmação criou */
+const taskGift = (rec, id) => (rec.gifts||[]).find(g=>g.task===id);
+function tasksCard(){
+  const pai = isPai(), list = S.tasks||[];
+  const open = list.filter(k=>!taskGift(S,k.id)), done = list.filter(k=>taskGift(S,k.id));
+  const item = k => {
+    const g = taskGift(S,k.id);
+    const info = g ? t("tk_done_in", monthLong(g.i)) : t("tk_wait") + (k.by==="filha" ? " · " + t("tk_by", esc(S.filha)) : "");
+    const link = g ? (pai ? `<button class="x" data-act="tkundo" data-id="${k.id}">${t("tk_undo")}</button>` : "")
+      : (pai || k.by==="filha" ? `<button class="x" data-act="deltask" data-id="${k.id}">${t("remove")}</button>` : "");
+    return `<div class="goal"><div><h4>${esc(k.name)}</h4><div class="when">${info}</div></div>
+      <div class="price">${g ? "+"+money(g.amount) : money(k.amount)}${link ? "<br>"+link : ""}</div>
+      ${!g && pai ? `<div class="tk-act"><input type="number" id="tkv${k.id}" min="0.01" step="0.01" value="${k.amount}" aria-label="${esc(t("tk_val_aria", k.name))}"><button class="btn small" type="button" data-act="tkdone" data-id="${k.id}">${t("tk_confirm")}</button></div>` : ""}</div>`;
+  };
+  return `<details class="card stack acc" id="tasksAcc" ${tasksOpen?"open":""}><summary><span><h3>${t("tk_h")}</h3><small>${list.length ? t("tk_count", open.length, done.length) : t("tk_none")}</small></span><i aria-hidden="true"></i></summary>
+    <p class="sub">${t("tk_p")}</p>
+    <form class="addgoal" id="tkForm" style="margin-top:0">
+      <input type="text" id="tkName" placeholder="${esc(t("tk_name_ph"))}" maxlength="40" required aria-label="${esc(t("tk_name_ph"))}">
+      <input type="number" id="tkAmt" min="0.01" step="0.01" placeholder="${esc(t("tk_amt_ph"))}" required aria-label="${esc(t("tk_amt_ph"))}">
+      <button class="btn coral" type="submit">${t("tk_add")}</button>
+    </form>
+    <div style="margin-top:8px">${open.concat(done).map(item).join("") || `<div class="empty">${t("tk_none")}</div>`}</div></details>`;
+}
 function giftsCard(ci){
   const gifts = (S.gifts||[]).slice().sort((a,b)=>a.i-b.i);
   const sel = Math.max(0, Math.min(NM()-1, ci));
-  const list = gifts.map(g=>`<div class="goal"><div><h4>${g.from ? esc(g.from) : t("gf_default")}${g.note?" · "+esc(g.note):""}</h4><div class="when">${monthLong(g.i)} · ${g.vault===false ? t("gf_spend") : t("gf_in_vault")}</div></div>
-    <div class="price">+${money(g.amount)}<br><button class="x" data-act="delgift" data-id="${g.id}">${t("remove")}</button></div></div>`).join("");
+  const list = gifts.map(g=>`<div class="goal"><div><h4>${g.task ? t("mv_task", esc(g.from)) : g.from ? esc(g.from) : t("gf_default")}${g.note?" · "+esc(g.note):""}</h4><div class="when">${monthLong(g.i)} · ${g.vault===false ? t("gf_spend") : t("gf_in_vault")}</div></div>
+    <div class="price">+${money(g.amount)}${g.task && !isPai() ? "" : `<br><button class="x" data-act="delgift" data-id="${g.id}">${t("remove")}</button>`}</div></div>`).join("");
   const gTot = gifts.reduce((a,g)=>a+g.amount,0);
   return `<details class="card stack acc" id="giftsAcc" ${giftsOpen?"open":""}><summary><span><h3>${t("gf_h")}</h3><small>${gifts.length ? t("gf_count", gifts.length, money(gTot)) : t("gf_none")}</small></span><i aria-hidden="true"></i></summary>
     <p class="sub">${t("gf_p")}</p>
@@ -1095,8 +1129,8 @@ function giftsCard(ci){
     </form>
     <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></details>`;
 }
-let giftsOpen = false, monthsOpen = false;
-document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
+let giftsOpen = false, monthsOpen = false, tasksOpen = false;
+document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
 
 function viewSonhos(){
   const st = status(), c = st.c;
@@ -1345,6 +1379,11 @@ function exportXlsx(){
     rows.push([]); rows.push([H(t("gf_h"))]);
     rows.push([H(t("th_month")),H(t("xl_name")),H(t("xl_desc")),H(t("xl_amount"))]);
     (rec.gifts||[]).slice().sort((a,b)=>a.i-b.i).forEach(g=>rows.push([mlabel(rec,g.i), g.from||"", g.vault===false ? t("gf_spend") : t("gf_in_vault"), g.amount]));
+    if((rec.tasks||[]).length){
+      rows.push([]); rows.push([H(t("tk_h"))]);
+      rows.push([H(t("th_month")),H(t("xl_name")),H(t("xl_desc")),H(t("xl_amount"))]);
+      rec.tasks.forEach(k=>{ const g = taskGift(rec,k.id); rows.push([g ? mlabel(rec,g.i) : "", k.name, g ? "✓" : t("tk_wait"), g ? g.amount : k.amount]); });
+    }
     sheets.push({name:nm, xml:sheetXml(rows,[20,16,16,16,16,16,16,16,16,14])});
   });
   sheets.unshift({name:t("xl_summary"), xml:sheetXml(summary,[22,16,22,16,16,16,18])});
@@ -1597,7 +1636,7 @@ function startNewYear(){
   S.initial = Math.round(c.final*100)/100;
   const [y,m] = S.start.split("-").map(Number), d = new Date(y, m-1+NM(), 1);
   S.start = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
-  S.months = {}; S.withdrawals = []; S.expenses = []; S.gifts = []; sim = null; spMonth = null;
+  S.tasks = (S.tasks||[]).filter(k=>!taskGift(S,k.id)); S.months = {}; S.withdrawals = []; S.expenses = []; S.gifts = []; sim = null; spMonth = null;
   save(); tab = "inicio"; render(); toastUndo(t("ny_done", rangeLabel(S.start)), snap);
 }
 function viewHistory(){
@@ -1722,7 +1761,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.21";
+const APP_VERSION = "2026-12-07.22";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1988,6 +2027,13 @@ function bind(){
     S.gifts.push({id:newId(), i:+document.getElementById("gMonth").value, amount:amt, from:document.getElementById("gFrom").value.trim(), vault:toVault});
     save(); render(); toast(t("gf_added")); if(toVault) piggyCheer();
   });
+  const tkf = document.getElementById("tkForm");
+  if(tkf) tkf.addEventListener("submit", e=>{
+    e.preventDefault();
+    const name = document.getElementById("tkName").value.trim(), amount = parseFloat(document.getElementById("tkAmt").value);
+    if(!name || !(amount>0)) return;
+    S.tasks.push({id:newId(), name, amount, by:S.role}); tasksOpen = true; save(); render(); toast(t("tk_added"));
+  });
   const gf = document.getElementById("goalForm");
   if(gf) gf.addEventListener("submit", e=>{
     e.preventDefault();
@@ -2090,7 +2136,15 @@ document.addEventListener("click", e=>{
   else if(a==="rmkid"){ if(S.children.length<2){ toast(t("kid_last")); } else if(confirm(t("kid_remove_confirm", S.filha))){ const nm = S.filha; withUndo(t("kid_removed", nm), removeCurKid); } }
   else if(a==="dismississue"){ dataIssue = null; render(); }
   else if(a==="restorefile"){ const i = document.createElement("input"); i.type = "file"; i.accept = ".json,.xlsx,application/json"; i.onchange = () => { if(i.files[0]) importFile(i.files[0]); }; i.click(); }
-  else if(a==="delgift"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
+  else if(a==="tkdone"){
+    const id = +el.dataset.id, k = S.tasks.find(x=>x.id===id), v = parseFloat(document.getElementById("tkv"+id).value);
+    if(!isPai() || !k || !(v>0) || taskGift(S,id)) return;
+    k.amount = v;
+    S.gifts.push({id:newId(), i:Math.max(0, Math.min(NM()-1, currentIdx())), amount:v, from:k.name, vault:true, task:id});
+    save(); render(); toast(t("tk_toast", money(v))); piggyCheer(); }
+  else if(a==="tkundo"){ if(!isPai()) return; const id = +el.dataset.id; withUndo(t("tk_undone"), ()=>{ S.gifts = S.gifts.filter(g=>g.task!==id); }); }
+  else if(a==="deltask"){ const id = +el.dataset.id; withUndo(t("rm_done"), ()=>{ S.tasks = S.tasks.filter(x=>x.id!==id); }); }
+  else if(a==="delgift"){ const id=+el.dataset.id; if(!isPai() && S.gifts.some(g=>g.id===id && g.task)) return; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
   else if(a==="delcat"){ withUndo(t("rm_done"), ()=>{ S.cats = S.cats.filter(c=>c.id!==el.dataset.id); if(lastCat===el.dataset.id) lastCat=null; }); }
   else if(a==="delex"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
   else if(a==="editgoal"){ editGoal = +el.dataset.k; render(); const f = document.getElementById("geName"); if(f) f.focus(); }
