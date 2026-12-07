@@ -213,8 +213,9 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .kidsrow::-webkit-scrollbar{display:none}
 .people{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
 .people .who{flex:none}
-.setbtn{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--cream);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
-.setbtn svg{width:22px;height:22px}
+/* mesma altura do seletor Pai/Filha: 40px, ou 44px em telas de toque */
+.setbtn{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--cream);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.setbtn svg{width:20px;height:20px}
 .pigico{display:grid;place-items:center} .tabbar button .pigico svg{width:30px;height:30px;padding:2px 12px}
 .setbtn[aria-current="page"]{background:var(--teal);border-color:var(--teal);color:#fff}
 @media (min-width:761px){.setbtn{margin-left:0}}
@@ -222,9 +223,11 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .kid{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
 .kid.on{background:var(--coral);color:#fff;border-color:transparent}
 @media (pointer:coarse),(max-width:760px){
-  button.btn,label.btn,.who button,button.x,.sw,.kid{min-height:44px}
+  button.btn,label.btn,button.x,.sw,.kid{min-height:44px}
+  .who button{min-height:36px}
   button.btn,label.btn{display:inline-flex;align-items:center;justify-content:center}
   .who button{padding:6px 16px}
+  .setbtn{width:44px;height:44px} .setbtn svg{width:22px;height:22px}
   button.x{padding:8px 10px}
   input[type=checkbox]{width:24px!important;height:24px!important;flex:none}
 }
@@ -1801,7 +1804,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.34";
+const APP_VERSION = "2026-12-07.35";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
