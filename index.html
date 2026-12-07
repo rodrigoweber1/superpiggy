@@ -212,6 +212,7 @@ input[type=range]{width:100%;accent-color:var(--coral);height:28px}
 .people .who{flex:none}
 .setbtn{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--cream);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
 .setbtn svg{width:22px;height:22px}
+.pigico{display:grid;place-items:center} .tabbar button .pigico svg{width:30px;height:30px;padding:2px 12px}
 .setbtn[aria-current="page"]{background:var(--teal);border-color:var(--teal);color:#fff}
 @media (min-width:761px){.setbtn{margin-left:0}}
 @media (max-width:760px){.people:has(#kids:not([hidden])){flex:1 1 100%;order:2} .top .wrap{column-gap:10px}}
@@ -894,9 +895,14 @@ ${S.sex==="m" ? `
 }
 
 /* ---------- gráfico ---------- */
+const NARROW = window.matchMedia("(max-width:760px)");
+NARROW.addEventListener("change", ()=>render());
 function chart(c){
   const col = colors();
-  const W=640,H=260,L=52,R=14,T=14,B=30;
+  const m = NARROW.matches;
+  const W = m?340:640, H = m?300:260, L = m?56:52, R = m?10:14, T = m?20:14, B = 30;
+  const fa = m?14:11, fv = m?15:13; /* letras dos eixos e dos valores */
+  const halo = 'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"';
   const pts = [{i:-1,bal:S.initial,cum:S.initial,dcum:S.initial}].concat(c.rows);
   /* meta: soma dos sonhos ainda não comprados; entra na escala só se não achatar o gráfico */
   const goal = S.goals.filter(g=>!boughtGoal(g.id)).reduce((a,g)=>a+g.price,0);
@@ -910,9 +916,10 @@ function chart(c){
   const area = pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p.bal).toFixed(1)}`).join(" ")
     + " " + pts.slice().reverse().map((p,k)=>`L${x(n-k).toFixed(1)} ${y(p.dcum).toFixed(1)}`).join(" ") + "Z";
   let grid="";
-  for(let g=0;g<=4;g++){ const v=max*g/4; grid += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E0D0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6B7775">${money0(v)}</text>`; }
-  const stp = n<=12 ? 2 : n<=24 ? 3 : n<=36 ? 4 : 6;
-  let xl=""; for(let k=1;k<=n;k++){ if(k%stp===0||k===1||k===n) xl += `<text x="${x(k)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6B7775">${monthShort(k-1)}</text>`; }
+  for(let g=0;g<=4;g++){ const v=max*g/4; grid += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E0D0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="${fa}" fill="#4F5B59">${money0(v)}</text>`; }
+  const stp = m ? Math.max(3, Math.ceil(n/4)) : n<=12 ? 2 : n<=24 ? 3 : n<=36 ? 4 : 6;
+  const shows = k => k===n || (m ? (k-1)%stp===0 && n-k >= 2 : k%stp===0 || k===1);
+  let xl=""; for(let k=1;k<=n;k++){ if(shows(k)) xl += `<text x="${Math.min(x(k), W-14)}" y="${H-8}" text-anchor="middle" font-size="${fa}" fill="#4F5B59">${monthShort(k-1)}</text>`; }
   const dots = c.rows.filter(r=>r.done).map(r=>`<circle cx="${x(r.i+1)}" cy="${y(r.bal)}" r="5" fill="${col.pai}" stroke="#fff" stroke-width="2"/>`).join("");
   const end = c.rows[n-1];
   /* média do que entra no cofre por mês (depósito + presentes + bônus + juros), acumulada até cada mês */
@@ -920,17 +927,19 @@ function chart(c){
   const avPath = av.map((v,i)=>`${i?"L":"M"}${x(i+1).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
   const avDots = av.map((v,i)=>`<circle cx="${x(i+1)}" cy="${y(v)}" r="3" fill="#C8553D"><title>${monthShort(i)}: ${money(v)}</title></circle>`).join("");
   const goalSvg = !showGoal ? "" : `<line x1="${L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" stroke="#7B5CD6" stroke-width="2" stroke-dasharray="7 5"/>
-    <text x="${L+6}" y="${y(goal)-7}" font-size="13" font-weight="800" fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
-    ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text x="${x(hit+1)}" y="${y(goal)+28}" text-anchor="middle" font-size="12" font-weight="800" fill="#7B5CD6">${monthShort(hit)}</text>`}`;
+    <text x="${L+6}" y="${y(goal)-7}" font-size="${fv}" font-weight="800" ${halo} fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
+    ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text x="${x(hit+1)}" y="${y(goal)+28}" text-anchor="middle" font-size="${fa}" font-weight="800" ${halo} fill="#7B5CD6">${monthShort(hit)}</text>`}`;
   const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthLong(hit)) : t("goal_miss", money(goal), money(goal-end.bal))}</p>`;
   /* total que cresce sozinho (bônus + juros), escrito junto à faixa amarela */
   const free = c.tot.bonus + c.tot.interest;
-  const fk = Math.max(1, Math.round(n*.72)), fp = pts[fk], fx = x(fk);
-  const fTop = Math.min(y(fp.dcum)+22, y(av[fk-1])-54), fBand = (y(fp.bal)+y(fp.dcum))/2;
-  const freeSvg = free<=0.004 ? "" : `<g class="free-tag"><line x1="${fx}" x2="${fx}" y1="${fBand}" y2="${fTop}" stroke="#B9822A" stroke-width="2"/><circle cx="${fx}" cy="${fBand}" r="3.5" fill="#B9822A"/>
-    <rect x="${fx-82}" y="${fTop}" width="164" height="46" rx="10" fill="#FCF0D2" stroke="#E9B44C" stroke-width="1.5"/>
-    <text x="${fx}" y="${fTop+22}" text-anchor="middle" font-size="21" font-weight="800" fill="#6E4A06">+ ${money(free)}</text>
-    <text x="${fx}" y="${fTop+39}" text-anchor="middle" font-size="14" font-weight="700" fill="#6E4A06">${t("grow_tag")}</text></g>`;
+  const fk = Math.max(1, Math.round(n*(m?.5:.72))), fp = pts[fk], fx = x(fk);
+  const tw = m?124:164, th = m?42:46;
+  /* no celular a etiqueta fica acima das linhas, para não cobrir os valores; no computador, abaixo da faixa */
+  const fTop = m ? Math.max(T, y(fp.bal)-th-24) : Math.min(y(fp.dcum)+22, y(av[fk-1])-th-8), fBand = (y(fp.bal)+y(fp.dcum))/2;
+  const freeSvg = free<=0.004 ? "" : `<g class="free-tag"><line x1="${fx}" x2="${fx}" y1="${fBand}" y2="${m ? fTop+th : fTop}" stroke="#B9822A" stroke-width="2"/><circle cx="${fx}" cy="${fBand}" r="3.5" fill="#B9822A"/>
+    <rect x="${fx-tw/2}" y="${fTop}" width="${tw}" height="${th}" rx="10" fill="#FCF0D2" stroke="#E9B44C" stroke-width="1.5"/>
+    <text x="${fx}" y="${fTop+(m?19:22)}" text-anchor="middle" font-size="${m?18:21}" font-weight="800" fill="#6E4A06">+ ${money(free)}</text>
+    <text x="${fx}" y="${fTop+(m?35:39)}" text-anchor="middle" font-size="${m?13:14}" font-weight="700" fill="#6E4A06">${t("grow_tag")}</text></g>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
@@ -941,9 +950,9 @@ function chart(c){
     ${avDots}
     ${dots}
     ${freeSvg}
-    <text x="${x(n)-6}" y="${y(av[n-1])-9}" text-anchor="end" font-size="13" font-weight="800" fill="#C8553D">${money(av[n-1])}</text>
-    <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="13" font-weight="800" fill="${col.pai}">${money(end.bal)}</text>
-    <text x="${x(n)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="13" font-weight="800" fill="#6B7775">${money(end.dcum)}</text>
+    <text x="${x(n)-6}" y="${y(av[n-1])-9}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#B0432C">${money(av[n-1])}</text>
+    <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="${col.pai}">${money(end.bal)}</text>
+    <text x="${x(n)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#4F5B59">${money(end.dcum)}</text>
   </svg>
   <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff", money(free))}</span><span style="--c:#C8553D">${t("leg_avg", money(av[n-1]))}</span></div>${goalTxt}`;
 }
@@ -1768,7 +1777,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.27";
+const APP_VERSION = "2026-12-07.29";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1801,7 +1810,8 @@ const ICON = {
   aprender:'<path d="M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4z"/><path d="M5 16a4 4 0 014-4h10"/>',
   ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
 };
-const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+/* o My SuperPiggy usa o próprio porquinho no lugar de um ícone de linha */
+const ico = k => k==="inicio" ? `<span class="pigico" aria-hidden="true">${mascot()}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const MAIN_TABS = ["sonhos","meses","inicio","gastos"];
 const tabLabel = k => t(Object.fromEntries(TABS)[k]);
 function moreTabs(){ return ["aprender"]; }
