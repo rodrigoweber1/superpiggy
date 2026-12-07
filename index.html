@@ -592,7 +592,7 @@ const D = {
  pj_end_p:["Poupança + bônus + {0} de juros do banco, que não saem do seu bolso.","Savings + bonus + {0} of bank interest, which doesn't come from your pocket.","Ahorro + bono + {0} de intereses del banco, que no salen de tu bolsillo."],
  pj_th_year:["Ano","Year","Año"], pj_th_cost:["Custo para você","Cost to you","Costo para ti"], pj_year_n:["Ano {0}","Year {0}","Año {0}"],
  pj_note:["Considera que não haverá gastos do cofre e que os valores se mantêm, exceto pelo reajuste anual. O saldo inicial do cofre é o do plano.","Assumes no spending from the piggy bank and that amounts stay the same apart from the yearly increase. The starting balance is the plan's.","Supone que no habrá gastos de la hucha y que los importes se mantienen salvo el aumento anual. El saldo inicial es el del plan."],
- cat_h:["Suas categorias de gasto","Your spending categories","Tus categorías de gasto"], cat_edit_link:["editar categorias","edit categories","editar categorías"], cat_saved:["Categoria atualizada","Category updated","Categoría actualizada"], cat_edit_aria:["Novo nome de {0}","New name for {0}","Nuevo nombre de {0}"],
+ cat_h:["Suas categorias de gasto","Your spending categories","Tus categorías de gasto"], cat_edit_link:["editar categorias","edit categories","editar categorías"], cat_count:["{0} categorias · toque para editar","{0} categories · tap to edit","{0} categorías · toca para editar"], cat_close:["Fechar","Close","Cerrar"], cat_saved:["Categoria atualizada","Category updated","Categoría actualizada"], cat_edit_aria:["Novo nome de {0}","New name for {0}","Nuevo nombre de {0}"],
  cat_hint:["Toque em «editar» para mudar um nome, ou crie tipos do seu jeito: livros, passeios, cabelo…","Tap “edit” to rename one, or create your own: books, outings, haircut…","Toca «editar» para cambiar un nombre o crea los tuyos: libros, paseos, peluquería…"],
  cat_ph:["Nova categoria (ex.: Livros)","New category (e.g. Books)","Nueva categoría (p. ej.: Libros)"], cat_create:["Criar categoria","Create category","Crear categoría"],
  cat_created:["Categoria criada","Category created","Categoría creada"], cat_dup:["Essa categoria já existe","That category already exists","Esa categoría ya existe"],
@@ -1158,8 +1158,8 @@ function giftsCard(ci){
     </form>
     <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></details>`;
 }
-let giftsOpen = false, monthsOpen = false, tasksOpen = false;
-document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
+let giftsOpen = false, monthsOpen = false, tasksOpen = false, catsOpen = false;
+document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="catCard"){ catsOpen = e.target.open; if(!catsOpen && editCat!==null){ editCat = null; render(); } } else if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
 
 function viewSonhos(){
   const st = status(), c = st.c;
@@ -1733,7 +1733,8 @@ function viewGastos(){
       ${pai && freeGoals.length ? `<select id="eGoal" aria-label="${esc(t("wd_aria_goal"))}"><option value="">${t("wd_nogoal")}</option>${freeGoals.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>` : ""}
       <button class="btn coral" type="submit">${t("sp_add")}</button>
     </form></div>
-  <div class="card stack" id="catCard"><h3>${t("cat_h")}</h3><p class="sub">${t("cat_hint")}</p>
+  <details class="card stack acc" id="catCard" ${catsOpen?"open":""}><summary><span><h3>${t("cat_h")}</h3><small>${t("cat_count", catList().length)}</small></span><i aria-hidden="true"></i></summary>
+    <p class="sub">${t("cat_hint")}</p>
     <div class="catlist">${catList().map(c=>{
       const raw = c.own ? S.cats.find(x=>x.id===c.id).name : (S.catNames||{})[c.id] || t("cat_"+c.id);
       if(c.id===editCat) return `<form class="addgoal catedit" id="catEditForm">
@@ -1744,7 +1745,9 @@ function viewGastos(){
     <form class="addgoal" id="catForm" style="margin-top:0">
       <input type="text" id="catName" placeholder="${esc(t("cat_ph"))}" maxlength="30" required aria-label="${esc(t("cat_ph"))}">
       <button class="btn coral" type="submit">${t("cat_create")}</button>
-    </form></div>
+    </form>
+    <button class="btn ghost small" type="button" data-act="closecats" style="margin-top:14px">${t("cat_close")}</button>
+  </details>
   <div class="grid2">
     <div class="card"><h3>${t("sp_by_cat", monthLong(m))}</h3>${bars(mine)}<button class="x" data-act="gocats">${t("cat_edit_link")}</button></div>
     <div class="card"><h3>${t("sp_year")}</h3>${bars(ex)}</div>
@@ -1804,7 +1807,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.36";
+const APP_VERSION = "2026-12-07.37";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2161,7 +2164,7 @@ function bind(){
 
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-tab],[data-act]"); if(!el) return;
-  if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; editCat = null; render(); window.scrollTo({top:0}); return; }
+  if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; editCat = null; catsOpen = false; render(); window.scrollTo({top:0}); return; }
   const a = el.dataset.act, i = +el.dataset.i;
   if(a==="confirm"){
     /* confirmar = depositar o valor do plano; um «Poupado» que ficou em 0 por engano volta ao valor do plano */
@@ -2204,7 +2207,8 @@ document.addEventListener("click", e=>{
   else if(a==="deltask"){ const id = +el.dataset.id; withUndo(t("rm_done"), ()=>{ S.tasks = S.tasks.filter(x=>x.id!==id); }); }
   else if(a==="delgift"){ const id=+el.dataset.id; if(!isPai() && S.gifts.some(g=>g.id===id && g.task)) return; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
   else if(a==="editcat"){ editCat = el.dataset.id; render(); const f = document.getElementById("catEditName"); if(f) f.focus(); }
-  else if(a==="gocats"){ const c = document.getElementById("catCard"); if(c) c.scrollIntoView({behavior:"smooth", block:"center"}); }
+  else if(a==="gocats"){ const c = document.getElementById("catCard"); if(c){ c.open = true; catsOpen = true; } if(c) c.scrollIntoView({behavior:"smooth", block:"center"}); }
+  else if(a==="closecats"){ catsOpen = false; editCat = null; render(); const c = document.getElementById("catCard"); if(c) c.scrollIntoView({block:"center"}); }
   else if(a==="cancelcat"){ editCat = null; render(); }
   else if(a==="delcat"){ editCat = null; withUndo(t("rm_done"), ()=>{ S.cats = S.cats.filter(c=>c.id!==el.dataset.id); if(lastCat===el.dataset.id) lastCat=null; }); }
   else if(a==="delex"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
