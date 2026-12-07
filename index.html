@@ -311,12 +311,12 @@ const D = {
  nav_aria:["Seções","Sections","Secciones"], who_aria:["Quem está usando","Who is using it","Quién lo usa"],
  t_inicio:["My SuperPiggy","My SuperPiggy","My SuperPiggy"], t_meses:["Coins","Coins","Coins"], t_sonhos:["Sonhos","Dreams","Sueños"],
  t_sim:["E se…?","What if…?","¿Y si…?"], t_aprender:["Aprender","Learn","Aprender"], t_ajustes:["Ajustes","Settings","Ajustes"],
- scene_aria:["Pai e filha de mãos dadas ao lado de uma árvore de moedas que cresce com a poupança","Dad and daughter holding hands next to a coin tree that grows with savings","Padre e hija de la mano junto a un árbol de monedas que crece con el ahorro"],
- seed:["semente","seed","semilla"],
+ scene_aria:["Pai e filha de mãos dadas ao lado de um porquinho que cresce com a poupança","Dad and daughter holding hands next to a piggy that grows with savings","Padre e hija de la mano junto a un cerdito que crece con el ahorro"],
+ seed:["bebê porquinho","baby piggy","cerdito bebé"],
  greet:["Olá, {0}!","Hi, {0}!","¡Hola, {0}!"],
- greet_dad_p:["{0} de 12 meses confirmados. Cada mês confirmado faz a árvore de {k} crescer.","{0} of 12 months confirmed. Every confirmed month makes {k}'s tree grow.","{0} de 12 meses confirmados. Cada mes confirmado hace crecer el árbol de {k}."],
+ greet_dad_p:["{0} de 12 meses confirmados. Cada mês confirmado faz o porquinho de {k} crescer.","{0} of 12 months confirmed. Every confirmed month makes {k}'s piggy grow.","{0} de 12 meses confirmados. Cada mes confirmado hace crecer el cerdito de {k}."],
  greet_kid_on:["Seu cofre está crescendo. Continue assim!","Your piggy bank is growing. Keep it up!","Tu hucha está creciendo. ¡Sigue así!"],
- greet_kid_off:["Quando o {d} confirmar o primeiro mês, sua árvore começa a crescer.","When your {d} confirms the first month, your tree starts to grow.","Cuando tu {d} confirme el primer mes, tu árbol empezará a crecer."],
+ greet_kid_off:["Quando o {d} confirmar o primeiro mês, seu porquinho começa a crescer.","When your {d} confirms the first month, your piggy starts to grow.","Cuando tu {d} confirme el primer mes, tu cerdito empezará a crecer."],
  month_title:["Este mês · {0}","This month · {0}","Este mes · {0}"],
  month_plan:["Das Coins de {0}, o plano é poupar {1} e gastar {2}.","Of the {0} allowance, the plan is to save {1} and spend {2}.","De la paga de {0}, el plan es ahorrar {1} y gastar {2}."],
  month_bonus:["Poupar hoje rende <b>{0}</b> de bônus do {d} neste mês.","Saving now earns <b>{0}</b> of bonus from {d} this month.","Ahorrar ahora te da <b>{0}</b> de bono de {d} este mes."],
@@ -794,22 +794,25 @@ function status(){
 }
 
 /* ---------- mascote: a moeda de capa ---------- */
-function piggy(){
+function piggy(stage=2){
   const cape = colors().filha;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-    <g class="cape"><path d="M40 24Q14 12 2 33L11 34L4 46L16 43L19 54L31 42Z" fill="${cape}"/>
-    <path d="M16 43L19 54L31 42Z" fill="#0002"/></g>
+    ${stage<1 ? "" : `<g class="cape"><path d="M40 24Q14 12 2 33L11 34L4 46L16 43L19 54L31 42Z" fill="${cape}"/>
+    <path d="M16 43L19 54L31 42Z" fill="#0002"/></g>`}
     <rect x="17" y="49" width="8" height="10" rx="3.5" fill="#E3829A"/><rect x="38" y="49" width="8" height="10" rx="3.5" fill="#E3829A"/>
     <ellipse cx="32" cy="38" rx="23" ry="17" fill="#F7B2C2" stroke="#D96E87" stroke-width="2.4"/>
     <path d="M39 24Q40 12 48 14Q51 20 49 27Z" fill="#E3829A" stroke="#D96E87" stroke-width="2" stroke-linejoin="round"/>
     <ellipse cx="53" cy="39" rx="6.5" ry="5.4" fill="#E3829A" stroke="#D96E87" stroke-width="2"/>
     <ellipse cx="51" cy="39" rx="1.1" ry="1.7" fill="#8E3A52"/><ellipse cx="55.4" cy="39" rx="1.1" ry="1.7" fill="#8E3A52"/>
-    <path d="M38 29Q44 26 50 29L49 33Q44 30.500 39 33Z" fill="${cape}"/>
+    ${stage<1 ? "" : `<path d="M38 29Q44 26 50 29L49 33Q44 30.500 39 33Z" fill="${cape}"/>`}
     <ellipse cx="42" cy="31.500" rx="2.600" ry="2.200" fill="#fff"/><circle cx="42.600" cy="31.600" r="1.300" fill="#3A1A24"/>
     <path d="M44 45Q49 48 54 45" stroke="#8E3A52" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <rect x="21" y="20" width="16" height="3.600" rx="1.800" fill="#8E3A52"/>
+    ${stage<2 ? "" : `<rect x="21" y="20" width="16" height="3.600" rx="1.800" fill="#8E3A52"/>
     <circle cx="29" cy="12" r="7.500" fill="#E9B44C" stroke="#B98618" stroke-width="2.400"/>
-    <circle cx="29" cy="12" r="4.600" fill="none" stroke="#F6D77E" stroke-width="1.400"/>
+    <circle cx="29" cy="12" r="4.600" fill="none" stroke="#F6D77E" stroke-width="1.400"/>`}
+    ${stage>0 ? "" : `<path d="M28 22q1-8 7-7q-4 2-2 6" stroke="#D96E87" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="34" cy="38" r="3.2" fill="#F08AA6" opacity=".7"/>
+    <ellipse cx="49" cy="47" rx="4.6" ry="3.6" fill="#7EC8E3" stroke="#3D8FB0" stroke-width="1.4"/><circle cx="49" cy="51.5" r="2.8" fill="none" stroke="#3D8FB0" stroke-width="1.6"/>`}
   </svg>`;
 }
 function mascot(glyph){
@@ -830,18 +833,15 @@ function mascot(glyph){
   </svg>`;
 }
 
-/* ---------- ilustração Pai & Filha + árvore ---------- */
+/* ---------- ilustração Pai & Filha + porquinho que cresce ---------- */
 function scene(p){
   p = Math.max(0, Math.min(1, p));
   const col = colors();
-  const trunkH = 46 + 56*p, cx = 360, base = 232;
-  const crownR = 22 + 46*p, cy = base - trunkH - crownR*0.55;
-  const n = Math.round(p*16);
-  let coins = "";
-  for(let k=0;k<n;k++){
-    const a = k*2.39996, rr = crownR*0.78*Math.sqrt((k+.6)/16);
-    coins += `<circle cx="${(cx+Math.cos(a)*rr).toFixed(1)}" cy="${(cy+Math.sin(a)*rr*0.9).toFixed(1)}" r="6.5" fill="#E9B44C" stroke="#B98618" stroke-width="1.5"/>`;
-  }
+  /* o porquinho cresce com a poupança: bebê, jovem (capa e máscara) e adulto (com a moeda, como no logo) */
+  const cx = 360, base = 234;
+  const stage = p < 0.35 ? 0 : p < 0.75 ? 1 : 2;
+  const k = 1.1 + 1.5*p;
+  const pig = piggy(stage).replace(/<svg[^>]*>/, `<g class="grow-pig" data-stage="${stage}" transform="translate(${(cx-32*k).toFixed(1)} ${(base-59*k).toFixed(1)}) scale(${k.toFixed(3)})">`).replace("</svg>", "</g>");
   return `<svg viewBox="0 0 480 250" role="img" aria-label="${esc(t("scene_aria"))}">
     <ellipse cx="240" cy="236" rx="228" ry="10" fill="#E9D49A" opacity=".7"/>
     <rect x="62" y="206" width="14" height="28" rx="5" fill="#2A3A39"/><rect x="82" y="206" width="14" height="28" rx="5" fill="#2A3A39"/>
@@ -868,12 +868,8 @@ ${S.sex==="m" ? `
     `}
     <path d="M104 166 Q124 184 152 178" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
     <path d="M54 168 q-6 20 0 34" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M${cx-9} ${base} L${cx-5} ${base-trunkH} L${cx+5} ${base-trunkH} L${cx+9} ${base} Z" fill="#8A5A36"/>
-    <circle cx="${cx}" cy="${cy}" r="${crownR}" fill="#6FB07F"/>
-    <circle cx="${cx-crownR*.55}" cy="${cy+crownR*.3}" r="${crownR*.62}" fill="#5FA371"/>
-    <circle cx="${cx+crownR*.58}" cy="${cy+crownR*.25}" r="${crownR*.6}" fill="#5FA371"/>
-    ${coins}
-    ${p<=0.02 ? `<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="13" font-weight="700" fill="#2F6B43">${esc(t("seed"))}</text>`:""}
+    ${pig}
+    ${p<=0.02 ? `<text x="${cx}" y="${(base-59*k+4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#A8435F">${esc(t("seed"))}</text>`:""}
   </svg>`;
 }
 
@@ -1713,7 +1709,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.12";
+const APP_VERSION = "2026-12-07.13";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
