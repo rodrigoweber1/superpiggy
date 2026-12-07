@@ -949,7 +949,7 @@ function chart(c){
 }
 
 /* ---------- vistas ---------- */
-const TABS = [["inicio","t_inicio"],["sonhos","t_sonhos"],["meses","t_meses"],["gastos","t_gastos"],["aprender","t_aprender"],["familia","t_familia"],["proj","t_proj"],["ajustes","t_ajustes"]];
+const TABS = [["sonhos","t_sonhos"],["meses","t_meses"],["inicio","t_inicio"],["gastos","t_gastos"],["aprender","t_aprender"],["familia","t_familia"],["proj","t_proj"],["ajustes","t_ajustes"]];
 
 /* estado de cada sonho no Início: só resultado, o cadastro fica na aba Sonhos */
 function dreamStatus(st){
@@ -1768,7 +1768,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.26";
+const APP_VERSION = "2026-12-07.27";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1802,7 +1802,7 @@ const ICON = {
   ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const MAIN_TABS = ["inicio","sonhos","meses","gastos"];
+const MAIN_TABS = ["sonhos","meses","inicio","gastos"];
 const tabLabel = k => t(Object.fromEntries(TABS)[k]);
 function moreTabs(){ return ["aprender"]; }
 function dadTabs(){ return ["familia","proj"].filter(tabOk); }
