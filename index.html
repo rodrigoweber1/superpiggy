@@ -1829,7 +1829,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.41";
+const APP_VERSION = "2026-12-07.42";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -1865,7 +1865,8 @@ const ICON = {
 /* o My SuperPiggy usa o próprio porquinho no lugar de um ícone de linha */
 const ico = k => k==="inicio" ? `<span class="pigico" aria-hidden="true">${mascot()}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const MAIN_TABS = ["sonhos","meses","inicio","gastos"];
-const tabLabel = k => t(Object.fromEntries(TABS)[k]);
+// o pai vê o(s) porquinho(s) da família; a criança vê o seu
+const tabLabel = k => k==="inicio" && isPai() ? (S.children.length>1 ? "SuperPiggies" : "SuperPiggy") : t(Object.fromEntries(TABS)[k]);
 function moreTabs(){ return ["aprender"]; }
 function dadTabs(){ return ["familia","proj"].filter(tabOk); }
 function renderTabbar(){
@@ -2065,7 +2066,7 @@ function render(){
   document.getElementById("nav").setAttribute("aria-label", t("nav_aria"));
   document.getElementById("who").setAttribute("aria-label", t("who_aria"));
   if(!tabOk(tab)) tab = "inicio";
-  document.getElementById("nav").innerHTML = TABS.filter(([k])=>tabOk(k) && k!=="ajustes").map(([k,l])=>`<button type="button" data-tab="${k}" ${k==="inicio"?'class="home"':""} ${tab===k?'aria-current="page"':""}>${k==="inicio"?`${mascot()}<span class="hometxt">${t(l)}<small>Every coin counts</small></span>`:t(l)}</button>`).join("");
+  document.getElementById("nav").innerHTML = TABS.filter(([k])=>tabOk(k) && k!=="ajustes").map(([k,l])=>`<button type="button" data-tab="${k}" ${k==="inicio"?'class="home"':""} ${tab===k?'aria-current="page"':""}>${k==="inicio"?`${mascot()}<span class="hometxt">${tabLabel(k)}<small>Every coin counts</small></span>`:t(l)}</button>`).join("");
   renderTabbar(); closeSheet();
   const bs = document.getElementById("btnSet");
   bs.innerHTML = ico("ajustes"); bs.setAttribute("aria-label", t("t_ajustes")); bs.title = t("t_ajustes");
