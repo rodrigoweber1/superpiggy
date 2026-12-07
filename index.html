@@ -133,6 +133,8 @@ label.f input[type=color]{display:block;margin-top:6px;width:64px;height:40px;bo
 .goal:first-of-type{border-top:0}
 .goal h4{margin:0;font-size:1.02rem}
 .tk-act{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center} .tk-act input{width:110px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#FFFEFB}
+.catlist{margin-bottom:12px} .catrow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0} .catrow:first-child{border-top:0} .catrow span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.catlist .catedit{margin:6px 0;align-items:center}
 .goal.editing{grid-template-columns:1fr} .goal.editing .addgoal{margin-top:0}
 .subsec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)} .subsec h4{margin:0 0 8px;font-size:1.02rem}
 .goal .when{color:var(--muted);font-size:.88rem}
@@ -587,11 +589,10 @@ const D = {
  pj_end_p:["Poupança + bônus + {0} de juros do banco, que não saem do seu bolso.","Savings + bonus + {0} of bank interest, which doesn't come from your pocket.","Ahorro + bono + {0} de intereses del banco, que no salen de tu bolsillo."],
  pj_th_year:["Ano","Year","Año"], pj_th_cost:["Custo para você","Cost to you","Costo para ti"], pj_year_n:["Ano {0}","Year {0}","Año {0}"],
  pj_note:["Considera que não haverá gastos do cofre e que os valores se mantêm, exceto pelo reajuste anual. O saldo inicial do cofre é o do plano.","Assumes no spending from the piggy bank and that amounts stay the same apart from the yearly increase. The starting balance is the plan's.","Supone que no habrá gastos de la hucha y que los importes se mantienen salvo el aumento anual. El saldo inicial es el del plan."],
- cat_h:["Suas categorias de gasto","Your spending categories","Tus categorías de gasto"],
- cat_hint:["Crie tipos de gasto do seu jeito: livros, passeios, cabelo…","Create your own types of spending: books, outings, haircut…","Crea tus propios tipos de gasto: libros, paseos, peluquería…"],
+ cat_h:["Suas categorias de gasto","Your spending categories","Tus categorías de gasto"], cat_edit_link:["editar categorias","edit categories","editar categorías"], cat_saved:["Categoria atualizada","Category updated","Categoría actualizada"], cat_edit_aria:["Novo nome de {0}","New name for {0}","Nuevo nombre de {0}"],
+ cat_hint:["Toque em «editar» para mudar um nome, ou crie tipos do seu jeito: livros, passeios, cabelo…","Tap “edit” to rename one, or create your own: books, outings, haircut…","Toca «editar» para cambiar un nombre o crea los tuyos: libros, paseos, peluquería…"],
  cat_ph:["Nova categoria (ex.: Livros)","New category (e.g. Books)","Nueva categoría (p. ej.: Libros)"], cat_create:["Criar categoria","Create category","Crear categoría"],
  cat_created:["Categoria criada","Category created","Categoría creada"], cat_dup:["Essa categoria já existe","That category already exists","Esa categoría ya existe"],
- cat_none:["Você ainda não criou categorias próprias.","You haven't created any categories yet.","Aún no has creado categorías propias."],
  bt_dad:["Texto do botão do pai","Dad button text","Texto del botón del padre"], bt_kid:["Texto do botão da filha","Daughter button text","Texto del botón de la hija"],
  bt_hint:["Deixe em branco para usar o padrão. Ex.: Papai, Rodrigo, Maria.","Leave blank to use the default. E.g. Daddy, Rodrigo, Maria.","Déjalo en blanco para usar el predeterminado. P. ej.: Papi, Rodrigo, María."],
  b_first_e:["Primeiro mês confirmado!","First month confirmed!","¡Primer mes confirmado!"],
@@ -623,10 +624,10 @@ const todayYM = () => { const d = new Date(); return d.getFullYear() + "-" + Str
 const DEFAULTS = {
   filha:"Maria Luiza", pai:"",
   mesada:50, save:50, bonusPct:10, bonusCap:10, bonusGifts:true, base:"acc", tae:1.15, initial:0,
-  sex:"f", start:todayYM(), span:12, months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], tasks:[], seen:null, years:[], raise:0, cats:[], kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
+  sex:"f", start:todayYM(), span:12, months:{}, goals:[], withdrawals:[], expenses:[], gifts:[], tasks:[], seen:null, years:[], raise:0, cats:[], catNames:{}, kidId:"k1", children:[], cur:0, lastBackup:null, cover:true, coverSound:true, coverReduce:false, btnPai:"", btnFilha:"", role:"pai",
   lang:"pt", theme:"classic", cPai:"#1F5C5A", cFilha:"#E8735A"
 };
-const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","sex","start","span","months","goals","withdrawals","expenses","gifts","tasks","seen","years","raise","cats","btnFilha","cFilha"];
+const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","sex","start","span","months","goals","withdrawals","expenses","gifts","tasks","seen","years","raise","cats","catNames","btnFilha","cFilha"];
 const pickKid = o => { const r = {}; CHILD_KEYS.forEach(k=>{ r[k] = structuredClone(o[k]); }); return r; };
 /* as antigas «retiradas» viram gastos (com o sonho, se houver) */
 function migrateWd(r){
@@ -650,6 +651,7 @@ let S = load();
 function syncKid(){ if(Array.isArray(S.children) && S.children[S.cur]) S.children[S.cur] = pickKid(S); }
 const snapS = () => { syncKid(); return JSON.stringify(S); };
 let tab = "inicio", lastShown = "inicio";
+let editCat = null;
 let editGoal = null; /* posição do sonho que está sendo editado */
 let sim = null;
 
@@ -782,7 +784,7 @@ const tabOk = k => (k!=="proj" || isPai()) && (k!=="familia" || (isPai() && S.ch
 const kidLabel = () => S.btnFilha || (S.children.length>1 ? S.filha : t(S.sex==="m" ? "son" : "daughter"));
 const kidRec = id => id===S.kidId ? S : S.children.find(c=>c.kidId===id);
 const KID_COLORS = ["#E8735A","#7B5CD6","#2E8BC0","#D99A00","#3E9B6B","#C2477B"];
-function switchKid(i){ editGoal = null;
+function switchKid(i){ editGoal = null; editCat = null;
   if(i===S.cur || !S.children[i]) return;
   /* no modo filho, cada um só vê a própria conta: trocar de filho é coisa do pai */
   if(!isPai()) return;
@@ -1390,7 +1392,7 @@ function sheetXml(rows, widths){
 function exportXlsx(){
   syncKid();
   const H = x => ({h:x}), mlabel = (rec,i) => { const [y,m] = rec.start.split("-").map(Number); return cap(new Date(y,m-1+i,1).toLocaleDateString(loc(),{month:"long",year:"numeric"})); };
-  const catNm = (rec,id) => ["snacks","fun","gifts","stuff","other"].includes(id) ? t("cat_"+id) : ((rec.cats||[]).find(c=>c.id===id)||{name:t("cat_other")}).name;
+  const catNm = (rec,id) => ["snacks","fun","gifts","stuff","other"].includes(id) ? (rec.catNames||{})[id] || t("cat_"+id) : ((rec.cats||[]).find(c=>c.id===id)||{name:t("cat_other")}).name;
   const used = new Set([t("xl_summary")]), sheets = [];
   const summary = [[H(t("xl_name")),H(t("xl_now")),H(t("xl_fc")),H(t("th_saved")),H(t("th_bonus")),H(t("th_int")),H(t("xl_confirmed"))]];
   S.children.forEach(c=>{
@@ -1687,7 +1689,8 @@ function viewHistory(){
 let spMonth = null, ctPrice = 0;
 const CATS = ["snacks","fun","gifts","stuff","other"];
 let lastCat = null;
-const catList = () => CATS.map(k=>({id:k, name:t("cat_"+k), own:false})).concat((S.cats||[]).map(c=>({id:c.id, name:esc(c.name), own:true})));
+/* as categorias prontas podem ganhar outro nome (S.catNames) */
+const catList = () => CATS.map(k=>({id:k, name:(S.catNames||{})[k] ? esc(S.catNames[k]) : t("cat_"+k), own:false})).concat((S.cats||[]).map(c=>({id:c.id, name:esc(c.name), own:true})));
 const catOf = e => catList().some(c=>c.id===e.cat) ? e.cat : "other";
 const catName = id => (catList().find(c=>c.id===id) || {name:t("cat_other")}).name;
 function viewGastos(){
@@ -1727,14 +1730,20 @@ function viewGastos(){
       ${pai && freeGoals.length ? `<select id="eGoal" aria-label="${esc(t("wd_aria_goal"))}"><option value="">${t("wd_nogoal")}</option>${freeGoals.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>` : ""}
       <button class="btn coral" type="submit">${t("sp_add")}</button>
     </form></div>
-  <div class="card stack"><h3>${t("cat_h")}</h3><p class="sub">${t("cat_hint")}</p>
-    <div class="row" style="margin-bottom:12px">${(S.cats||[]).length ? S.cats.map(c=>`<span class="tag ok" style="background:var(--coral-soft);color:var(--ink);font-size:.86rem">${esc(c.name)} <button class="x" data-act="delcat" data-id="${c.id}" aria-label="${esc(t("remove"))}">${t("remove")}</button></span>`).join("") : `<span class="sub" style="margin:0">${t("cat_none")}</span>`}</div>
+  <div class="card stack" id="catCard"><h3>${t("cat_h")}</h3><p class="sub">${t("cat_hint")}</p>
+    <div class="catlist">${catList().map(c=>{
+      const raw = c.own ? S.cats.find(x=>x.id===c.id).name : (S.catNames||{})[c.id] || t("cat_"+c.id);
+      if(c.id===editCat) return `<form class="addgoal catedit" id="catEditForm">
+        <input type="text" id="catEditName" value="${esc(raw)}" maxlength="30" aria-label="${esc(t("cat_edit_aria", raw))}" ${c.own?"required":`placeholder="${esc(t("cat_"+c.id))}"`}>
+        <button class="btn coral small" type="submit">${t("ge_save")}</button><button class="btn ghost small" type="button" data-act="cancelcat">${t("ge_cancel")}</button></form>`;
+      return `<div class="catrow"><span>${c.name}</span><button class="x" data-act="editcat" data-id="${c.id}">${t("ge_edit")}</button>${c.own ? `<button class="x" data-act="delcat" data-id="${c.id}">${t("remove")}</button>` : ""}</div>`;
+    }).join("")}</div>
     <form class="addgoal" id="catForm" style="margin-top:0">
       <input type="text" id="catName" placeholder="${esc(t("cat_ph"))}" maxlength="30" required aria-label="${esc(t("cat_ph"))}">
       <button class="btn coral" type="submit">${t("cat_create")}</button>
     </form></div>
   <div class="grid2">
-    <div class="card"><h3>${t("sp_by_cat", monthLong(m))}</h3>${bars(mine)}</div>
+    <div class="card"><h3>${t("sp_by_cat", monthLong(m))}</h3>${bars(mine)}<button class="x" data-act="gocats">${t("cat_edit_link")}</button></div>
     <div class="card"><h3>${t("sp_year")}</h3>${bars(ex)}</div>
   </div>
   <div class="note stack">${t("sp_tip")}</div>`;
@@ -1792,7 +1801,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.33";
+const APP_VERSION = "2026-12-07.34";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2124,6 +2133,16 @@ function bind(){
   });
   const ec = document.getElementById("eCat");
   if(ec) ec.addEventListener("change", e=>{ lastCat = e.target.value; });
+  const cef = document.getElementById("catEditForm");
+  if(cef) cef.addEventListener("submit", e=>{
+    e.preventDefault();
+    const name = document.getElementById("catEditName").value.trim(), own = S.cats.find(c=>c.id===editCat);
+    if(own && !name) return;
+    if(name && catList().some(c=>c.id!==editCat && c.name.toLowerCase()===esc(name).toLowerCase())){ toast(t("cat_dup")); return; }
+    if(own) own.name = name;
+    else{ S.catNames = Object.assign({}, S.catNames); if(!name || name===t("cat_"+editCat)) delete S.catNames[editCat]; else S.catNames[editCat] = name; }
+    editCat = null; save(); render(); toast(t("cat_saved"));
+  });
   const cf = document.getElementById("catForm");
   if(cf) cf.addEventListener("submit", e=>{
     e.preventDefault();
@@ -2139,7 +2158,7 @@ function bind(){
 
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-tab],[data-act]"); if(!el) return;
-  if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; render(); window.scrollTo({top:0}); return; }
+  if(el.dataset.tab){ tab = el.dataset.tab; editGoal = null; editCat = null; render(); window.scrollTo({top:0}); return; }
   const a = el.dataset.act, i = +el.dataset.i;
   if(a==="confirm"){
     /* confirmar = depositar o valor do plano; um «Poupado» que ficou em 0 por engano volta ao valor do plano */
@@ -2181,7 +2200,10 @@ document.addEventListener("click", e=>{
   else if(a==="tkundo"){ if(!isPai()) return; const id = +el.dataset.id; withUndo(t("tk_undone"), ()=>{ S.gifts = S.gifts.filter(g=>g.task!==id); }); }
   else if(a==="deltask"){ const id = +el.dataset.id; withUndo(t("rm_done"), ()=>{ S.tasks = S.tasks.filter(x=>x.id!==id); }); }
   else if(a==="delgift"){ const id=+el.dataset.id; if(!isPai() && S.gifts.some(g=>g.id===id && g.task)) return; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
-  else if(a==="delcat"){ withUndo(t("rm_done"), ()=>{ S.cats = S.cats.filter(c=>c.id!==el.dataset.id); if(lastCat===el.dataset.id) lastCat=null; }); }
+  else if(a==="editcat"){ editCat = el.dataset.id; render(); const f = document.getElementById("catEditName"); if(f) f.focus(); }
+  else if(a==="gocats"){ const c = document.getElementById("catCard"); if(c) c.scrollIntoView({behavior:"smooth", block:"center"}); }
+  else if(a==="cancelcat"){ editCat = null; render(); }
+  else if(a==="delcat"){ editCat = null; withUndo(t("rm_done"), ()=>{ S.cats = S.cats.filter(c=>c.id!==el.dataset.id); if(lastCat===el.dataset.id) lastCat=null; }); }
   else if(a==="delex"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
   else if(a==="editgoal"){ editGoal = +el.dataset.k; render(); const f = document.getElementById("geName"); if(f) f.focus(); }
   else if(a==="canceledit"){ editGoal = null; render(); }
