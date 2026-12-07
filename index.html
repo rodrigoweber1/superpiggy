@@ -109,7 +109,9 @@ main{padding:24px 0 60px}
 .grow-pig{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pig-hop{transform-box:fill-box;transform-origin:50% 100%}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
-.legend span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.legend span::before{content:"";display:inline-block;width:26px;height:4px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 10px)}
+.legend span.area::before{width:14px;height:14px;border-radius:3px;background:#F7E4BB;box-shadow:inset 0 0 0 1px #D9A53C}
 .chart{width:100%;height:auto;display:block}
 
 .tablewrap{overflow-x:auto;margin:0 -6px;padding:0 6px}
@@ -1085,14 +1087,14 @@ function chart(c){
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
     ${goalSvg}
-    <path d="${line("dcum")}" fill="none" stroke="#6B7775" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <path d="${line("dcum")}" fill="none" stroke="#D9692B" stroke-width="3" stroke-dasharray="9 7"/>
     <path d="${line("bal")}" fill="none" stroke="${col.pai}" stroke-width="3.5" stroke-linejoin="round"/>
     ${dots}
     ${freeSvg}
     <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="${col.pai}">${money(end.bal)}</text>
-    ${Math.abs(end.bal - end.dcum)<=0.004 ? "" : `<text class="cum-end" x="${x(n)-2}" y="${cumY}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#4F5B59">${money(end.dcum)}</text>`}
+    ${Math.abs(end.bal - end.dcum)<=0.004 ? "" : `<text class="cum-end" x="${x(n)-2}" y="${cumY}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#A84A10">${money(end.dcum)}</text>`}
   </svg>
-  <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum", dadName())}</span><span style="--c:#E9B44C">${t("leg_diff", money(free))}</span></div><p class="sub" style="margin:10px 0 0">${t("leg_avg", money(avg))}</p>${goalTxt}`;
+  <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span class="dash" style="--c:#D9692B">${t("leg_cum", dadName())}</span><span class="area">${t("leg_diff", money(free))}</span></div><p class="sub" style="margin:10px 0 0">${t("leg_avg", money(avg))}</p>${goalTxt}`;
 }
 
 /* ---------- vistas ---------- */
@@ -1948,7 +1950,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.69";
+const APP_VERSION = "2026-12-08.70";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
