@@ -78,10 +78,11 @@ main{padding:24px 0 60px}
 .dst-tag.ok{background:#E3F3E6;color:#23753A} .dst-tag.warn{background:#FDEBD8;color:#A3540C}
 .dst .bar.big i{background:var(--dc)}
 .dst-when{margin:10px 0 0;font-size:.9rem} .dst-when .early{color:#23753A} .dst-when .late{color:#B3372B}
-.plankpi{margin-top:18px}
-.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:10px}
-.kpi{background:#F4F0E4;border-radius:14px;padding:12px 14px}
-.kpi b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums} .kpi span{font-size:.82rem;color:var(--muted);font-weight:700}
+.planmini{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+.planmini h4{margin:0 0 4px;font-size:.8rem;color:var(--muted)}
+.planmini dl{margin:0;display:grid;gap:2px}
+.planmini dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.planmini dd{margin:0;font-weight:800;color:var(--ink,inherit);white-space:nowrap;font-variant-numeric:tabular-nums}
 .grow-pig{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pig-hop{transform-box:fill-box;transform-origin:50% 100%}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
@@ -952,12 +953,12 @@ function dreamStatus(st){
 }
 
 /* os números do plano definidos em Ajustes */
-function planCard(){
+function planMini(){
   const pct = v => (+v).toLocaleString(loc(),{maximumFractionDigits:2}) + "%";
-  const kpi = (v, k) => `<div class="kpi"><b>${v}</b><span>${t(k)}</span></div>`;
-  return `<div class="card plankpi"><h3>${t("pk_h", esc(S.filha))}</h3><div class="kpis">
-    ${kpi(money(S.mesada), "pk_coins")}${kpi(pct(S.bonusPct), "pk_bonus")}${kpi(money(S.bonusCap), "pk_cap")}${kpi(pct(S.tae), "pk_int")}${kpi(spanOf(S), "pk_span")}
-  </div></div>`;
+  const row = (v, k) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`;
+  return `<div class="planmini"><h4>${t("pk_h", esc(S.filha))}</h4><dl>
+    ${row(money(S.mesada), "pk_coins")}${row(pct(S.bonusPct), "pk_bonus")}${row(money(S.bonusCap), "pk_cap")}${row(pct(S.tae), "pk_int")}${row(spanOf(S), "pk_span")}
+  </dl></div>`;
 }
 
 function viewInicio(){
@@ -999,9 +1000,9 @@ function viewInicio(){
       ${st.lostGain>0.004 ? `<p class="sub" style="margin:10px 0 0">${t("bal_lost", money(st.lostGain))}</p>` : ""}
       <div style="margin-top:18px"><div class="bar" aria-label="${esc(t("progress_aria"))}"><i style="width:${(p*100).toFixed(1)}%"></i></div>
       <div class="legend" style="margin-top:6px">${t("progress_txt", Math.round(p*100), money(c.final))}</div></div>
+      ${planMini()}
     </div>
   </div>
-  ${planCard()}
   <div class="grid2">
     ${mesInfo}
     <div class="card"><h3>${t("grow_title")}</h3>
@@ -1710,7 +1711,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.17";
+const APP_VERSION = "2026-12-07.18";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
