@@ -394,7 +394,7 @@ const D = {
  deposited:["Depositado","Deposited","Depositado"], on_way:["A caminho","On the way","En camino"],
  kid_vault:["Cofre de {k}","{k}'s piggy bank","Hucha de {k}"],
  forecast:["Previsão para daqui a 12 meses: <b>{0}</b>","Forecast for 12 months from now: <b>{0}</b>","Previsión a 12 meses: <b>{0}</b>"],
- saved_by_you:["Poupado por você","Saved by you","Ahorrado por ti"], dad_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
+ saved_by_you:["Poupado","Saved","Ahorrado"], dad_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
  bank_int:["Juros do banco","Bank interest","Intereses del banco"], already_wd:["Já gasto do cofre","Already spent","Ya gastado"],
  progress_aria:["Progresso do plano","Plan progress","Progreso del plan"],
  progress_txt:["{0}% do objetivo de {1}","{0}% of the {1} goal","{0}% del objetivo de {1}"],
@@ -1845,7 +1845,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.43";
+const APP_VERSION = "2026-12-07.44";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
