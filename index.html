@@ -655,7 +655,7 @@ const D = {
  pj_avg:["Média por mês","Average per month","Promedio por mes"], pj_allow:["Coins","Allowance","Paga"], pj_bonus_paid:["Bônus pago","Bonus paid","Bono pagado"],
  pj_where_h:["Para onde vai o seu dinheiro","Where your money goes","Adónde va tu dinero"],
  pj_spent:["Gasto por {k}","Spent by {k}","Gastado por {k}"],
- pj_vault:["Vai para o cofre (Coins + bônus)","Goes into the piggy bank (Coins + bonus)","Va a la hucha (Coins + bono)"],
+ pj_vault:["Vai para o cofre (Coins + bônus + juros)","Goes into the piggy bank (Coins + bonus + interest)","Va a la hucha (Coins + bono + intereses)"],
  pj_end:["Saldo final do cofre","Final piggy bank balance","Saldo final de la hucha"],
  pj_end_p:["Coins + bônus + {0} de juros do banco, que não saem do seu bolso.","Coins + bonus + {0} of bank interest, which doesn't come from your pocket.","Coins + bono + {0} de intereses del banco, que no salen de tu bolsillo."],
  pj_th_year:["Ano","Year","Año"], pj_th_cost:["Custo para você","Cost to you","Costo para ti"], pj_year_n:["Ano {0}","Year {0}","Año {0}"],
@@ -1748,7 +1748,7 @@ function invOut(){
   const ys = per[0].ys.map((_,i)=>{ const Y = {allow:0, bonus:0, saved:0, spent:0, interest:0, bal:0}; per.forEach(p=>Object.keys(Y).forEach(k=>{ Y[k] += p.ys[i][k]; })); return Y; });
   const sum = k => ys.reduce((a,y)=>a+y[k],0);
   const allow = sum("allow"), bonus = sum("bonus"), cost = allow + bonus, spent = sum("spent"), saved = sum("saved"), interest = sum("interest");
-  const toVault = saved + bonus, pctSpent = cost>0 ? spent/cost*100 : 0;
+  const toVault = saved + bonus + interest, pctSpent = spent + toVault > 0 ? spent/(spent + toVault)*100 : 0;
   const rows = ys.map((y,i)=>`<tr><td><b>${t("pj_year_n", i+1)}</b></td><td>${money(y.allow)}</td><td>${money(y.bonus)}</td><td><b>${money(y.allow+y.bonus)}</b></td><td>${money(y.saved)}</td><td>${money(y.interest)}</td><td><b>${money(y.bal)}</b></td></tr>`).join("");
   const cardsY = ys.map((y,i)=>`<div class="mcard"><div class="mc-head"><b>${t("pj_year_n", i+1)}</b></div>
       <div class="mc-bal"><small>${t("pj_th_cost")}</small><strong>${money(y.allow+y.bonus)}</strong></div>
@@ -1946,7 +1946,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.66";
+const APP_VERSION = "2026-12-07.67";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
