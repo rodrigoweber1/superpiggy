@@ -78,6 +78,10 @@ main{padding:24px 0 60px}
 .dst-tag.ok{background:#E3F3E6;color:#23753A} .dst-tag.warn{background:#FDEBD8;color:#A3540C}
 .dst .bar.big i{background:var(--dc)}
 .dst-when{margin:10px 0 0;font-size:.9rem} .dst-when .early{color:#23753A} .dst-when .late{color:#B3372B}
+.plankpi{margin-bottom:18px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:10px}
+.kpi{background:#F4F0E4;border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums} .kpi span{font-size:.82rem;color:var(--muted);font-weight:700}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
 .chart{width:100%;height:auto;display:block}
@@ -337,6 +341,9 @@ const D = {
  ds_pace:["Neste ritmo: <b>{0}</b>","At this pace: <b>{0}</b>","A este ritmo: <b>{0}</b>"],
  ds_never:["Neste ritmo não chega no fim do plano: faltam <b>{0}</b>","At this pace you don't get there within the plan: <b>{0}</b> short","A este ritmo no llegas en el plan: faltan <b>{0}</b>"],
  ds_early:["{0} antes","{0} early","{0} antes"], ds_late:["{0} depois","{0} late","{0} tarde"], ds_ontime:["no prazo","on time","a tiempo"],
+ pk_h:["Plano de {0}","{0}'s plan","Plan de {0}"],
+ pk_coins:["Coins mensais","Monthly Coins","Coins mensuales"], pk_bonus:["Bônus do pai","Dad's bonus","Bono de papá"], pk_cap:["Teto do bônus por mês","Monthly bonus cap","Tope del bono al mes"],
+ pk_int:["Juros da conta remunerada (ao ano)","Savings account interest (per year)","Interés de la cuenta remunerada (al año)"], pk_span:["Duração do plano (meses)","Plan length (months)","Duración del plan (meses)"],
  leg_avg:["Média que entra por mês (depósitos, bônus, juros e presentes): {0}","Average coming in per month (deposits, bonus, interest and gifts): {0}","Media que entra al mes (depósitos, bono, intereses y regalos): {0}"],
  chart_title:["Como o cofre cresce","How the piggy bank grows","Cómo crece la hucha"],
  chart_p:["Linha grossa: o saldo. Pontos: meses já depositados.","Thick line: the balance. Dots: months already deposited.","Línea gruesa: el saldo. Puntos: meses ya depositados."],
@@ -947,6 +954,15 @@ function dreamStatus(st){
   return `<div class="card stack"><h3>${t("ds_h")}</h3><div class="dst-list">${items}</div></div>`;
 }
 
+/* os números do plano definidos em Ajustes */
+function planCard(){
+  const pct = v => (+v).toLocaleString(loc(),{maximumFractionDigits:2}) + "%";
+  const kpi = (v, k) => `<div class="kpi"><b>${v}</b><span>${t(k)}</span></div>`;
+  return `<div class="card plankpi"><h3>${t("pk_h", esc(S.filha))}</h3><div class="kpis">
+    ${kpi(money(S.mesada), "pk_coins")}${kpi(pct(S.bonusPct), "pk_bonus")}${kpi(money(S.bonusCap), "pk_cap")}${kpi(pct(S.tae), "pk_int")}${kpi(spanOf(S), "pk_span")}
+  </div></div>`;
+}
+
 function viewInicio(){
   const st = status(), c = st.c, p = c.final>0 ? st.now/c.final : 0;
   const ci = currentIdx(); const cur = (ci>=0&&ci<c.rows.length) ? c.rows[ci] : null;
@@ -988,6 +1004,7 @@ function viewInicio(){
       <div class="legend" style="margin-top:6px">${t("progress_txt", Math.round(p*100), money(c.final))}</div></div>
     </div>
   </div>
+  ${planCard()}
   <div class="grid2">
     ${mesInfo}
     <div class="card"><h3>${t("grow_title")}</h3>
@@ -1696,7 +1713,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.11";
+const APP_VERSION = "2026-12-07.12";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
