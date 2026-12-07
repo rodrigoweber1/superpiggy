@@ -333,9 +333,6 @@ const D = {
  bank_int:["Juros do banco","Bank interest","Intereses del banco"], already_wd:["Já gasto do cofre","Already spent","Ya gastado"],
  progress_aria:["Progresso do plano","Plan progress","Progreso del plan"],
  progress_txt:["{0}% do objetivo de {1}","{0}% of the {1} goal","{0}% del objetivo de {1}"],
- grow_title:["Dinheiro que cresce sozinho","Money that grows on its own","Dinero que crece solo"],
- grow_p:["Se poupar todos os meses, em 12 meses o bônus e os juros somam <b>{0}</b> que não saíram do seu bolso.","If you save every month, in 12 months the bonus and interest add up to <b>{0}</b> that didn't come out of your pocket.","Si ahorras todos los meses, en 12 meses el bono y los intereses suman <b>{0}</b> que no salieron de tu bolsillo."],
- bonus_fc:["Bônus previsto","Expected bonus","Bono previsto"], int_fc:["Juros previstos","Expected interest","Intereses previstos"],
  goal_line:["Meta dos sonhos: {0}","Dreams goal: {0}","Meta de los sueños: {0}"],
  goal_hit:["Todos os seus sonhos juntos custam {0}. Neste ritmo, você chega lá em {1}.","All your dreams together cost {0}. At this pace you get there in {1}.","Todos tus sueños juntos cuestan {0}. A este ritmo, llegas en {1}."],
  goal_miss:["Todos os seus sonhos juntos custam {0}. No fim do plano ainda faltam {1}.","All your dreams together cost {0}. At the end of the plan you still need {1}.","Todos tus sueños juntos cuestan {0}. Al final del plan aún faltan {1}."],
@@ -353,7 +350,8 @@ const D = {
  chart_aria:["Gráfico do saldo ao longo de 12 meses","Chart of the balance over 12 months","Gráfico del saldo a lo largo de 12 meses"],
  leg_bal:["Saldo total previsto","Expected total balance","Saldo total previsto"],
  leg_cum:["Só o que você poupa","Only what you save","Solo lo que ahorras"],
- leg_diff:["Diferença: o dinheiro que cresce sozinho","Difference: money that grows on its own","Diferencia: el dinero que crece solo"],
+ leg_diff:["Dinheiro que cresce sozinho (bônus + juros): {0}","Money that grows on its own (bonus + interest): {0}","Dinero que crece solo (bono + intereses): {0}"],
+ grow_tag:["bônus + juros","bonus + interest","bono + intereses"],
  months_h:["Os 12 meses","The 12 months","Los 12 meses"],
  months_p_dad:["Altere as Coins ou o valor poupado de cada mês e confirme quando o depósito for feito.","Edit the allowance or the amount saved for each month and confirm when the deposit is made.","Edita la paga o lo ahorrado de cada mes y confirma cuando se haga el depósito."],
  months_p_kid:["Aqui você vê, mês a mês, como seu dinheiro cresce.","Here you see, month by month, how your money grows.","Aquí ves, mes a mes, cómo crece tu dinero."],
@@ -905,6 +903,14 @@ function chart(c){
     <text x="${L+6}" y="${y(goal)-7}" font-size="13" font-weight="800" fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
     ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text x="${x(hit+1)}" y="${y(goal)+28}" text-anchor="middle" font-size="12" font-weight="800" fill="#7B5CD6">${monthShort(hit)}</text>`}`;
   const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthLong(hit)) : t("goal_miss", money(goal), money(goal-end.bal))}</p>`;
+  /* total que cresce sozinho (bônus + juros), escrito junto à faixa amarela */
+  const free = c.tot.bonus + c.tot.interest;
+  const fk = Math.max(1, Math.round(n*.72)), fp = pts[fk], fx = x(fk);
+  const fTop = Math.min(y(fp.dcum)+22, y(av[fk-1])-54), fBand = (y(fp.bal)+y(fp.dcum))/2;
+  const freeSvg = free<=0.004 ? "" : `<g class="free-tag"><line x1="${fx}" x2="${fx}" y1="${fBand}" y2="${fTop}" stroke="#B9822A" stroke-width="2"/><circle cx="${fx}" cy="${fBand}" r="3.5" fill="#B9822A"/>
+    <rect x="${fx-82}" y="${fTop}" width="164" height="46" rx="10" fill="#FCF0D2" stroke="#E9B44C" stroke-width="1.5"/>
+    <text x="${fx}" y="${fTop+22}" text-anchor="middle" font-size="21" font-weight="800" fill="#6E4A06">+ ${money(free)}</text>
+    <text x="${fx}" y="${fTop+39}" text-anchor="middle" font-size="14" font-weight="700" fill="#6E4A06">${t("grow_tag")}</text></g>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
@@ -914,11 +920,12 @@ function chart(c){
     <path d="${avPath}" fill="none" stroke="#C8553D" stroke-width="2.5" stroke-linejoin="round"/>
     ${avDots}
     ${dots}
+    ${freeSvg}
     <text x="${x(n)-6}" y="${y(av[n-1])-9}" text-anchor="end" font-size="13" font-weight="800" fill="#C8553D">${money(av[n-1])}</text>
     <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="13" font-weight="800" fill="${col.pai}">${money(end.bal)}</text>
     <text x="${x(n)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="13" font-weight="800" fill="#6B7775">${money(end.dcum)}</text>
   </svg>
-  <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff")}</span><span style="--c:#C8553D">${t("leg_avg", money(av[n-1]))}</span></div>${goalTxt}`;
+  <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff", money(free))}</span><span style="--c:#C8553D">${t("leg_avg", money(av[n-1]))}</span></div>${goalTxt}`;
 }
 
 /* ---------- vistas ---------- */
@@ -1003,12 +1010,7 @@ function viewInicio(){
       ${planMini()}
     </div>
   </div>
-  <div class="grid2">
-    ${mesInfo}
-    <div class="card"><h3>${t("grow_title")}</h3>
-      <p class="sub">${t("grow_p", money(c.tot.bonus+c.tot.interest))}</p>
-      <div class="pillrow" style="margin-top:0"><div class="pill gold"><b>${money(c.tot.bonus)}</b><span>${t("bonus_fc")}</span></div><div class="pill coral"><b>${money(c.tot.interest)}</b><span>${t("int_fc")}</span></div></div></div>
-  </div>
+  <div class="stack">${mesInfo}</div>
   <div class="card stack"><h3>${t("chart_title")}</h3><p class="sub">${t("chart_p")}</p>${chart(c)}</div>
   ${dreamStatus(st)}
   ${viewBadges()}${viewHistory()}`;
@@ -1711,7 +1713,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.18";
+const APP_VERSION = "2026-12-07.19";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
