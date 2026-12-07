@@ -341,7 +341,7 @@ const D = {
  chart_title:["Como o cofre cresce","How the piggy bank grows","Cómo crece la hucha"],
  chart_p:["Linha grossa: o saldo. Pontos: meses já depositados.","Thick line: the balance. Dots: months already deposited.","Línea gruesa: el saldo. Puntos: meses ya depositados."],
  chart_aria:["Gráfico do saldo ao longo de 12 meses","Chart of the balance over 12 months","Gráfico del saldo a lo largo de 12 meses"],
- leg_bal:["Saldo com juros e bônus","Balance with interest and bonus","Saldo con intereses y bono"],
+ leg_bal:["Saldo total previsto","Expected total balance","Saldo total previsto"],
  leg_cum:["Só o que você poupa","Only what you save","Solo lo que ahorras"],
  leg_diff:["Diferença: o dinheiro que cresce sozinho","Difference: money that grows on its own","Diferencia: el dinero que crece solo"],
  months_h:["Os 12 meses","The 12 months","Los 12 meses"],
@@ -1696,7 +1696,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.9";
+const APP_VERSION = "2026-12-07.10";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
