@@ -566,6 +566,10 @@ const D = {
  ny_unconf:[" Há {0} mês(es) ainda sem confirmar; eles contam como previstos."," {0} month(s) are still unconfirmed; they count as forecast."," Hay {0} mes(es) sin confirmar; cuentan como previstos."],
  ny_done:["Novo ano começado: {0}","New year started: {0}","Nuevo año empezado: {0}"],
  di_bad_h:["Não consegui ler seus dados salvos","I couldn't read your saved data","No pude leer tus datos guardados"],
+ rec_h:["Encontrei dados guardados","I found saved data","Encontré datos guardados"],
+ rec_p:["Uma falha impedia o app de abrir o que você tinha salvo. Há uma cópia de: {0}. Recuperar substitui o que está na tela agora.","A fault stopped the app from opening what you had saved. There is a copy of: {0}. Recovering replaces what is on screen now.","Un fallo impedía abrir lo que habías guardado. Hay una copia de: {0}. Recuperar reemplaza lo que está en pantalla."],
+ rec_months:["{0} mês(es) pago(s)","{0} paid month(s)","{0} mes(es) pagado(s)"],
+ rec_yes:["Recuperar","Recover","Recuperar"], rec_no:["Manter como está","Keep as it is","Dejar como está"], rec_done:["Dados recuperados","Data recovered","Datos recuperados"],
  di_bad_p:["Guardei uma cópia do que estava salvo, sem apagar. Se você tem um backup, restaure agora; senão, comece do zero.","I kept a copy of what was saved, nothing was erased. If you have a backup, restore it now; otherwise start fresh.","Guardé una copia de lo que había, sin borrar nada. Si tienes una copia de seguridad, restáurala ahora; si no, empieza de cero."],
  di_none_h:["Este navegador não deixa salvar dados","This browser won't let the app save data","Este navegador no permite guardar datos"],
  di_none_p:["O que você anotar vai sumir ao fechar a página. Abra o app num navegador normal (fora do modo privado) ou exporte um backup em Ajustes.","Whatever you enter will be lost when you close the page. Open the app in a regular browser (not private mode) or export a backup in Settings.","Lo que anotes se perderá al cerrar la página. Abre la app en un navegador normal (no privado) o exporta una copia en Ajustes."],
@@ -712,8 +716,13 @@ function normalize(o){
   Object.assign(s, structuredClone(s.children[s.cur]));
   return s;
 }
-let dataIssue = null;
+/* tudo o que load() usa (direta ou indiretamente) tem de ser declarado antes desta linha */
+const spanOf = s => Math.min(60, Math.max(12, Math.round((s.span||12)/12)*12));
+const RULE_KEYS = ["bonusPct","bonusCap","base","bonusGifts","tae"];
+const ruleOf = s => Object.fromEntries(RULE_KEYS.map(k=>[k, s[k]]));
+let dataIssue = null, recoverData = null;
 let S = load();
+findRecovery();
 function syncKid(){ if(Array.isArray(S.children) && S.children[S.cur]) S.children[S.cur] = pickKid(S); }
 const snapS = () => { syncKid(); return JSON.stringify(S); };
 let tab = "inicio", lastShown = "inicio";
@@ -721,6 +730,19 @@ let editCat = null;
 let editGoal = null; /* posição do sonho que está sendo editado */
 let sim = null;
 
+/* cópia guardada quando a leitura falhou: se ainda abre e tem dados, o pai pode trazê-la de volta */
+function findRecovery(){
+  try{
+    const old = localStorage.getItem(KEY + "-corrupt"); if(!old || dataIssue) return;
+    if(old === localStorage.getItem(KEY)){ localStorage.removeItem(KEY + "-corrupt"); return; }
+    const o = normalize(JSON.parse(old));
+    if(o.children.some(c=>c.filha)){ recoverData = o; dataIssue = "recover"; }
+  }catch(e){}
+}
+function dropRecovery(){
+  try{ const old = localStorage.getItem(KEY + "-corrupt"); if(old) localStorage.setItem(KEY + "-corrupt-old", old); localStorage.removeItem(KEY + "-corrupt"); }catch(e){}
+  recoverData = null; dataIssue = null;
+}
 function load(){
   let raw = null;
   try{ raw = localStorage.getItem(KEY); }catch(e){ dataIssue = "nostorage"; return normalize({}); }
@@ -768,11 +790,8 @@ function applyTheme(){
 }
 
 /* duração do plano em meses: 12, 24, 36, 48 ou 60 */
-const spanOf = s => Math.min(60, Math.max(12, Math.round((s.span||12)/12)*12));
 const NM = () => spanOf(S);
 /* meses confirmados guardam o que foi depositado: mudar o plano nos Ajustes não reescreve o passado */
-const RULE_KEYS = ["bonusPct","bonusCap","base","bonusGifts","tae"];
-const ruleOf = s => Object.fromEntries(RULE_KEYS.map(k=>[k, s[k]]));
 function freezeDone(r){
   const ms = r.months || {}, idx = Object.keys(ms).filter(k=>ms[k] && ms[k].done);
   if(!idx.length) return r;
@@ -1933,7 +1952,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.59";
+const APP_VERSION = "2026-12-07.60";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2183,7 +2202,9 @@ function render(){
   bp.classList.toggle("on", isPai()); bf.classList.toggle("on", !isPai());
   const kr = document.getElementById("kids"); kr.hidden = S.children.length < 2 || !isPai(); kr.setAttribute("aria-label", t("kids_aria"));
   kr.innerHTML = S.children.map((c,i)=>`<button type="button" class="kid ${i===S.cur?"on":""}" data-act="switchkid" data-i="${i}" aria-pressed="${i===S.cur}">${esc(i===S.cur?S.filha:c.filha)}</button>`).join("");
-  const issue = !dataIssue ? "" : dataIssue==="corrupt"
+  const issue = !dataIssue ? "" : dataIssue==="recover"
+    ? `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("rec_h")}</b><p style="margin:6px 0 12px">${t("rec_p", recoverData.children.map(c=>`${esc(c.filha)} (${t("rec_months", Object.values(c.months||{}).filter(m=>m && m.done).length)})`).join(", "))}</p><div class="row"><button class="btn" data-act="recover">${t("rec_yes")}</button><button class="btn ghost" data-act="recoverno">${t("rec_no")}</button></div></div>`
+    : dataIssue==="corrupt"
     ? `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_bad_h")}</b><p style="margin:6px 0 12px">${t("di_bad_p")}</p><div class="row"><button class="btn" data-act="restorefile">${t("di_restore")}</button><button class="btn ghost" data-act="dismississue">${t("di_fresh")}</button></div></div>`
     : `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_none_h")}</b><p style="margin:6px 0 12px">${t("di_none_p")}</p><div class="row"><button class="btn ghost" data-act="dismississue">${t("di_ok")}</button></div></div>`;
   document.getElementById("view").innerHTML = issue + (noKid() && tab!=="ajustes" ? viewNoKid() : {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,gastos:viewGastos,proj:viewProj,familia:viewFamilia,aprender:viewAprender,ajustes:viewAjustes}[tab]());
@@ -2357,6 +2378,8 @@ document.addEventListener("click", e=>{
     } }
   else if(a==="addfirst"){ setSec = "filhos"; tab = "ajustes"; render(); toTop(); const n = document.getElementById("kidNew"); if(n) n.focus(); }
   else if(a==="rmkid"){ if(confirm(t("kid_remove_confirm", S.filha))){ const nm = S.filha; withUndo(t("kid_removed", nm), removeCurKid); } }
+  else if(a==="recover"){ const snap = snapS(), o = recoverData; dropRecovery(); S = o; sim = null; inv = null; save(); render(); toastUndo(t("rec_done"), snap); }
+  else if(a==="recoverno"){ dropRecovery(); render(); }
   else if(a==="dismississue"){ dataIssue = null; render(); }
   else if(a==="restorefile"){ const i = document.createElement("input"); i.type = "file"; i.accept = ".json,.xlsx,application/json"; i.onchange = () => { if(i.files[0]) importFile(i.files[0]); }; i.click(); }
   else if(a==="tkdone"){
