@@ -944,6 +944,10 @@ function chart(c){
     <rect x="${fx-tw/2}" y="${fTop}" width="${tw}" height="${th}" rx="8" fill="#FCF0D2" stroke="#E9B44C" stroke-width="1.2"/>
     <text x="${fx}" y="${fTop+17}" text-anchor="middle" font-size="${m?15:14}" font-weight="800" fill="#6E4A06">+ ${money(free)}</text>
     ${lines.map((l,i)=>`<text x="${fx}" y="${fTop+30+i*13}" text-anchor="middle" font-size="${m?11.5:11}" font-weight="700" fill="#6E4A06">${l}</text>`).join("")}</g>`;
+  /* o valor da linha tracejada fica inteiro abaixo dela: mede a altura da linha onde o texto começa */
+  const lk = Math.max(0, n * (x(n) - 6 - (m?70:62) - L) / (W-L-R)), lf = Math.floor(lk);
+  const lv = pts[lf].dcum + (pts[Math.min(n, lf+1)].dcum - pts[lf].dcum) * (lk-lf);
+  const cumY = Math.min(H-B-4, Math.max(y(lv), y(end.dcum)) + fv);
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chart_aria"))}">
     ${grid}${xl}
     <path d="${area}" fill="#E9B44C" opacity=".28"/>
@@ -956,7 +960,7 @@ function chart(c){
     ${freeSvg}
     <text x="${x(n)-6}" y="${y(av[n-1])-9}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#B0432C">${money(av[n-1])}</text>
     <text x="${x(n)-6}" y="${y(end.bal)-10}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="${col.pai}">${money(end.bal)}</text>
-    <text x="${x(n)-6}" y="${y(end.dcum)+18}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#4F5B59">${money(end.dcum)}</text>
+    <text class="cum-end" x="${x(n)-2}" y="${cumY}" text-anchor="end" font-size="${fv}" font-weight="800" ${halo} fill="#4F5B59">${money(end.dcum)}</text>
   </svg>
   <div class="legend"><span style="--c:${col.pai}">${t("leg_bal")}</span><span style="--c:#6B7775">${t("leg_cum")}</span><span style="--c:#E9B44C">${t("leg_diff", lines.join(" "), money(free))}</span><span style="--c:#C8553D">${t("leg_avg", money(av[n-1]))}</span></div>${goalTxt}`;
 }
@@ -1781,7 +1785,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.31";
+const APP_VERSION = "2026-12-07.32";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
