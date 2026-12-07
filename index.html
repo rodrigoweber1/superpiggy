@@ -42,7 +42,11 @@ header.top{background:var(--paper);border-bottom:1px solid var(--line);position:
 #nav button[aria-current="page"]{background:var(--teal);color:#fff}
 /* My SuperPiggy é o centro do app: destaque permanente no desktop */
 #nav button.home{display:inline-flex;align-items:center;gap:7px;padding:5px 16px 5px 10px;background:var(--teal-soft);color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
-#nav button.home svg{width:28px;height:28px;flex:none}
+#nav button.home svg{width:36px;height:36px;flex:none}
+#nav button.home .hometxt{display:block;text-align:left;line-height:1.15}
+#nav button.home small{display:block;font-size:.7rem;font-weight:600;font-style:italic;opacity:.85}
+/* no desktop a marca vive no próprio botão central */
+@media screen and (min-width:761px){.brand{display:none}#nav{margin-left:0}.top .people{margin-left:auto}}
 #nav button.home[aria-current="page"]{background:var(--teal);color:#fff}
 .who{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:3px}
 .who button{border:0;background:none;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer}
@@ -1815,7 +1819,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-07.39";
+const APP_VERSION = "2026-12-07.40";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2051,7 +2055,7 @@ function render(){
   document.getElementById("nav").setAttribute("aria-label", t("nav_aria"));
   document.getElementById("who").setAttribute("aria-label", t("who_aria"));
   if(!tabOk(tab)) tab = "inicio";
-  document.getElementById("nav").innerHTML = TABS.filter(([k])=>tabOk(k) && k!=="ajustes").map(([k,l])=>`<button type="button" data-tab="${k}" ${k==="inicio"?'class="home"':""} ${tab===k?'aria-current="page"':""}>${k==="inicio"?mascot():""}${t(l)}</button>`).join("");
+  document.getElementById("nav").innerHTML = TABS.filter(([k])=>tabOk(k) && k!=="ajustes").map(([k,l])=>`<button type="button" data-tab="${k}" ${k==="inicio"?'class="home"':""} ${tab===k?'aria-current="page"':""}>${k==="inicio"?`${mascot()}<span class="hometxt">${t(l)}<small>Every coin counts</small></span>`:t(l)}</button>`).join("");
   renderTabbar(); closeSheet();
   const bs = document.getElementById("btnSet");
   bs.innerHTML = ico("ajustes"); bs.setAttribute("aria-label", t("t_ajustes")); bs.title = t("t_ajustes");
