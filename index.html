@@ -292,6 +292,12 @@ input[type=range]{width:100%;accent-color:var(--coral-ink);height:28px}
 @media (max-width:760px){.people:has(#kids:not([hidden])){flex:1 1 100%;order:2} .top .wrap{column-gap:10px}}
 .kid{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:.85rem;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
 .kid.on{background:var(--coral-ink);color:#fff;border-color:transparent}
+.welcome{max-width:520px;margin:0 auto;text-align:center} .welcome h1{font-size:1.5rem;margin:8px 0} .wl-pig{width:96px;margin:0 auto}
+.wl-steps{text-align:left;padding-left:22px;margin:14px 0} .wl-steps li{margin:6px 0} .welcome .addgoal{justify-content:center} .welcome>button.x{margin-top:12px}
+.startcard{margin-bottom:18px} .startcard h2{margin:0 0 6px;font-size:1.15rem} .startcard ol{list-style:none;margin:0;padding:0}
+.startcard li{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 0;border-top:1px solid var(--line)} .startcard li:first-child{border-top:0}
+.startcard li>div{flex:1 1 180px;min-width:0} .startcard li b{display:block} .startcard li small{display:block;color:var(--muted)} .startcard li.done b{color:var(--muted)}
+.st-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);font-weight:800;flex:none}
 /* nomes longos: quebram dentro do texto e encurtam nos botões, sem alargar a página (tabelas não quebram) */
 body{overflow-wrap:anywhere} table,.tabbar,header.top nav{overflow-wrap:normal}
 .grid2>*,#view .card,#view .goal>*,label.f{min-width:0} select{max-width:100%;min-width:0}
@@ -688,9 +694,27 @@ const D = {
  set_sec_gen:["Geral","General","General"], set_sec_kids:["Filhos","Children","Hijos"],
  kids_h:["Seus filhos","Your children","Tus hijos"], kids_aria:["Escolher filho","Choose child","Elegir hijo"],
  kids_p:["Cada filho tem seu próprio plano, cofre, metas e gastos. Escolha um para ver ou editar.","Each child has their own plan, piggy bank, goals and spending. Pick one to view or edit.","Cada hijo tiene su propio plan, hucha, metas y gastos. Elige uno para ver o editar."],
- nokid_h:["Nenhum filho cadastrado","No child added yet","Ningún hijo registrado"],
  nokid_p:["Cadastre o primeiro filho para criar o plano e o porquinho dele.","Add your first child to create their plan and piggy bank.","Registra al primer hijo para crear su plan y su hucha."],
- nokid_btn:["Cadastrar filho","Add child","Registrar hijo"],
+ wl_h:["Boas-vindas ao SuperPiggy","Welcome to SuperPiggy","Te damos la bienvenida a SuperPiggy"],
+ wl_p:["A mesada num cofre que a criança vê crescer, para aprender a poupar.","Pocket money in a piggy bank your child can watch grow, to learn to save.","La paga en una hucha que se ve crecer, para aprender a ahorrar."],
+ wl_1:["Você define quantas Coins (euros) por mês.","You set how many Coins (euros) a month.","Tú decides cuántas Coins (euros) al mes."],
+ wl_2:["Cada mês, confirma o que entregou.","Each month, you confirm what you paid.","Cada mes confirmas lo que entregaste."],
+ wl_3:["A criança escolhe sonhos e acompanha o cofre.","Your child picks dreams and follows the piggy bank.","Tu hijo o hija elige sueños y sigue la hucha."],
+ wl_btn:["Começar","Start","Empezar"],
+ wl_imp:["Já uso o SuperPiggy: importar uma cópia","I already use SuperPiggy: import a copy","Ya uso SuperPiggy: importar una copia"],
+ st_h:["Primeiros passos","First steps","Primeros pasos"], st_done:["Feito","Done","Hecho"],
+ st_greet:["Faltam poucos passos para o porquinho de {0} começar.","A few steps and {0}'s piggy bank gets going.","Quedan pocos pasos para que empiece la hucha de {0}."],
+ st_1:["Definir as Coins do mês","Set the monthly Coins","Definir las Coins del mes"],
+ st_1_p:["Bônus e juros são opcionais e podem ficar para depois.","Bonus and interest are optional and can wait.","El bono y los intereses son opcionales y pueden esperar."],
+ st_1_btn:["Definir","Set","Definir"],
+ st_2:["Confirmar o primeiro pagamento","Confirm the first payment","Confirmar el primer pago"],
+ st_2_p:["Quando entregar o dinheiro, confirme na aba Coins.","When you hand over the money, confirm it in the Coins tab.","Cuando entregues el dinero, confírmalo en la pestaña Coins."],
+ st_2_btn:["Ir a Coins","Go to Coins","Ir a Coins"],
+ st_3:["Escolher um sonho","Pick a dream","Elegir un sueño"],
+ st_3_p:["De preferência junto com a criança.","Ideally together with your child.","Mejor junto con tu hijo o hija."],
+ st_3_btn:["Escolher","Choose","Elegir"],
+ st_kid_h:["Seu cofre está sendo preparado","Your piggy bank is being set up","Tu hucha se está preparando"],
+ st_kid_p:["Enquanto isso, que tal escolher um sonho?","Meanwhile, how about picking a dream?","Mientras tanto, ¿qué tal elegir un sueño?"],
  kid_edit:["Corrigir nome de {0}","Edit {0}'s name","Corregir el nombre de {0}"], kid_edit_save:["Salvar","Save","Guardar"],
  kid_add_ph:["Nome do filho ou da filha","Child's name","Nombre del hijo o la hija"], kid_add:["Adicionar","Add","Añadir"],
  kid_added:["{0} adicionado(a)","{0} added","{0} añadido(a)"], kid_dup:["Já existe um filho com esse nome","A child with that name already exists","Ya existe un hijo con ese nombre"],
@@ -1446,7 +1470,8 @@ function viewInicio(){
         <div class="mp-row"><b>${money(due.received)}</b><span class="tag ${due.done?"ok":"due"}">${due.done ? "✓ "+t("mp_paid") : t("mp_open")}</span></div>
         ${late ? `<span class="mp-label" style="margin-top:6px">${t("mp_late", monthLong(cur.i))}</span>` : ""}
       </div>`;
-  return `${bkCard}${nyCard}
+  if(emptyPlan()) return `<div class="card scene" style="margin-bottom:18px"><div class="hello">${isPai() ? `<h1>${t("greet", dadName())}</h1><p>${t("st_greet", esc(S.filha))}</p>` : greet}</div>${scene(0)}</div>${startCard()}`;
+  return `${bkCard}${nyCard}${startCard()}
   <div class="hero">
     <div class="card scene"><div class="hello">${greet}</div>${scene(Math.sqrt(p))}</div>
     <div class="card balance">
@@ -2329,7 +2354,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.102";
+const APP_VERSION = "2026-12-08.103";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2669,7 +2694,29 @@ function render(){
 }
 
 function viewNoKid(){
-  return `<div class="card stack" style="text-align:center"><div style="width:96px;margin:0 auto">${mascot()}</div><h3>${t("nokid_h")}</h3><p class="sub">${t("nokid_p")}</p><div class="row" style="justify-content:center"><button class="btn coral" type="button" data-act="addfirst">${t("nokid_btn")}</button></div></div>`;
+  return `<div class="card stack welcome"><div class="wl-pig">${mascot()}</div><h1>${t("wl_h")}</h1><p class="sub">${t("wl_p")}</p>
+    <ol class="wl-steps"><li>${t("wl_1")}</li><li>${t("wl_2")}</li><li>${t("wl_3")}</li></ol>
+    <form class="addgoal" id="kidForm"><input type="text" id="kidNew" placeholder="${esc(t("kid_add_ph"))}" maxlength="40" required aria-label="${esc(t("kid_add_ph"))}"><select id="kidSex" aria-label="${esc(t("f_sex"))}"><option value="f">${t("sex_f")}</option><option value="m">${t("sex_m")}</option></select><button class="btn coral" type="submit">${t("wl_btn")}</button></form>
+    <button class="x" type="button" data-act="restorefile">${t("wl_imp")}</button></div>`;
+}
+/* família nova: até o primeiro pagamento confirmado, a tela inicial mostra o que falta fazer */
+const starting = () => !(S.years||[]).length && !Object.values(S.months).some(m=>m && m.done);
+/* sem dinheiro nenhum no plano não há resultado para mostrar */
+const emptyPlan = () => starting() && !(S.mesada > 0) && !(S.initial > 0) && !(S.gifts||[]).length && !(S.expenses||[]).length;
+function startCard(){
+  if(!starting()) return "";
+  if(!isPai()) return !emptyPlan() ? "" : `<div class="card stack startcard"><h2>${t("st_kid_h")}</h2><p class="sub">${t("st_kid_p")}</p><button class="btn" type="button" data-act="setup" data-v="dream">${t("st_3_btn")}</button></div>`;
+  const steps = [["plan", S.mesada > 0, "st_1"], ["pay", false, "st_2"], ["dream", S.goals.length > 0, "st_3"]];
+  const next = steps.findIndex(x=>!x[1]);
+  return `<div class="card stack startcard"><h2>${t("st_h")}</h2><ol>${steps.map(([v,done,k],i)=>`<li class="${done?"done":""}"><span class="st-n" aria-hidden="true">${done?"✓":i+1}</span><div><b>${t(k)}</b><small>${t(k+"_p")}</small></div>${done ? `<span class="tag ok">${t("st_done")}</span>` : `<button class="btn small ${i===next?"":"ghost"}" type="button" data-act="setup" data-v="${v}">${t(k+"_btn")}</button>`}</li>`).join("")}</ol></div>`;
+}
+/* leva direto ao campo de cada passo */
+function goStep(v){
+  tab = v==="plan" ? "ajustes" : v==="pay" ? "meses" : "sonhos";
+  if(v==="plan") setSec = "filhos";
+  editKid = false; editGoal = null; render(); toTop();
+  const el = document.getElementById(v==="plan" ? "s_mesada" : v==="dream" ? "gName" : "");
+  if(el){ el.scrollIntoView({block:"center"}); el.focus({preventScroll:true}); if(el.select) el.select(); }
 }
 
 function bind(){
@@ -2739,6 +2786,7 @@ function bind(){
     const name = document.getElementById("kidNew").value.trim(); if(!name) return;
     if(S.children.some((c,i)=>(i===S.cur?S.filha:c.filha).toLowerCase()===name.toLowerCase())){ toast(t("kid_dup")); return; }
     addKid(name, document.getElementById("kidSex").value);
+    goStep("plan");
   });
   const ek = document.getElementById("editKidForm");
   if(ek) ek.addEventListener("submit", e=>{
@@ -2768,6 +2816,7 @@ function bind(){
     if(lost.length){ alert(t("per_block", lost.map(monthIn).join(", "))); return; }
     if(breaksSpent(x=>{ x.initial = num("initial"); })) return;
     const applySet = alsoPaid => {
+    const firstPlan = starting() && !(S.mesada > 0);
     freezeDone(S);
     if(shift){
       S.months = Object.fromEntries(Object.entries(S.months).map(([k,v])=>[+k - shift, v]));
@@ -2784,6 +2833,7 @@ function bind(){
       paid.forEach(k=>{ const m = S.months[k - shift]; if(m) m.rule = ruleOf(S); });
       save(); render();
     }
+    if(firstPlan && S.mesada > 0){ tab = "inicio"; render(); toTop(); }
     };
     if(changed.length && paid.length) askScope(paid.map(monthIn).join(", "), applySet);
     else applySet(false);
@@ -2874,7 +2924,7 @@ document.addEventListener("click", e=>{
         S.children.forEach((c,i)=>{ if(i!==S.cur){ const cap = c.mesada; if(c.save > cap) c.save = cap; } });
       });
     } }
-  else if(a==="addfirst"){ setSec = "filhos"; tab = "ajustes"; render(); toTop(); const n = document.getElementById("kidNew"); if(n) n.focus(); }
+  else if(a==="setup"){ goStep(el.dataset.v); }
   else if(a==="rmkid"){ if(confirm(t("kid_remove_confirm", S.filha))){ const nm = S.filha; withUndo(t("kid_removed", nm), removeCurKid); } }
   else if(a==="recover"){ const snap = snapS(), o = recoverData; dropRecovery(); S = o; sim = null; inv = null; save(); render(); toastUndo(t("rec_done"), snap); }
   else if(a==="recoverno"){ dropRecovery(); render(); }
