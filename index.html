@@ -482,6 +482,8 @@ const D = {
  bu_aria:["Valor pago por {0}","Amount paid for {0}","Importe pagado por {0}"],
  bu_toast:["Sonho comprado: {0}","Dream bought: {0}","Sueño comprado: {0}"],
  ex_month_over:["Em {0} só havia {1} para gastar. O gasto não foi registrado.","In {0} there was only {1} to spend. The expense was not saved.","En {0} solo había {1} para gastar. El gasto no se guardó."],
+ ex_future:["{0} ainda não chegou. Anote o gasto quando ele acontecer.","{0} hasn't arrived yet. Record the expense when it happens.","{0} aún no ha llegado. Anota el gasto cuando ocurra."],
+ dep_block:["Não dá para fazer isso: {0} que já foram gastos dependem desse dinheiro. Nada foi alterado. Antes, remova ou corrija o gasto em «Gastos».","This can't be done: {0} already spent depends on that money. Nothing was changed. First remove or fix the expense under “Spending”.","No se puede hacer: {0} ya gastados dependen de ese dinero. No se ha cambiado nada. Antes, quita o corrige el gasto en «Gastos»."],
  bu_over:["No cofre há só {0}.","There is only {0} in the piggy bank.","En la hucha solo hay {0}."],
  gd_reach:["Faltam {1}: você chega lá em {0}.","{1} to go: you'll get there in {0}.","Faltan {1}: llegas en {0}."],
  gd_intime:["Dentro do prazo ({0}).","On time for {0}.","Dentro del plazo ({0})."],
@@ -624,7 +626,7 @@ const D = {
  ny_kid:["Os 12 meses chegaram ao fim! Peça ao {d} para começar o novo ano e o seu cofre continua de onde parou.","The 12 months are over! Ask your {d} to start the new year and your piggy bank carries on where it stopped.","¡Los 12 meses terminaron! Pídele a tu {d} que empiece el nuevo año y tu hucha sigue donde se quedó."],
  ny_btn:["Começar novo ano","Start new year","Empezar nuevo año"],
  ny_confirm:["Começar um novo ano? O ano atual vai para o histórico e o saldo final de {0} passa para o novo ano. Os gastos anotados também voltam a zero.","Start a new year? The current year goes to the history and the final balance of {0} carries over. Logged expenses also reset.","¿Empezar un nuevo año? El año actual pasa al historial y el saldo final de {0} se traslada. Los gastos anotados también se reinician."],
- ny_unconf:[" Há {0} mês(es) ainda sem confirmar; eles contam como previstos."," {0} month(s) are still unconfirmed; they count as forecast."," Hay {0} mes(es) sin confirmar; cuentan como previstos."],
+ ny_unconf:[" Há {0} mês(es) ainda sem confirmar; eles não entram no saldo."," {0} month(s) are still unconfirmed; they are not added to the balance."," Hay {0} mes(es) sin confirmar; no entran en el saldo."],
  ny_done:["Novo ano começado: {0}","New year started: {0}","Nuevo año empezado: {0}"],
  di_bad_h:["Não consegui ler seus dados salvos","I couldn't read your saved data","No pude leer tus datos guardados"],
  rec_h:["Encontrei dados guardados","I found saved data","Encontré datos guardados"],
@@ -874,8 +876,9 @@ function calc(s, forceSaved, extra){
     const o = (forceSaved==null && s.months[i]) || {};
     const skipped = !o.done && i < lastPaid;
     /* mês pago guarda as regras com que foi pago */
-    const p = (o.done && o.rule) || s, r = Math.pow(1 + p.tae/100, 1/12) - 1;
-    const suggest = o.received ?? s.mesada, received = skipped ? 0 : suggest;
+    const unpaid = !!s.realOnly && !o.done;
+    const p = (o.done && o.rule) || s, r = unpaid ? 0 : Math.pow(1 + p.tae/100, 1/12) - 1;
+    const suggest = o.received ?? s.mesada, received = skipped || unpaid ? 0 : suggest;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
     /* mês confirmado: o pagamento inteiro está no cofre, seja qual for o plano; dele só saem os gastos anotados.
        O «poupado por mês» dos Ajustes vale para as previsões dos meses ainda não pagos */
@@ -898,7 +901,7 @@ function calc(s, forceSaved, extra){
     gbal = (gbal + gv) * (1 + r);
     const base0 = p.base==="month" ? Math.max(0, saved + (p.bonusGifts===false ? 0 : gvAll) - over) : bal + dep + interest;
     const base = (p.bonusGifts===false && p.base!=="month") ? Math.max(0, base0 - gbal) : base0;
-    const bonus = Math.min(p.bonusCap, p.bonusPct/100 * base);
+    const bonus = unpaid ? 0 : Math.min(p.bonusCap, p.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
     cum = Math.max(0, cum - fromBal) + dep;
     dcum = Math.max(0, dcum - fromBal) + savedNet;
@@ -907,6 +910,16 @@ function calc(s, forceSaved, extra){
     tot.received+=received; tot.saved+=saved; tot.savedNet+=savedNet; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=out;
   }
   return {rows, tot, final:bal};
+}
+
+/* quanto dos gastos anotados fica sem dinheiro de verdade por trás */
+const shortOf = rec => calc({...rec, realOnly:true}).rows.reduce((a,r)=>a+Math.max(0, r.expV - r.withdrawn), 0);
+/* uma mudança que tira dinheiro já gasto não pode ser feita: avisa e devolve true */
+function breaksSpent(change){
+  const trial = pickKid(S); change(trial);
+  const miss = shortOf(trial) - shortOf(S);
+  if(miss <= 0.005) return false;
+  alert(t("dep_block", money(miss))); return true;
 }
 
 /* ---------- utilidades ---------- */
@@ -1239,7 +1252,7 @@ function viewInicio(){
     ? `<h1>${t("greet", dadName())}</h1><p>${t("greet_dad_p", doneN)}</p>`
     : `<h1>${t("greet", esc(S.filha))}</h1><p>${st.now>0 ? t("greet_kid_on") : t("greet_kid_off")}</p>`;
   const allDone = doneN===c.rows.length || currentIdx()>=c.rows.length;
-  const nyCard = allDone ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>${t("ny_h")}</b><br>${isPai()?t("ny_p", money(c.final)):t("ny_kid")}</div>${isPai()?`<button class="btn" data-act="newyear">${t("ny_btn")}</button>`:""}</div>` : "";
+  const nyCard = allDone ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>${t("ny_h")}</b><br>${isPai()?t("ny_p", money(yearClose().final)):t("ny_kid")}</div>${isPai()?`<button class="btn" data-act="newyear">${t("ny_btn")}</button>`:""}</div>` : "";
   const stale = isPai() && doneN>0 && (!S.lastBackup || Date.now()-new Date(S.lastBackup) > 30*864e5);
   const bkCard = stale ? `<div class="note" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div>${t("bk_remind")}</div><button class="btn small" data-act="export">${t("bk_remind_btn")}</button></div>` : "";
   /* o último pagamento realizado; sem nenhum, o recebimento previsto. Se o mês atual ainda não foi pago, avisa */
@@ -1963,10 +1976,20 @@ function rangeLabel(start, n){
   const [y,m] = start.split("-").map(Number), f = d => cap(d.toLocaleDateString(loc(),{month:"short",year:"numeric"}).replace(".",""));
   return f(new Date(y,m-1,1)) + " – " + f(new Date(y,m-2+(n||12),1));
 }
+/* o que passa para o novo ano é só o que existe: o cofre de hoje, mais o bônus e os juros do mês em andamento
+   e os presentes (menos gastos) já anotados em meses à frente. Previsão não vira dinheiro */
+function yearClose(){
+  const st = status(), nx = st.last + 1;
+  const cur = nx < NM() ? Math.max(nx, Math.min(NM()-1, currentIdx())) : NM()-1;
+  const later = st.c.rows.filter(r=>r.i > cur).reduce((a,r)=>a + r.giftV - r.expV, 0);
+  const pend = st.pending ? st.pending.bonus + st.pending.interest : 0;
+  const sum = k => st.c.rows.filter(r=>r.i <= st.last).reduce((a,r)=>a + r[k], 0);
+  return {final:Math.max(0, st.now + pend + later), saved:sum("saved"), bonus:sum("bonus"), interest:sum("interest"), withdrawn:calc({...S, realOnly:true}).tot.withdrawn};
+}
 function startNewYear(){
-  const c = calc(S), open = c.rows.filter(r=>!r.done).length, snap = snapS();
+  const c = yearClose(), open = calc(S).rows.filter(r=>!r.done).length, snap = snapS();
   if(!confirm(t("ny_confirm", money(c.final)) + (open ? t("ny_unconf", open) : ""))) return;
-  S.years.push({start:S.start, span:NM(), final:c.final, saved:c.tot.saved, bonus:c.tot.bonus, interest:c.tot.interest, withdrawn:c.tot.withdrawn,
+  S.years.push({start:S.start, span:NM(), final:c.final, saved:c.saved, bonus:c.bonus, interest:c.interest, withdrawn:c.withdrawn,
     dreams:S.goals.filter(g=>boughtGoal(g.id)).map(g=>g.name)});
   S.goals = S.goals.filter(g=>!boughtGoal(g.id)).map(g=>({...g, by:null}));
   S.initial = Math.round(c.final*100)/100;
@@ -2117,7 +2140,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.93";
+const APP_VERSION = "2026-12-08.94";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2472,6 +2495,7 @@ function bind(){
       .concat((S.expenses||[]).map(e=>e.i), (S.gifts||[]).map(x=>x.i));
     const lost = [...new Set(used.filter(i=>i>=0 && i<NM() && (i-shift<0 || i-shift>=newSpan)))].sort((a,b)=>a-b);
     if(lost.length){ alert(t("per_block", lost.map(monthIn).join(", "))); return; }
+    if(breaksSpent(x=>{ x.initial = num("initial"); })) return;
     const applySet = alsoPaid => {
     freezeDone(S);
     if(shift){
@@ -2506,10 +2530,10 @@ function bind(){
     if(!(amt>0)) return;
     const mi = spMonth ?? Math.max(0,Math.min(NM()-1,currentIdx()));
     /* o gasto precisa caber no cofre de hoje e no que havia no mês escolhido: nada pode sumir na conta */
-    const have = status().now;
+    const st = status(), have = st.now;
+    if(mi > Math.max(0, st.last, Math.min(NM()-1, currentIdx()))){ toast(t("ex_future", monthIn(mi))); return; }
     if(amt > have + 0.005){ toast(t("bu_over", money(have))); return; }
-    const uncovered = list => calc({...S, expenses:list}).rows.reduce((a,r)=>a+Math.max(0, r.expV - r.withdrawn), 0);
-    const miss = uncovered(S.expenses.concat({i:mi, amount:amt})) - uncovered(S.expenses);
+    const miss = shortOf({...S, expenses:S.expenses.concat({i:mi, amount:amt})}) - shortOf(S);
     if(miss > 0.005){ toast(t("ex_month_over", monthIn(mi), money(Math.max(0, amt - miss)))); return; }
     S.expenses.push({id:newId(), i:mi, cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim(), goal:null});
     save(); render(); toast(t("sp_added"));
@@ -2554,7 +2578,9 @@ document.addEventListener("click", e=>{
     S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
     toast(t("toast_deposit", monthIn(i), money(calc(S).rows[i].saved))); piggyCheer(); }
   else if(a==="unconfirm"){ const m = Object.assign({}, S.months[i], {done:false}); delete m.rule;
-    Object.keys(m.auto || {}).forEach(k=>{ if(m.auto[k]) delete m[k]; }); delete m.auto; S.months[i] = m; save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
+    Object.keys(m.auto || {}).forEach(k=>{ if(m.auto[k]) delete m[k]; }); delete m.auto;
+    if(breaksSpent(x=>{ x.months[i] = m; })) return;
+    S.months[i] = m; save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
   else if(a==="laterupdate"){ updDismissed = el.dataset.v; document.getElementById("updbar").hidden = true; }
   else if(a==="checkupd"){ checkUpdate(true); }
@@ -2589,9 +2615,9 @@ document.addEventListener("click", e=>{
     k.amount = v;
     S.gifts.push({id:newId(), i:Math.max(0, Math.min(NM()-1, currentIdx())), amount:v, from:k.name, vault:true, task:id});
     save(); render(); toast(t("tk_toast", money(v))); piggyCheer(); }
-  else if(a==="tkundo"){ if(!isPai()) return; const id = +el.dataset.id; withUndo(t("tk_undone"), ()=>{ S.gifts = S.gifts.filter(g=>g.task!==id); }); }
+  else if(a==="tkundo"){ if(!isPai()) return; const id = +el.dataset.id; if(breaksSpent(x=>{ x.gifts = x.gifts.filter(g=>g.task!==id); })) return; withUndo(t("tk_undone"), ()=>{ S.gifts = S.gifts.filter(g=>g.task!==id); }); }
   else if(a==="deltask"){ const id = +el.dataset.id; withUndo(t("rm_done"), ()=>{ S.tasks = S.tasks.filter(x=>x.id!==id); }); }
-  else if(a==="delgift"){ const id=+el.dataset.id; if(!isPai() && S.gifts.some(g=>g.id===id && g.task)) return; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
+  else if(a==="delgift"){ const id=+el.dataset.id; if(!isPai() && S.gifts.some(g=>g.id===id && g.task)) return; if(breaksSpent(x=>{ x.gifts = x.gifts.filter(g=>g.id!==id); })) return; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
   else if(a==="editcat"){ editCat = el.dataset.id; render(); const f = document.getElementById("catEditName"); if(f) f.focus(); }
   else if(a==="editcats" || a==="closecats"){ catsOpen = a==="editcats"; editCat = null; render(); const c = document.getElementById("catCard"); if(c) c.scrollIntoView({block:"nearest"}); }
   else if(a==="cancelcat"){ editCat = null; render(); }
@@ -2643,6 +2669,7 @@ document.addEventListener("change", e=>{
     const i = +d.i;
     const old = S.months[i] || {};
     if(old.done && e.target.value.trim() === ""){ render(); return; } /* mês pago não volta à sugestão */
+    if(old.done && breaksSpent(x=>{ x.months[i] = {...x.months[i], [d.f]:Math.max(0, parseFloat(e.target.value) || 0)}; })){ render(); return; }
     if(old.auto && d.f in old.auto) old.auto[d.f] = false; /* digitado pelo pai */
     if(e.target.value.trim() === ""){ /* campo apagado: volta ao valor padrão do plano, em vez de virar 0 */
       const m = Object.assign({}, S.months[i]); delete m[d.f]; S.months[i] = m; save(); render(); return;
