@@ -499,7 +499,7 @@ const D = {
  sim_more_x:["Já inclui o presente e as tarefas simulados acima.","Includes the gift and chores simulated above.","Incluye el regalo y las tareas simulados arriba."],
  sim_extra:["A mais com presente e tarefas","Extra from gift and chores","De más con regalo y tareas"], sim_grow:["Rendimento sobre eles","Growth on them","Rendimiento sobre ellos"],
  sim_label:["Eu poupo por mês:","I save per month:","Ahorro al mes:"],
- sim_bal:["Saldo em 12 meses","Balance in 12 months","Saldo en 12 meses"], sim_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
+ sim_bal:["Saldo em 12 meses (Coins + Bônus + Juros)","Balance in 12 months (allowance + bonus + interest)","Saldo en 12 meses (paga + bono + intereses)"], sim_bonus:["Bônus do {d}","Bonus from {d}","Bono de {d}"],
  sim_spend:["Você pode gastar","You can spend","Puedes gastar"], sim_lost:["A menos do que se poupasse tudo","Less than if you saved it all","Menos que si ahorrases todo"],
  sim_max:["Você já está poupando o máximo","You're already saving the max","Ya estás ahorrando el máximo"],
  sim_more_h:["Poupar mais compensa","Saving more pays off","Ahorrar más compensa"],
@@ -2052,7 +2052,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.86";
+const APP_VERSION = "2026-12-08.87";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
