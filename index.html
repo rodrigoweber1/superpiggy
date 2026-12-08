@@ -513,17 +513,18 @@ const D = {
  gp_bonus:["Bônus","Bonus","Bono"], gp_bonus2:["Porcentagem sobre o saldo acumulado ou sobre a poupança do mês","A percentage on the accumulated balance or on the month's savings","Un porcentaje sobre el saldo acumulado o sobre el ahorro del mes"],
  gp_int:["Juros","Interest","Intereses"], gp_int2:["Juros compostos e simulações","Compound interest and simulations","Interés compuesto y simulaciones"],
  gp_cap_h:["Teto do bônus: quanto mais guarda, mais ganha","Bonus cap: the more they keep, the more they earn","Tope del bono: cuanto más guarda, más gana"],
- gp_cap_p:["Para a regra valer o ano todo, o teto não pode ser atingido por quem guarda a mesada inteira. Cada célula mostra o <b>teto por mês</b> e, abaixo, o bônus pago em 12 meses, a média que o jovem recebe e o mês em que o teto é atingido.","For the rule to hold all year, someone keeping the whole allowance must not hit the cap. Each cell shows the <b>monthly cap</b> and, below it, the bonus paid over 12 months.","Para que la regla valga todo el año, quien guarda toda la paga no debe llegar al tope. Cada celda muestra el <b>tope mensual</b> y, debajo, el bono pagado en 12 meses."],
- gp_th_allow:["Mesada","Allowance","Paga"], gp_th_pct:["{0}% ao mês","{0}% a month","{0}% al mes"], gp_year:["bônus<br><span>{0}/ano</span>","bonus<br><span>{0}/yr</span>","bono<br><span>{0}/año</span>"], gp_mine:["Linha destacada: a mesada dos seus Ajustes.","Highlighted row: the allowance in your Settings.","Fila destacada: la paga de tus Ajustes."],
- gp_ex:["Com {0} de mesada e 2% ao mês, o bônus do ano é {1} guardando um quarto, {2} guardando metade e {3} guardando tudo.","With a {0} allowance at 2% a month, the yearly bonus is {1} keeping a quarter, {2} keeping half and {3} keeping it all.","Con {0} de paga y 2% al mes, el bono del año es {1} guardando un cuarto, {2} guardando la mitad y {3} guardándolo todo."],
- gp_how:["<b>Como calibrar:</b> escolha quanto quer pagar de bônus no ano e comece por 2%, que equivale a cerca de 27% ao ano. Reveja todo ano. Dê uma folga no teto se houver saldo inicial ou se presentes e tarefas entrarem no cálculo.","<b>How to set it:</b> decide how much bonus you want to pay in a year and start at 2%, about 27% a year. Review it every year. Leave some room in the cap if there is a starting balance or if gifts and chores count.","<b>Cómo ajustarlo:</b> decide cuánto bono quieres pagar al año y empieza por 2%, cerca de 27% anual. Revísalo cada año. Deja margen en el tope si hay saldo inicial o si cuentan regalos y tareas."],
+ gp_cap_p:["O teto de cada célula foi calibrado para ser atingido no <b>10º mês</b> por quem guarda a mesada inteira. Até lá, quanto mais guarda, mais ganha; depois, o bônus fica no teto. Cada célula mostra o <b>teto por mês</b> e, abaixo, o bônus pago em 12 meses, a média que o jovem recebe e o mês em que o teto é atingido.","Each cap is set to be reached in <b>month 10</b> by someone keeping the whole allowance. Until then, the more they keep, the more they earn; after that, the bonus stays at the cap. Each cell shows the <b>monthly cap</b> and, below it, the bonus paid over 12 months, what the teen receives on average and the month the cap is reached.","Cada tope está ajustado para alcanzarse en el <b>mes 10</b> guardando toda la paga. Hasta entonces, cuanto más guarda, más gana; después, el bono queda en el tope. Cada celda muestra el <b>tope mensual</b> y, debajo, el bono pagado en 12 meses, lo que el joven recibe de media y el mes en que se alcanza el tope."],
+ gp_th_allow:["Mesada","Allowance","Paga"], gp_th_pct:["Bônus do {d}<br>{0}% ao mês","Bonus from {d}<br>{0}% a month","Bono del {d}<br>{0}% al mes"], gp_year:["bônus<br><span>{0}/ano</span>","bonus<br><span>{0}/yr</span>","bono<br><span>{0}/año</span>"], gp_mine:["Linha destacada: a mesada dos seus Ajustes.","Highlighted row: the allowance in your Settings.","Fila destacada: la paga de tus Ajustes."],
+ gp_ex:["Com {0} de mesada, 2% ao mês e teto de {4}, o bônus do ano é {1} guardando um quarto, {2} guardando metade e {3} guardando tudo.","With a {0} allowance, 2% a month and a {4} cap, the yearly bonus is {1} keeping a quarter, {2} keeping half and {3} keeping it all.","Con {0} de paga, 2% al mes y tope de {4}, el bono del año es {1} guardando un cuarto, {2} guardando la mitad y {3} guardándolo todo."],
+ gp_how:["<b>Como calibrar:</b> escolha quanto quer pagar de bônus no ano e comece por 2% ao mês. Reveja o teto todo ano. Com saldo inicial, presentes ou tarefas no cálculo, ele é atingido antes do 10º mês.","<b>How to set it:</b> decide how much bonus you want to pay in a year and start at 2% a month. Review the cap every year. With a starting balance, gifts or chores counted, it is reached before month 10.","<b>Cómo ajustarlo:</b> decide cuánto bono quieres pagar al año y empieza por 2% al mes. Revisa el tope cada año. Con saldo inicial, regalos o tareas en el cálculo, se alcanza antes del mes 10."],
  gp_hit:["teto no<br><span>{0}º mês</span>","cap in<br><span>month {0}</span>","tope en<br><span>el mes {0}</span>"],
  gp_hit_p:["O mês indicado é aquele em que o teto passa a limitar o bônus, guardando toda a mesada e contando só as Coins pagas pelo {d}, sem presentes nem tarefas.","The month shown is when the cap starts limiting the bonus, keeping the whole allowance and counting only what {d} pays, without gifts or chores.","El mes indicado es cuando el tope empieza a limitar el bono, guardando toda la paga y contando solo lo que paga el {d}, sin regalos ni tareas."],
  gp_now:["<b>Com os seus Ajustes</b> ({0} de mesada, {1}% e teto de {2}), o teto é atingido no <b>{3}º mês</b> ({4}).","<b>With your Settings</b> ({0} allowance, {1}% and a {2} cap), the cap is reached in <b>month {3}</b> ({4}).","<b>Con tus Ajustes</b> ({0} de paga, {1}% y tope de {2}), el tope se alcanza en el <b>mes {3}</b> ({4})."],
  gp_now_never:["<b>Com os seus Ajustes</b> ({0} de mesada, {1}% e teto de {2}), o teto não é atingido em 5 anos.","<b>With your Settings</b> ({0} allowance, {1}% and a {2} cap), the cap is not reached within 5 years.","<b>Con tus Ajustes</b> ({0} de paga, {1}% y tope de {2}), el tope no se alcanza en 5 años."],
+ gp_cap_l:["teto por mês","monthly cap","tope al mes"],
  gp_avg:["recebe<br><span>{0}/mês</span>","gets<br><span>{0}/mo</span>","recibe<br><span>{0}/mes</span>"],
  gp_avg_p:["A média por mês é o que o jovem recebe do {d}: mesada mais bônus, dividido pelos 12 meses. Não inclui os juros do banco.","The monthly average is what the teen receives from {d}: allowance plus bonus, over 12 months. Bank interest is not included.","La media mensual es lo que el joven recibe del {d}: paga más bono, en 12 meses. No incluye los intereses del banco."],
- gp_base:["Contas para 12 meses, começando do zero, sem gastos, com juros do banco de {0}% ao ano.","Worked out for 12 months, starting from zero, with no spending and bank interest of {0}% a year.","Calculado para 12 meses, desde cero, sin gastos y con interés del banco de {0}% anual."],
+ gp_base:["Contas para 12 meses, com o bônus sobre o saldo acumulado, começando do zero, sem gastos, com juros do banco de {0}% ao ano.","Worked out for 12 months, with the bonus on the accumulated balance, starting from zero, with no spending and bank interest of {0}% a year.","Calculado para 12 meses, con el bono sobre el saldo acumulado, desde cero, sin gastos y con interés del banco de {0}% anual."],
  gp_note:["São sugestões, não regras: a maturidade varia de um jovem para outro. Referência sobre as fases: CFPB, órgão dos EUA.","These are suggestions, not rules: maturity varies from teen to teen. Reference on the stages: the US CFPB.","Son sugerencias, no reglas: la madurez varía de un joven a otro. Referencia sobre las etapas: el CFPB de EE. UU."],
  gp_src:["Ver a fonte (em inglês)","See the source","Ver la fuente (en inglés)"],
  learn_h:["Aprender a cuidar do dinheiro","Learning to look after money","Aprender a cuidar el dinero"],
@@ -1448,11 +1449,17 @@ function simOut(){
     <div class="pill"><b>${lost>0.005?money(lost):"—"}</b><span>${lost>0.005?t("sim_lost"):t("sim_max")}</span></div>`;
 }
 
-/* bônus de 12 meses guardando «m» por mês, sem teto: o último mês diz qual teto nunca é atingido */
-function capSim(m, pct){
-  const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, total = 0, last = 0;
-  for(let i=0;i<12;i++){ const interest = (bal + m) * r; last = pct/100 * (bal + m + interest); bal += m + interest + last; total += last; }
-  const cap = Math.ceil(last - 1e-9);
+/* teto calibrado para ser atingido no 10º mês por quem guarda «m» por mês, arredondado para baixo em 10 cêntimos */
+const CAP_MONTH = 10;
+function capFor(m, pct){
+  const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, raw = 0;
+  for(let n=1;n<=CAP_MONTH;n++){ const interest = (bal + m) * r; raw = pct/100 * (bal + m + interest); bal += m + interest + raw; }
+  return Math.floor(raw*10 - 1e-6) / 10;
+}
+/* bônus pago em 12 meses guardando «m» por mês, já com o teto */
+function capSim(m, pct, cap = capFor(m, pct)){
+  const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, total = 0;
+  for(let i=0;i<12;i++){ const interest = (bal + m) * r, bonus = Math.min(cap, pct/100 * (bal + m + interest)); bal += m + interest + bonus; total += bonus; }
   return {cap, total, hit: capMonth(m, pct, cap, 0, "acc")};
 }
 /* 1º mês em que o teto passa a limitar o bônus, só com a mesada (sem presentes nem tarefas); null = não em 5 anos */
@@ -1474,16 +1481,16 @@ function capNow(){
 function capGuide(){
   const base = [20,30,50,65,80,100], mine = S.mesada;
   const list = (mine>0 && !base.includes(mine) ? base.concat(mine) : base).sort((a,b)=>a-b);
-  const ex = mine>0 ? mine : 50;
+  const ex = mine>0 ? mine : 50, exCap = capFor(ex, 2);
   return `<h4>${t("gp_cap_h")}</h4><p class="sub">${t("gp_cap_p")}</p>
     <table class="guide cap"><thead><tr><th scope="col">${t("gp_th_allow")}</th>${[1,2,3].map(p=>`<th scope="col">${t("gp_th_pct", p)}</th>`).join("")}</tr></thead><tbody>
-    ${list.map(m=>`<tr class="${m===mine?"mine":""}"><th scope="row">${money0(m)}</th>${[1,2,3].map(p=>{ const x = capSim(m,p); return `<td><b>${money0(x.cap)}</b><small>${t("gp_year", money0(x.total))}</small><small>${t("gp_avg", money(m + x.total/12))}</small>${x.hit ? `<small>${t("gp_hit", x.hit)}</small>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    ${list.map(m=>`<tr class="${m===mine?"mine":""}"><th scope="row">${money0(m)}</th>${[1,2,3].map(p=>{ const x = capSim(m,p); return `<td><small>${t("gp_cap_l")}</small><b>${money(x.cap)}</b><small>${t("gp_year", money0(x.total))}</small><small>${t("gp_avg", money(m + x.total/12))}</small>${x.hit ? `<small>${t("gp_hit", x.hit)}</small>` : ""}</td>`; }).join("")}</tr>`).join("")}
     </tbody></table>
     ${mine>0 ? `<p class="sub">${t("gp_mine")}</p>` : ""}
     <p class="sub">${t("gp_avg_p")}</p>
     <p class="sub">${t("gp_hit_p")}</p>
     ${capNow()}
-    <p class="sub">${t("gp_ex", money0(ex), money0(capSim(ex/4,2).total), money0(capSim(ex/2,2).total), money0(capSim(ex,2).total))}</p>
+    <p class="sub">${t("gp_ex", money0(ex), money0(capSim(ex/4,2,exCap).total), money0(capSim(ex/2,2,exCap).total), money0(capSim(ex,2,exCap).total), money(exCap))}</p>
     <p class="sub">${t("gp_how")}</p>
     <p class="sub">${t("gp_base", String(S.tae).replace(".", S.lang==="en" ? "." : ","))}</p>`;
 }
@@ -2042,7 +2049,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.81";
+const APP_VERSION = "2026-12-08.82";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
