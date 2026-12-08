@@ -578,7 +578,8 @@ const D = {
  bk_h:["Backup","Backup","Copia de seguridad"],
  bk_p:["Os dados ficam salvos neste navegador. Exporte um arquivo para guardar no OneDrive ou levar para outro computador.","Data is stored in this browser. Export a file to keep in OneDrive or move to another computer.","Los datos se guardan en este navegador. Exporta un archivo para guardarlo en OneDrive o llevarlo a otro ordenador."],
  bk_exp:["Exportar dados","Export data","Exportar datos"], bk_imp:["Importar dados","Import data","Importar datos"], bk_wipe:["Apagar tudo","Erase everything","Borrar todo"],
- imp_ok:["Dados importados","Data imported","Datos importados"], imp_bad:["Arquivo inválido","Invalid file","Archivo no válido"],
+ imp_ok:["Dados importados","Data imported","Datos importados"], imp_bad:["Este arquivo não é um backup do SuperPiggy. Nada foi alterado.","This file is not a SuperPiggy backup. Nothing was changed.","Este archivo no es una copia de SuperPiggy. No se ha cambiado nada."],
+ imp_confirm:["Substituir os dados atuais pelos do arquivo?\n\nAgora: {0}\nArquivo: {1}","Replace the current data with the file?\n\nNow: {0}\nFile: {1}","¿Sustituir los datos actuales por los del archivo?\n\nAhora: {0}\nArchivo: {1}"],
  wipe_confirm:["Apagar todos os dados e recomeçar? Isto não pode ser desfeito.","Erase all data and start over? This cannot be undone.","¿Borrar todos los datos y empezar de nuevo? No se puede deshacer."],
  t_gastos:["Gastos","Spending","Gastos"],
  sp_h:["Gastos do mês","Spending by month","Gastos del mes"],
@@ -670,7 +671,7 @@ const D = {
  bg_yes:["Sim","Yes","Sí"], bg_no:["Não, só as Coins","No, allowance only","No, solo la paga"],
  f_bgifts_h:["Escolha se os presentes e as tarefas pagas aumentam o bônus mensal.","Choose whether gifts and paid chores increase the monthly bonus.","Elige si los regalos y las tareas pagadas aumentan el bono mensual."],
  fd_h:["Pasta no computador","Folder on this computer","Carpeta en este ordenador"],
- fd_p:["Escolha uma pasta (por exemplo, dentro do OneDrive ou Google Drive) e o app grava nela um arquivo de backup a cada alteração.","Pick a folder (for example inside OneDrive or Google Drive) and the app writes a backup file to it after every change.","Elige una carpeta (por ejemplo, dentro de OneDrive o Google Drive) y la app guarda en ella un archivo de copia tras cada cambio."],
+ fd_p:["Escolha uma pasta (por exemplo, dentro do OneDrive ou Google Drive) e o app grava nela um arquivo de backup a cada alteração. Antes da primeira gravação do dia, o arquivo anterior vira uma cópia com a data (ficam as 30 últimas).","Pick a folder (for example inside OneDrive or Google Drive) and the app writes a backup file to it after every change. Before the first save of the day, the previous file is kept as a dated copy (the last 30 stay).","Elige una carpeta (por ejemplo, dentro de OneDrive o Google Drive) y la app guarda en ella un archivo de copia tras cada cambio. Antes de la primera copia del día, el archivo anterior se guarda con la fecha (quedan las últimas 30)."],
  fd_pick:["Escolher pasta","Choose folder","Elegir carpeta"], fd_change:["Trocar pasta","Change folder","Cambiar carpeta"], fd_stop:["Parar","Stop","Detener"], fd_allow:["Permitir acesso","Allow access","Permitir acceso"],
  fd_on:["Gravando automaticamente em «{0}» (arquivo superpiggy-backup.xlsx).","Saving automatically to “{0}” (file superpiggy-backup.xlsx).","Guardando automáticamente en «{0}» (archivo superpiggy-backup.xlsx)."],
  fd_last:["Última gravação: {0}.","Last saved: {0}.","Última copia: {0}."],
@@ -1716,9 +1717,29 @@ function idb(mode, fn){
 }
 function markBackup(){ S.lastBackup = new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function dirQueue(){ clearTimeout(dirTimer); dirTimer = setTimeout(dirWrite, 1500); }
+/* há pelo menos uma criança com nome: só então vale a pena gravar ou substituir */
+const hasKids = o => Array.isArray(o.children) && o.children.some(c=>c && typeof c.filha==="string" && c.filha.trim());
+/* antes da 1ª gravação do dia, o arquivo que está na pasta vira uma cópia datada (ficam as 30 últimas) */
+const OLD_RE = /^superpiggy-backup-anterior-\d{4}-\d{2}-\d{2}\.xlsx$/;
+async function dirKeepOld(){
+  const find = async n => { try{ return await dirH.getFileHandle(n); }catch(e){ if(e.name==="NotFoundError") return null; throw e; } };
+  const cur = await find("superpiggy-backup.xlsx"); if(!cur) return;
+  const name = "superpiggy-backup-anterior-" + XL_NAME().slice(11);
+  const had = await find(name); if(had && (await had.getFile()).size) return;
+  const data = await (await cur.getFile()).arrayBuffer(); if(!data.byteLength) return;
+  const w = await (await dirH.getFileHandle(name, {create:true})).createWritable();
+  await w.write(data); await w.close();
+  try{
+    const old = []; for await (const n of dirH.keys()) if(OLD_RE.test(n)) old.push(n);
+    for(const n of old.sort().slice(0,-30)) await dirH.removeEntry(n);
+  }catch(e){}
+}
 async function dirWrite(){
   if(!dirH || dirState!=="ok") return;
+  syncKid();
+  if(dataIssue || !hasKids(S)) return;   // nunca grava um app vazio ou com problema por cima do backup
   try{
+    await dirKeepOld();
     markBackup();
     const fh = await dirH.getFileHandle("superpiggy-backup.xlsx", {create:true}), w = await fh.createWritable();
     await w.write(exportXlsx()); await w.close(); dirLast = new Date();
@@ -2086,7 +2107,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.91";
+const APP_VERSION = "2026-12-08.92";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2305,13 +2326,25 @@ document.getElementById("cover").addEventListener("click", closeCover);
 document.addEventListener("keydown", e=>{ if(!document.getElementById("cover").hidden && ["Enter"," ","Escape"].includes(e.key)){ e.preventDefault(); closeCover(); } });
 
 /* ---------- render ---------- */
+/* o arquivo precisa ter cara de backup do SuperPiggy */
+function isBackup(o){
+  const obj = x => !!x && typeof x==="object" && !Array.isArray(x);
+  if(!obj(o)) return false;
+  const kids = Array.isArray(o.children) && o.children.length ? o.children : [o];
+  return kids.every(c=>obj(c) && (c.months===undefined || obj(c.months)) && ["goals","expenses","gifts","tasks","withdrawals","years","cats"].every(k=>c[k]==null || Array.isArray(c[k])))
+    && hasKids({children:kids});
+}
+const kidsSummary = o => o.children.map(c=>`${c.filha} (${t("rec_months", Object.values(c.months||{}).filter(m=>m && m.done).length)})`).join(", ");
 async function importFile(file){
   try{
     let o;
     if(/\.xlsx$/i.test(file.name)){ o = await readXlsxBackup(file); if(!o){ toast(t("imp_noxl")); return; } }
     else o = JSON.parse(await file.text());
-    if(!o || typeof o !== "object" || Array.isArray(o)) throw new Error("bad");
-    const snap = snapS(); S = normalize(o); dataIssue = null; sim = null; inv = null; save(); render(); toastUndo(t("imp_ok"), snap);
+    if(!isBackup(o)) throw new Error("bad");
+    const next = normalize(o);
+    syncKid();
+    if(hasKids(S) && !confirm(t("imp_confirm", kidsSummary(S), kidsSummary(next)))) return;
+    const snap = snapS(); S = next; dataIssue = null; sim = null; inv = null; save(); render(); toastUndo(t("imp_ok"), snap);
   }catch(err){ toast(t("imp_bad")); }
 }
 function render(){
@@ -2471,7 +2504,7 @@ function bind(){
   const cp = document.getElementById("ctPrice");
   if(cp) cp.addEventListener("input", e=>{ ctPrice = parseFloat(e.target.value) || 0; document.getElementById("ctOut").innerHTML = calcOut(ctPrice); });
   const imp = document.getElementById("imp");
-  if(imp) imp.addEventListener("change", e=>{ const file = e.target.files[0]; if(file) importFile(file); });
+  if(imp) imp.addEventListener("change", e=>{ const file = e.target.files[0]; if(file) importFile(file); e.target.value = ""; });
 }
 
 document.addEventListener("click", e=>{
