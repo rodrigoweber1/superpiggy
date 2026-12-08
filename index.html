@@ -1466,7 +1466,7 @@ function capNow(){
   return `<p class="sub">${n ? t("gp_now", money(S.mesada), pct, money(S.bonusCap), n, monthIn(n-1)) : t("gp_now_never", money(S.mesada), pct, money(S.bonusCap))}</p>`;
 }
 function capGuide(){
-  const base = [20,30,50,80,100], mine = S.mesada;
+  const base = [20,30,50,65,80,100], mine = S.mesada;
   const list = (mine>0 && !base.includes(mine) ? base.concat(mine) : base).sort((a,b)=>a-b);
   const ex = mine>0 ? mine : 50;
   return `<h4>${t("gp_cap_h")}</h4><p class="sub">${t("gp_cap_p")}</p>
@@ -2037,7 +2037,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.76";
+const APP_VERSION = "2026-12-08.77";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
