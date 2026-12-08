@@ -118,6 +118,8 @@ main{padding:24px 0 60px}
 table.guide{min-width:0;table-layout:fixed;font-size:.86rem}
 table.guide th,table.guide td{text-align:left;vertical-align:top;padding:9px 6px;overflow-wrap:break-word}
 table.guide th:first-child{width:24%}
+table.guide small{display:block;color:var(--muted)}
+table.guide tr.mine>*{background:var(--teal-soft)}
 table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:860px}
 th{font-size:.8rem;color:var(--muted);text-align:right;padding:8px;font-weight:700}
 th:first-child,td:first-child{text-align:left}
@@ -492,16 +494,21 @@ const D = {
  sim_max:["Você já está poupando o máximo","You're already saving the max","Ya estás ahorrando el máximo"],
  sim_more_h:["Poupar mais compensa","Saving more pays off","Ahorrar más compensa"],
  sim_more_p:["Saldo ao fim de 12 meses, de acordo com o que você poupa todos os meses.","Balance after 12 months, depending on what you save each month.","Saldo al cabo de 12 meses, según lo que ahorres cada mes."],
- gp_h:["Guia para os pais","Guide for parents","Guía para padres"], gp_sub:["Como conversar sobre dinheiro em cada idade","How to talk about money at each age","Cómo hablar de dinero en cada edad"],
+ gp_h:["Guia para os pais","Guide for parents","Guía para padres"], gp_sub:["Dinheiro dos 12 aos 17 anos e como calibrar o bônus","Money from 12 to 17 and how to set the bonus","Dinero de los 12 a los 17 años y cómo ajustar el bono"],
  gp_who:["Só aparece no acesso do {d}.","Only shown in {d}'s view.","Solo aparece en el acceso del {d}."],
- gp_age1:["6 a 11 anos","Ages 6 to 11","6 a 11 años"], gp_age2:["12 a 17 anos","Ages 12 to 17","12 a 17 años"],
- gp_focus:["Foco","Focus","Enfoque"], gp_focus1:["Hábito: guardar e esperar","Habit: saving and waiting","Hábito: guardar y esperar"], gp_focus2:["Escolher e planejar","Choosing and planning","Elegir y planificar"],
- gp_dec:["Quem decide","Who decides","Quién decide"], gp_dec1:["O adulto propõe e a criança escolhe entre opções","The adult proposes and the child picks among options","El adulto propone y el niño elige entre opciones"], gp_dec2:["O jovem decide e o adulto confirma","The teen decides and the adult confirms","El joven decide y el adulto confirma"],
- gp_goal:["Metas","Goals","Metas"], gp_goal1:["De 1 a 3 meses","1 to 3 months","De 1 a 3 meses"], gp_goal2:["De 3 a 12 meses","3 to 12 months","De 3 a 12 meses"],
- gp_bonus:["Bônus","Bonus","Bono"], gp_bonus1:["Simples e visível, sobre o que guardou no mês","Simple and visible, on what was kept that month","Simple y visible, sobre lo guardado en el mes"], gp_bonus2:["Porcentagem menor, sobre o saldo acumulado","A smaller percentage, on the accumulated balance","Porcentaje menor, sobre el saldo acumulado"],
- gp_int:["Juros","Interest","Intereses"], gp_int1:["«O banco dá um pouquinho a mais»","“The bank adds a little extra”","«El banco da un poquito más»"], gp_int2:["Juros compostos e simulações","Compound interest and simulations","Interés compuesto y simulaciones"],
- gp_cap:["<b>Teto do bônus:</b> uma regra prática é porcentagem × valor guardado em um ano. Com 3% e 40 € por mês, dá cerca de 15 €, e o limite só é atingido perto do fim do ano.","<b>Bonus cap:</b> a rule of thumb is percentage × amount kept in a year. With 3% and €40 a month that is about €15, and the limit is only reached near the end of the year.","<b>Tope del bono:</b> una regla práctica es porcentaje × lo guardado en un año. Con 3% y 40 € al mes son unos 15 €, y el límite solo se alcanza cerca del fin de año."],
- gp_note:["São sugestões, não regras: a maturidade varia de uma criança para outra. As faixas se inspiram nas fases descritas pelo CFPB, órgão dos EUA.","These are suggestions, not rules: maturity varies from child to child. The age bands are inspired by the stages described by the US CFPB.","Son sugerencias, no reglas: la madurez varía de un niño a otro. Las franjas se inspiran en las etapas descritas por el CFPB de EE. UU."],
+ gp_age2:["12 a 17 anos","Ages 12 to 17","12 a 17 años"],
+ gp_focus:["Foco","Focus","Enfoque"], gp_focus2:["Escolher e planejar","Choosing and planning","Elegir y planificar"],
+ gp_dec:["Quem decide","Who decides","Quién decide"], gp_dec2:["O jovem decide e o adulto confirma","The teen decides and the adult confirms","El joven decide y el adulto confirma"],
+ gp_goal:["Metas","Goals","Metas"], gp_goal2:["De 3 a 12 meses","3 to 12 months","De 3 a 12 meses"],
+ gp_bonus:["Bônus","Bonus","Bono"], gp_bonus2:["Porcentagem sobre o saldo acumulado","A percentage on the accumulated balance","Un porcentaje sobre el saldo acumulado"],
+ gp_int:["Juros","Interest","Intereses"], gp_int2:["Juros compostos e simulações","Compound interest and simulations","Interés compuesto y simulaciones"],
+ gp_cap_h:["Teto do bônus: quanto mais guarda, mais ganha","Bonus cap: the more they keep, the more they earn","Tope del bono: cuanto más guarda, más gana"],
+ gp_cap_p:["Para a regra valer o ano todo, o teto não pode ser atingido por quem guarda a mesada inteira. Cada célula mostra o <b>teto por mês</b> e, abaixo, o bônus pago em 12 meses.","For the rule to hold all year, someone keeping the whole allowance must not hit the cap. Each cell shows the <b>monthly cap</b> and, below it, the bonus paid over 12 months.","Para que la regla valga todo el año, quien guarda toda la paga no debe llegar al tope. Cada celda muestra el <b>tope mensual</b> y, debajo, el bono pagado en 12 meses."],
+ gp_th_allow:["Mesada","Allowance","Paga"], gp_th_pct:["{0}% ao mês","{0}% a month","{0}% al mes"], gp_year:["{0} no ano","{0} a year","{0} al año"], gp_mine:["Linha destacada: a mesada dos seus Ajustes.","Highlighted row: the allowance in your Settings.","Fila destacada: la paga de tus Ajustes."],
+ gp_ex:["Com {0} de mesada e 2% ao mês, o bônus do ano é {1} guardando um quarto, {2} guardando metade e {3} guardando tudo.","With a {0} allowance at 2% a month, the yearly bonus is {1} keeping a quarter, {2} keeping half and {3} keeping it all.","Con {0} de paga y 2% al mes, el bono del año es {1} guardando un cuarto, {2} guardando la mitad y {3} guardándolo todo."],
+ gp_how:["<b>Como calibrar:</b> escolha quanto quer pagar de bônus no ano e comece por 2%, que equivale a cerca de 27% ao ano. Reveja todo ano. Dê uma folga no teto se houver saldo inicial ou se presentes e tarefas entrarem no cálculo.","<b>How to set it:</b> decide how much bonus you want to pay in a year and start at 2%, about 27% a year. Review it every year. Leave some room in the cap if there is a starting balance or if gifts and chores count.","<b>Cómo ajustarlo:</b> decide cuánto bono quieres pagar al año y empieza por 2%, cerca de 27% anual. Revísalo cada año. Deja margen en el tope si hay saldo inicial o si cuentan regalos y tareas."],
+ gp_base:["Contas para 12 meses, começando do zero, sem gastos, com juros do banco de {0}% ao ano.","Worked out for 12 months, starting from zero, with no spending and bank interest of {0}% a year.","Calculado para 12 meses, desde cero, sin gastos y con interés del banco de {0}% anual."],
+ gp_note:["São sugestões, não regras: a maturidade varia de um jovem para outro. Referência sobre as fases: CFPB, órgão dos EUA.","These are suggestions, not rules: maturity varies from teen to teen. Reference on the stages: the US CFPB.","Son sugerencias, no reglas: la madurez varía de un joven a otro. Referencia sobre las etapas: el CFPB de EE. UU."],
  gp_src:["Ver a fonte (em inglês)","See the source","Ver la fuente (en inglés)"],
  learn_h:["Aprender a cuidar do dinheiro","Learning to look after money","Aprender a cuidar el dinero"],
  learn_p:["Ideias simples, com os números do plano de vocês.","Simple ideas, using the numbers from your plan.","Ideas sencillas, con los números de vuestro plan."],
@@ -1426,6 +1433,25 @@ function simOut(){
     <div class="pill"><b>${lost>0.005?money(lost):"—"}</b><span>${lost>0.005?t("sim_lost"):t("sim_max")}</span></div>`;
 }
 
+/* bônus de 12 meses guardando «m» por mês, sem teto: o último mês diz qual teto nunca é atingido */
+function capSim(m, pct){
+  const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, total = 0, last = 0;
+  for(let i=0;i<12;i++){ const interest = (bal + m) * r; last = pct/100 * (bal + m + interest); bal += m + interest + last; total += last; }
+  return {cap: Math.ceil(last - 1e-9), total};
+}
+function capGuide(){
+  const base = [20,30,50,80,100], mine = S.mesada;
+  const list = (mine>0 && !base.includes(mine) ? base.concat(mine) : base).sort((a,b)=>a-b);
+  const ex = mine>0 ? mine : 50;
+  return `<h4>${t("gp_cap_h")}</h4><p class="sub">${t("gp_cap_p")}</p>
+    <table class="guide cap"><thead><tr><th scope="col">${t("gp_th_allow")}</th>${[1,2,3].map(p=>`<th scope="col">${t("gp_th_pct", p)}</th>`).join("")}</tr></thead><tbody>
+    ${list.map(m=>`<tr class="${m===mine?"mine":""}"><th scope="row">${money0(m)}</th>${[1,2,3].map(p=>{ const x = capSim(m,p); return `<td><b>${money0(x.cap)}</b><small>${t("gp_year", money0(x.total))}</small></td>`; }).join("")}</tr>`).join("")}
+    </tbody></table>
+    ${mine>0 ? `<p class="sub">${t("gp_mine")}</p>` : ""}
+    <p class="sub">${t("gp_ex", money0(ex), money0(capSim(ex/4,2).total), money0(capSim(ex/2,2).total), money0(capSim(ex,2).total))}</p>
+    <p class="sub">${t("gp_how")}</p>
+    <p class="sub">${t("gp_base", String(S.tae).replace(".", S.lang==="en" ? "." : ","))}</p>`;
+}
 function viewAprender(){
   const c = calc(S);
   const q = t("q" + (1 + new Date().getDate() % 6));
@@ -1433,10 +1459,10 @@ function viewAprender(){
   /* o guia por idade é só para o adulto */
   const guide = !isPai() ? "" : `<details class="card stack acc" id="guideAcc" ${guideOpen?"open":""}><summary><span><h3>${t("gp_h")}</h3><small>${t("gp_sub")}</small></span><i aria-hidden="true"></i></summary>
     <p class="sub">${t("gp_who")}</p>
-    <table class="guide"><thead><tr><th></th><th scope="col">${t("gp_age1")}</th><th scope="col">${t("gp_age2")}</th></tr></thead><tbody>
-    ${["focus","dec","goal","bonus","int"].map(k=>`<tr><th scope="row">${t("gp_"+k)}</th><td>${t("gp_"+k+"1")}</td><td>${t("gp_"+k+"2")}</td></tr>`).join("")}
+    <table class="guide"><thead><tr><th></th><th scope="col">${t("gp_age2")}</th></tr></thead><tbody>
+    ${["focus","dec","goal","bonus","int"].map(k=>`<tr><th scope="row">${t("gp_"+k)}</th><td>${t("gp_"+k+"2")}</td></tr>`).join("")}
     </tbody></table>
-    <p class="sub">${t("gp_cap")}</p>
+    ${capGuide()}
     <p class="sub">${t("gp_note")} <a href="https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/learn/" target="_blank" rel="noopener noreferrer">${t("gp_src")}</a></p></details>`;
   /* o «E se…?» abre a página; as lições vêm em seguida */
   return `${viewSimulador()}
@@ -1982,7 +2008,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.73";
+const APP_VERSION = "2026-12-08.74";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
