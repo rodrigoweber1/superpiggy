@@ -292,6 +292,11 @@ input[type=range]{width:100%;accent-color:var(--coral-ink);height:28px}
 @media (max-width:760px){.people:has(#kids:not([hidden])){flex:1 1 100%;order:2} .top .wrap{column-gap:10px}}
 .kid{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:.85rem;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
 .kid.on{background:var(--coral-ink);color:#fff;border-color:transparent}
+/* nomes longos: quebram dentro do texto e encurtam nos botões, sem alargar a página (tabelas não quebram) */
+body{overflow-wrap:anywhere} table,.tabbar,header.top nav{overflow-wrap:normal}
+.grid2>*,#view .card,#view .goal>*,label.f{min-width:0} select{max-width:100%;min-width:0}
+.kid{max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.people{flex-wrap:wrap} .kidsrow{min-width:min(100%,11em);flex:1 1 11em}
 @media (pointer:coarse),(max-width:760px){
   button.btn,label.btn,button.x,.sw,.kid{min-height:44px}
   .who button,.appver button,.acc>summary,.gacts button.x,input:not([type=checkbox]):not([type=radio]):not([type=color]),select{min-height:44px}
@@ -619,6 +624,9 @@ const D = {
  kg_btn:["Entrar como adulto","Continue as the adult","Entrar como adulto"],
  skip_link:["Ir para o conteúdo","Skip to content","Ir al contenido"],
  chart_sr:["Começa em {0} e chega a {1} no fim do plano","Starts at {0} and reaches {1} at the end of the plan","Empieza en {0} y llega a {1} al final del plan"],
+ sv_h:["As mudanças não estão sendo salvas","Changes are not being saved","Los cambios no se están guardando"],
+ sv_p:["Este aparelho recusou a gravação (memória cheia ou navegação privada). Exporte uma cópia agora: o que mudou se perde ao fechar o app.","This device refused to save (storage full or private browsing). Export a copy now: your changes are lost when the app closes.","Este dispositivo no ha podido guardar (memoria llena o navegación privada). Exporta una copia ahora: los cambios se pierden al cerrar la app."],
+ sv_p_kid:["Chame um adulto: o que mudou se perde ao fechar o app.","Ask an adult for help: your changes are lost when the app closes.","Pide ayuda a un adulto: los cambios se pierden al cerrar la app."],
  imp_ok:["Dados importados","Data imported","Datos importados"], imp_bad:["Este arquivo não é um backup do SuperPiggy. Nada foi alterado.","This file is not a SuperPiggy backup. Nothing was changed.","Este archivo no es una copia de SuperPiggy. No se ha cambiado nada."],
  imp_confirm:["Substituir os dados atuais pelos do arquivo?\n\nAgora: {0}\nArquivo: {1}","Replace the current data with the file?\n\nNow: {0}\nFile: {1}","¿Sustituir los datos actuales por los del archivo?\n\nAhora: {0}\nArchivo: {1}"],
  wipe_confirm:["Apagar todos os dados e recomeçar? Isto não pode ser desfeito.","Erase all data and start over? This cannot be undone.","¿Borrar todos los datos y empezar de nuevo? No se puede deshacer."],
@@ -894,7 +902,14 @@ function load(){
   return normalize({});
 }
 let dirH = null, dirState = "none", dirTimer = null, dirLast = null;
-function save(){ syncKid(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(dirState==="ok") dirQueue(); }
+/* o aparelho recusou a gravação (memória cheia, modo privado): quem usa precisa saber, senão perde tudo ao fechar */
+let saveFail = false;
+function save(){
+  syncKid(); const was = saveFail;
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); saveFail = false; }catch(e){ saveFail = true; }
+  if(was !== saveFail) setTimeout(render);
+  if(dirState==="ok") dirQueue();
+}
 
 /* ---------- idioma ---------- */
 const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1649,7 +1664,9 @@ const simExtra = () => (simX.gift>0 ? [{i:simGiftMonth(), amount:simX.gift, vaul
   .concat(simX.task>0 ? Array.from({length:NM()},(_,i)=>({i, amount:simX.task, vault:true})) : []);
 function simMore(){
   const extra = simExtra(), max = Math.max(S.mesada, 1);
-  const steps = []; for(let v=0; v<max; v+=10) steps.push(v); steps.push(max);
+  /* de 10 em 10 nas mesadas comuns; em valores altos o passo cresce (um valor digitado errado não pode travar a página) */
+  const step = Math.max(10, Math.ceil(max/300)*10);
+  const steps = []; for(let v=0, k=0; v<max && k<31; v+=step, k++) steps.push(v); steps.push(max);
   const results = steps.map(v=>({v, f:calc(S,v,extra).final}));
   const top = Math.max(...results.map(r=>r.f), 1);
   return `<p class="sub">${t("sim_more_p")}${extra.length ? " " + t("sim_more_x") : ""}</p>
@@ -2312,7 +2329,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.101";
+const APP_VERSION = "2026-12-08.102";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2330,6 +2347,15 @@ async function checkUpdate(manual){
     else if(manual) toast(t("upd_none"));
   }catch(e){ if(manual) toast(t("upd_none")); }
 }
+/* app que ficou aberto de um mês para o outro: ao voltar, guarda as regras do mês que acabou e redesenha */
+let seenMonth = todayYM();
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState!=="visible" || todayYM()===seenMonth) return;
+  seenMonth = todayYM();
+  const drafts = readDrafts();
+  freezeDone(S); S.children.forEach((c,i)=>{ if(i!==S.cur) freezeDone(c); });
+  save(); render(); writeDrafts(drafts);
+});
 /* cópia no aparelho para abrir sem internet (sw.js) */
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
 setTimeout(checkUpdate, 4000);
@@ -2631,7 +2657,8 @@ function render(){
     : dataIssue==="corrupt"
     ? `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_bad_h")}</b><p style="margin:6px 0 12px">${t("di_bad_p")}</p><div class="row"><button class="btn" data-act="restorefile">${t("di_restore")}</button><button class="btn ghost" data-act="dismississue">${t("di_fresh")}</button></div></div>`
     : `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("di_none_h")}</b><p style="margin:6px 0 12px">${t("di_none_p")}</p><div class="row"><button class="btn ghost" data-act="dismississue">${t("di_ok")}</button></div></div>`;
-  document.getElementById("view").innerHTML = issue + (noKid() && tab!=="ajustes" ? viewNoKid() : {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,gastos:viewGastos,proj:viewProj,familia:viewFamilia,aprender:viewAprender,ajustes:viewAjustes}[tab]());
+  const unsaved = !saveFail ? "" : `<div class="note" role="alert" style="margin-bottom:18px"><b>${t("sv_h")}</b><p style="margin:6px 0 ${isPai()?"12px":"0"}">${t(isPai() ? "sv_p" : "sv_p_kid")}</p>${isPai() ? `<button class="btn" data-act="export">${t("bk_exp")}</button>` : ""}</div>`;
+  document.getElementById("view").innerHTML = unsaved + issue + (noKid() && tab!=="ajustes" ? viewNoKid() : {inicio:viewInicio,meses:viewMeses,sonhos:viewSonhos,gastos:viewGastos,proj:viewProj,familia:viewFamilia,aprender:viewAprender,ajustes:viewAjustes}[tab]());
   document.getElementById("appver").innerHTML = `<span>SuperPiggy · ${t("upd_ver", APP_VERSION)}</span><button type="button" data-act="checkupd">${t("upd_check")}</button>`;
   document.title = noKid() ? "SuperPiggy" : t("title");
   bind();
