@@ -317,6 +317,7 @@ input[type=range]{width:100%;accent-color:var(--coral-ink);height:28px}
 .mc-grid .bonus{color:#825A00}
 .mc-grid input{width:100%;border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#FFFEFB;font-size:.92rem;min-width:0}
 @media screen and (max-width:939px){.only-desk{display:none}.only-mob{display:block}}
+@media screen and (max-width:760px){.kbcard{display:none}}
 @media print{.only-mob{display:none!important}.only-desk{display:block!important}}
 .updbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:20px;z-index:30;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:10px 12px 10px 18px;border-radius:99px;box-shadow:0 10px 30px -8px #0006;font-weight:600;max-width:calc(100vw - 24px);animation:slideup .35s cubic-bezier(.2,.9,.3,1) both}
 .updbar[hidden]{display:none}
@@ -465,6 +466,7 @@ const D = {
  cmp_h:["Quando cada sonho chega, neste ritmo:","When each dream arrives, at this pace:","Cuándo llega cada sueño, a este ritmo:"], cmp_dream:["Sonho","Dream","Sueño"],
  cmp_now:["Já dá","Ready","Ya alcanza"], cmp_no:["Fora do plano","Beyond the plan","Fuera del plan"], cmp_zero:["Nada (0%)","Nothing (0%)","Nada (0%)"],
  ds_share:["{0}% do cofre","{0}% of the piggy bank","{0}% de la hucha"],
+ ds_nomoney:["Sem dinheiro","No money","Sin dinero"],
  ds_zero:["Com 0%, este sonho não recebe dinheiro","At 0%, this dream gets no money","Con 0%, este sueño no recibe dinero"],
  gd_zero:["Com 0%, este sonho não recebe dinheiro do cofre. Mude as porcentagens no alto da página.","At 0%, this dream gets no money. Change the percentages at the top of the page.","Con 0%, este sueño no recibe dinero. Cambia los porcentajes en la parte de arriba."],
  dream_added_zero:["Sonho adicionado com 0%. Ajuste as porcentagens.","Dream added at 0%. Adjust the percentages.","Sueño añadido con 0%. Ajusta los porcentajes."],
@@ -930,12 +932,16 @@ function applyTheme(){
 
 /* duração do plano em meses: 12, 24, 36, 48 ou 60 */
 const NM = () => spanOf(S);
-/* meses confirmados guardam o que foi depositado, e todo mês que já passou guarda as regras de bônus e juros da época:
-   mudar o plano nos Ajustes não reescreve o passado. Antes do primeiro mês confirmado ainda não há história a guardar */
+/* meses confirmados guardam o que foi depositado, e todo mês encerrado (já passou, ou há um mês seguinte confirmado) guarda as regras
+   de bônus e juros da época: mudar o plano nos Ajustes não reescreve o passado. Mês que voltou a ficar em aberto segue os Ajustes de novo.
+   Sem nenhum mês confirmado, só há o que guardar quando o plano já tem Coins e bônus ou juros (senão é o preenchimento inicial) */
 function freezeDone(r){
   const ms = r.months || (r.months = {}), idx = Object.keys(ms).filter(k=>ms[k] && ms[k].done);
-  if(!idx.length) return r;
-  const rows = calc(r).rows, last = Math.max(...idx.map(Number)), now = idxOf(r.start);
+  const last = idx.length ? Math.max(...idx.map(Number)) : -1, now = idxOf(r.start);
+  Object.keys(ms).forEach(k=>{ const m = ms[k]; if(!m || m.done || !m.rule || +k < now || +k < last) return;
+    delete m.rule; if(!Object.keys(m).length) delete ms[k]; });
+  if(!idx.length && !(r.mesada > 0 && (r.bonusPct > 0 || r.tae > 0))) return r;
+  const rows = calc(r).rows;
   idx.forEach(k=>{ const m = ms[k], row = rows[k]; if(!row) return; if(m.received==null) m.received = row.received; if(m.saved==null) m.saved = row.saved; if(!m.rule) m.rule = ruleOf(r); });
   rows.forEach(row=>{ const i = row.i; if((i < now || i < last) && !(ms[i] && ms[i].rule)) ms[i] = {...ms[i], rule:ruleOf(r)}; });
   return r;
@@ -1106,7 +1112,7 @@ function removeCurKid(){
   S.cur = Math.min(S.cur, S.children.length-1);
   Object.assign(S, structuredClone(S.children[S.cur])); sim = null; spMonth = null; lastCat = null;
 }
-const boughtGoal = id => (S.expenses||[]).some(e=>e.goal===id);
+const boughtGoal = (id, rec = S) => (rec.expenses||[]).some(e=>e.goal===id);
 /* arredonda pesos para porcentagens inteiras que somam 100 */
 function to100(w){
   const sum = w.reduce((a,x)=>a+x,0); if(!(sum>0)) return w.map(()=>0);
@@ -1117,27 +1123,28 @@ function to100(w){
 }
 /* porcentagem de cada sonho ainda não comprado, na ordem da lista. Antes de a criança escolher,
    ou se todos estiverem com 0, vale em partes iguais */
-function dreamPcts(){
-  const open = S.goals.filter(g=>!boughtGoal(g.id));
-  const unset = S.dsplit!=="pct" && open.some(g=>g.pct===undefined);
+function dreamPcts(rec = S){
+  const open = rec.goals.filter(g=>!boughtGoal(g.id, rec));
+  const unset = rec.dsplit!=="pct" && open.some(g=>g.pct===undefined);
   const w = open.map(g=> unset ? 1 : (g.pct || 0));
   return to100(w.some(x=>x>0) ? w : w.map(()=>1));
 }
 /* o dinheiro do cofre é um só. «one»: vai primeiro para o sonho de cima e o que sobra para o seguinte.
    «pct»: é dividido pelas porcentagens; o que passaria do preço de um sonho vai para os outros.
    have = quanto já cabe neste sonho; need = quanto o cofre precisa ter para completar este sonho */
-function dreamSplit(now, mode = S.dsplit, pcts){
+function dreamSplit(now, mode, pcts, rec = S){
+  mode = mode || rec.dsplit;
   if(mode!=="pct"){
     let used = 0;
-    return S.goals.map(g=>{
-      if(boughtGoal(g.id)) return {bought:true, have:g.price, need:0, ready:true};
+    return rec.goals.map(g=>{
+      if(boughtGoal(g.id, rec)) return {bought:true, have:g.price, need:0, ready:true};
       const before = used; used += g.price;
       const have = Math.max(0, Math.min(g.price, now - before));
       return {bought:false, have, need:used, ready:have >= g.price-0.004};
     });
   }
-  const ws = pcts || dreamPcts(); let k = 0;
-  const list = S.goals.map(g=>boughtGoal(g.id) ? null : {price:g.price, w:ws[k++]});
+  const ws = pcts || dreamPcts(rec); let k = 0;
+  const list = rec.goals.map(g=>boughtGoal(g.id, rec) ? null : {price:g.price, w:ws[k++]});
   const on = list.filter(x=>x && x.w>0).sort((a,b)=>a.price/a.w - b.price/b.w);
   /* nível comum: cada sonho tem min(preço, porcentagem × nível) */
   let rest = Math.max(0, now), W = on.reduce((a,x)=>a+x.w,0), level = 0, full = 0;
@@ -1148,7 +1155,7 @@ function dreamSplit(now, mode = S.dsplit, pcts){
   }
   if(full===on.length) level = Infinity;
   return list.map((x,i)=>{
-    if(!x) return {bought:true, have:S.goals[i].price, need:0, ready:true};
+    if(!x) return {bought:true, have:rec.goals[i].price, need:0, ready:true};
     if(!x.w) return {bought:false, have:0, need:Infinity, ready:false, pct:0};
     const have = Math.min(x.price, x.w*level), top = x.price/x.w;
     return {bought:false, have, need:on.reduce((a,o)=>a+Math.min(o.price, o.w*top),0), ready:have >= x.price-0.004, pct:x.w};
@@ -1366,7 +1373,7 @@ function dreamStatus(st){
     const by = (g.by!=null && st.c.rows[g.by]) ? g.by : null;
     const good = have || (!!reach && (by==null || reach.i <= by));
     const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
-    const tag = bought ? ["ok","✓ "+t("ds_done")] : have ? ["ok","✓ "+t("ds_ready")] : good ? ["ok","↗ "+t("ds_good")] : ["warn","! "+t("ds_tight")];
+    const tag = bought ? ["ok","✓ "+t("ds_done")] : have ? ["ok","✓ "+t("ds_ready")] : d0.need===Infinity ? ["warn",t("ds_nomoney")] : good ? ["ok","↗ "+t("ds_good")] : ["warn","! "+t("ds_tight")];
     let when = "";
     if(!have){
       when = d0.need===Infinity ? t("ds_zero") : reach ? t("ds_pace", monthIn(reach.i)) : t("ds_never", money(d0.need - fc.final));
@@ -1766,7 +1773,7 @@ function viewAjustes(){
   const f = (id,label,val,extra="",hint="") => `<label class="f">${label}<input id="s_${id}" value="${esc(val)}" ${extra}>${hint?`<small>${hint}</small>`:""}</label>`;
   const secs = `<div class="swatches" style="margin-bottom:14px" role="group">${[["geral","set_sec_gen"],["filhos","set_sec_kids"]].map(([k,l])=>`<button type="button" class="sw ${setSec===k?"on":""}" data-act="setsec" data-v="${k}" aria-pressed="${setSec===k}">${t(l)}</button>`).join("")}</div>`;
   if(setSec==="geral") return head + secs + look + `
-  <div class="card stack only-desk"><h3>${t("kb_h")}</h3><p class="sub" style="margin:0">${t("kb_p")}</p></div>
+  <div class="card stack kbcard"><h3>${t("kb_h")}</h3><p class="sub" style="margin:0">${t("kb_p")}</p></div>
   <div class="card stack"><h3>SuperPiggy</h3><p class="sub">${t("upd_ver", APP_VERSION)}</p><p class="sub">${t("credits")}</p>
     <button class="btn ghost small" data-act="checkupd">${t("upd_check")}</button></div>
   <div class="card stack"><h3>${t("bk_h")}</h3>
@@ -2019,15 +2026,16 @@ function viewFamilia(){
     const rec = kidRec(c.kidId), cc = calc(rec);
     let last = -1; cc.rows.forEach(r=>{ if(r.done) last = r.i; });
     const now = vaultNow(rec, cc);
-    const bought = id => (rec.expenses||[]).some(e=>e.goal===id);
-    const goal = (rec.goals||[]).filter(g=>!bought(g.id))[0];
+    /* próximo sonho: o primeiro por comprar que recebe dinheiro, com a parte do cofre que é dele */
+    const split = dreamSplit(now, undefined, undefined, {...rec, goals:rec.goals||[]});
+    const k = split.findIndex(d=>!d.bought && d.pct !== 0), goal = k < 0 ? null : {...rec.goals[k], have:split[k].have};
     return {i, rec, cc, now, doneN:cc.rows.filter(r=>r.done).length, goal, color: colF || rec.cFilha};
   });
   const sum = f => data.reduce((a,d)=>a+f(d),0);
   const now = sum(d=>d.now), fin = sum(d=>d.cc.final);
   const cards = data.map(d=>{
     const pct = d.cc.final>0 ? Math.min(100, d.now/d.cc.final*100) : 0;
-    const gp = d.goal && d.goal.price>0 ? Math.min(100, Math.round(d.now/d.goal.price*100)) : 0;
+    const gp = d.goal && d.goal.price>0 ? Math.min(100, Math.round(d.goal.have/d.goal.price*100)) : 0;
     return `<div class="card stack"><h3><i class="kdot" style="background:${d.color}" aria-hidden="true"></i>${esc(d.rec.filha)}</h3>
       <div class="big" style="font-size:2rem;font-weight:800;color:var(--teal)">${money(d.now)}</div>
       <p class="sub" style="margin:2px 0 10px">${t("fam_forecast", money(d.cc.final))}</p>
@@ -2304,7 +2312,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.100";
+const APP_VERSION = "2026-12-08.101";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2573,7 +2581,7 @@ function keepFocus(k){
 /* o que foi digitado ou escolhido e ainda não foi enviado, para sobreviver a um redesenho vindo de outra aba */
 function readDrafts(){
   return [...document.querySelectorAll("#view input, #view select, #view textarea")].filter(el=>{
-    if(el.type==="file") return false;
+    if(el.type==="file" || el.type==="color") return false; /* a cor grava na hora e o navegador a devolve em minúsculas */
     if(el.type==="checkbox" || el.type==="radio") return el.checked !== el.defaultChecked;
     if(el.tagName==="SELECT"){ const d = [...el.options].find(o=>o.defaultSelected) || el.options[0]; return !!d && el.value !== d.value; }
     return el.value !== el.defaultValue;
@@ -2584,8 +2592,13 @@ function writeDrafts(list){
     const el = document.querySelectorAll(d.key.sel)[d.key.n]; if(!el) return;
     if(el.type==="checkbox" || el.type==="radio") el.checked = d.checked; else el.value = d.value;
     el.dispatchEvent(new Event("input", {bubbles:true}));
-    /* valor de um mês: o navegador não avisa a mudança de um texto devolvido por código, então grava ao sair do campo */
-    if(el.dataset.f) el.addEventListener("blur", ()=>{ if(el.isConnected && el.value!==el.defaultValue) el.dispatchEvent(new Event("change", {bubbles:true})); }, {once:true});
+    /* o navegador não avisa a mudança de um texto devolvido por código: nos campos que gravam ao mudar, grava ao sair */
+    const d0 = el.dataset;
+    if(d0.f !== undefined || d0.btn !== undefined || d0.pai !== undefined){
+      const commit = () => { if(el.isConnected && el.value!==el.defaultValue) el.dispatchEvent(new Event("change", {bubbles:true})); };
+      /* nomes: espera o foco chegar ao próximo campo antes de redesenhar */
+      el.addEventListener("blur", d0.f !== undefined ? commit : ()=>setTimeout(commit), {once:true});
+    }
   });
 }
 function render(){
@@ -2663,7 +2676,8 @@ function bind(){
     if(!name || !(price>0)) return;
     const by = document.getElementById("gBy").value;
     /* com porcentagens, o sonho novo começa em 0 para não mexer no que já foi escolhido */
-    const zero = S.dsplit==="pct" && S.goals.some(g=>!boughtGoal(g.id));
+    const open = S.goals.filter(g=>!boughtGoal(g.id)), zero = S.dsplit==="pct" && open.length > 0;
+    if(zero){ const w = dreamPcts(); open.forEach((g,i)=>{ g.pct = w[i]; }); }
     S.goals.push({id:newId(), name, price, by: by===""?null:+by, ...(zero ? {pct:0} : {}), ...(isPai() ? {} : {ok:false})}); save(); render(); toast(t(zero ? "dream_added_zero" : "dream_added"));
   });
   const pf = document.getElementById("pctForm");
@@ -2807,10 +2821,10 @@ document.addEventListener("click", e=>{
     m0.auto = {received: m0.received==null, saved: m0.saved==null};
     S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
     toast(t("toast_deposit", monthIn(i), money(calc(S).rows[i].saved))); piggyCheer(); }
-  else if(a==="unconfirm"){ const m = Object.assign({}, S.months[i], {done:false}); if(i >= currentIdx()) delete m.rule; /* mês que já passou mantém a regra da época */
+  else if(a==="unconfirm"){ const m = Object.assign({}, S.months[i], {done:false});
     Object.keys(m.auto || {}).forEach(k=>{ if(m.auto[k]) delete m[k]; }); delete m.auto;
-    if(breaksSpent(x=>{ x.months[i] = m; })) return;
-    S.months[i] = m; save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
+    if(breaksSpent(x=>{ x.months[i] = {...m}; freezeDone(x); })) return;
+    S.months[i] = m; freezeDone(S); save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
   else if(a==="doupdate"){ location.reload(); }
   else if(a==="laterupdate"){ updDismissed = el.dataset.v; document.getElementById("updbar").hidden = true; }
   else if(a==="checkupd"){ checkUpdate(true); }

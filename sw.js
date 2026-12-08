@@ -13,14 +13,19 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   const isApp = url.pathname === new URL(PAGE).pathname || url.pathname === new URL("index.html", PAGE).pathname;
   if (e.request.mode !== "navigate" || url.origin !== self.location.origin || !isApp) return;
-  const network = fetch(e.request).then(r => {
-    if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(PAGE, copy))); }
-    return r;
-  });
+  const network = fetch(e.request);
   const saved = () => caches.match(PAGE);
+  /* pedido logo no começo: assim a cópia é gravada mesmo que a resposta chegue depois de a antiga já ter sido entregue */
+  e.waitUntil(network.then(r => {
+    if (!r.ok) return;
+    const copy = r.clone();
+    return caches.open(CACHE).then(c => c.put(PAGE, copy));
+  }).catch(() => {}));
+  /* servidor com erro: vale a cópia guardada, se houver */
+  const answer = network.then(r => r.status >= 400 ? saved().then(c => c || r) : r);
   const slow = new Promise(done => setTimeout(done, 4000)).then(saved);
   e.respondWith(
-    Promise.race([network, slow.then(r => r || network)])
+    Promise.race([answer, slow.then(r => r || answer)])
       .catch(() => saved().then(r => r || Response.error()))
   );
 });
