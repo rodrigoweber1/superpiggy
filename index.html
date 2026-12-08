@@ -467,7 +467,14 @@ const D = {
  dreams_h:["Os sonhos de {k}","{k}'s dreams","Los sueños de {k}"],
  dreams_p:["Escolher um objetivo dá sentido a cada euro poupado.","Choosing a goal gives meaning to every euro saved.","Elegir un objetivo da sentido a cada euro ahorrado."],
  bought_tag:["Comprado","Bought","Comprado"], bought_txt:["Sonho realizado com o dinheiro do cofre!","Dream fulfilled with the piggy bank money!","¡Sueño cumplido con el dinero de la hucha!"],
- gd_buy:["Anote o gasto em «Gastos» e escolha o sonho.","Record it under “Spending” and pick the dream.","Anótalo en «Gastos» y elige el sueño."],
+ gd_buy:["Confirme a compra em «Gastos».","Confirm the purchase under “Spending”.","Confirma la compra en «Gastos»."],
+ gd_buy_kid:["Peça ao {d} para confirmar a compra.","Ask your {d} to confirm the purchase.","Pide a tu {d} que confirme la compra."],
+ bu_h:["Sonhos prontos para comprar","Dreams ready to buy","Sueños listos para comprar"],
+ bu_p:["O dinheiro já está no cofre. Confirme depois da compra, com o valor pago.","The money is already in the piggy bank. Confirm after buying, with the amount paid.","El dinero ya está en la hucha. Confirma después de comprar, con el importe pagado."],
+ bu_btn:["Confirmar compra","Confirm purchase","Confirmar compra"],
+ bu_aria:["Valor pago por {0}","Amount paid for {0}","Importe pagado por {0}"],
+ bu_toast:["Sonho comprado: {0}","Dream bought: {0}","Sueño comprado: {0}"],
+ bu_over:["No cofre há só {0}.","There is only {0} in the piggy bank.","En la hucha solo hay {0}."],
  gd_reach:["Faltam {1}: você chega lá em {0}.","{1} to go: you'll get there in {0}.","Faltan {1}: llegas en {0}."],
  gd_intime:["Dentro do prazo ({0}).","On time for {0}.","Dentro del plazo ({0})."],
  dream_reach:["Você chega lá em {0} (faltam {1})","You'll get there in {0} ({1} to go)","Llegas en {0} (faltan {1})"],
@@ -485,9 +492,8 @@ const D = {
  wd_cost_none:["Nenhum gasto até agora. O dinheiro que fica no cofre continua rendendo juros e bônus.","No spending so far. Money left in the piggy bank keeps earning interest and bonus.","Ningún gasto hasta ahora. El dinero que queda en la hucha sigue generando intereses y bono."],
 
 
- wd_amt:["Valor (€)","Amount (€)","Importe (€)"], wd_nogoal:["Não é para um sonho","Not for a dream","No es para un sueño"],
+ wd_amt:["Valor (€)","Amount (€)","Importe (€)"],
 
- wd_aria_goal:["Sonho","Dream","Sueño"],
 
 
  wd_for_dream:["para o sonho «{0}»","for the dream “{0}”","para el sueño «{0}»"], undo:["desfazer","undo","deshacer"],
@@ -569,7 +575,7 @@ const D = {
  wipe_confirm:["Apagar todos os dados e recomeçar? Isto não pode ser desfeito.","Erase all data and start over? This cannot be undone.","¿Borrar todos los datos y empezar de nuevo? No se puede deshacer."],
  t_gastos:["Gastos","Spending","Gastos"],
  sp_h:["Gastos do mês","Spending by month","Gastos del mes"],
- sp_p:["Anote o que foi comprado. Cada gasto é descontado do cofre no mês escolhido. Se for para um sonho, escolha o sonho: ele fica marcado como comprado.","Note what was bought. Each expense comes out of the piggy bank in the chosen month. If it's for a dream, pick the dream: it gets marked as bought.","Anota lo que se compró. Cada gasto se descuenta de la hucha en el mes elegido. Si es para un sueño, elige el sueño: queda marcado como comprado."],
+ sp_p:["Anote o que foi comprado. Cada gasto é descontado do cofre no mês escolhido. A compra de um sonho é confirmada no quadro próprio.","Note what was bought. Each expense comes out of the piggy bank in the chosen month. Buying a dream is confirmed in its own box.","Anota lo que se compró. Cada gasto se descuenta de la hucha en el mes elegido. La compra de un sueño se confirma en su propio cuadro."],
  sp_month:["Mês","Month","Mes"], sp_plan:["Separado para gastar","Set aside to spend","Apartado para gastar"], sp_logged:["Gasto no mês","Spent this month","Gastado en el mes"], sp_left:["Resta do separado","Left of that","Queda de lo apartado"], sp_paid:["O pagamento deste mês está no cofre: o que for gasto sai de lá.","This month's payment is in the piggy bank: whatever is spent comes out of it.","El pago de este mes está en la hucha: lo que se gaste sale de ahí."], sp_allsave:["Neste mês o plano é poupar tudo: o que for gasto sai do cofre.","This month the plan is to save everything: whatever is spent comes out of the piggy bank.","Este mes el plan es ahorrarlo todo: lo que se gaste sale de la hucha."],
  sp_over:["Passou {0} do previsto para gastar neste mês.","You went {0} over the spending plan this month.","Te pasaste {0} de lo previsto para gastar este mes."],
  sp_ok:["Dentro do previsto. Continue assim!","Within plan. Keep it up!","Dentro de lo previsto. ¡Sigue así!"],
@@ -848,11 +854,16 @@ function calc(s, forceSaved, extra){
   const rows = [];
   let tot = {received:0, saved:0, savedNet:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
   const gf = (s.gifts || []).concat(extra || []);
-  for(let i=0, N=spanOf(s);i<N;i++){
+  /* um mês sem confirmação anterior a um mês pago ficou para trás: não houve pagamento, não entra no cofre */
+  const N = spanOf(s);
+  let lastPaid = -1;
+  if(forceSaved==null) for(let i=0;i<N;i++) if(s.months[i] && s.months[i].done) lastPaid = i;
+  for(let i=0;i<N;i++){
     const o = (forceSaved==null && s.months[i]) || {};
+    const skipped = !o.done && i < lastPaid;
     /* mês pago guarda as regras com que foi pago */
     const p = (o.done && o.rule) || s, r = Math.pow(1 + p.tae/100, 1/12) - 1;
-    const received = o.received ?? s.mesada;
+    const suggest = o.received ?? s.mesada, received = skipped ? 0 : suggest;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
     /* mês confirmado: o pagamento inteiro está no cofre, seja qual for o plano; dele só saem os gastos anotados.
        O «poupado por mês» dos Ajustes vale para as previsões dos meses ainda não pagos */
@@ -879,7 +890,7 @@ function calc(s, forceSaved, extra){
     bal = bal + interest + dep + bonus;
     cum = Math.max(0, cum - fromBal) + dep;
     dcum = Math.max(0, dcum - fromBal) + savedNet;
-    rows.push({i, received, saved, savedNet, spent, interest, base, bonus, bal, cum, dcum, open, withdrawn:out, expV:over, gift:gvAll+gx, giftV:gvAll, done:!!(s.months[i] && s.months[i].done)});
+    rows.push({i, received, suggest, skipped, saved, savedNet, spent, interest, base, bonus, bal, cum, dcum, open, withdrawn:out, expV:over, gift:gvAll+gx, giftV:gvAll, done:!!(s.months[i] && s.months[i].done)});
     tot.gifts += gvAll + gx;
     tot.received+=received; tot.saved+=saved; tot.savedNet+=savedNet; tot.spent+=spent; tot.interest+=interest; tot.bonus+=bonus; tot.withdrawn+=out;
   }
@@ -1257,9 +1268,9 @@ function viewMeses(){
   const rowsA = c.rows.map(r=>{
     const closed = r.i <= lastDone && r.i !== om;
     const est = v => (!closed && v>0.004 ? "≈ " : "") + money(v);
-    const rec = pai ? `<input type="number" step="0.01" min="0" value="${r.received || (r.done ? 0 : "")}" placeholder="0" inputmode="decimal" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthIn(r.i)))}">` : money(r.received);
+    const rec = pai ? `<input type="number" step="0.01" min="0" value="${(r.skipped ? r.suggest : r.received) || (r.done ? 0 : "")}" placeholder="0" inputmode="decimal" data-f="received" data-i="${r.i}" aria-label="${esc(t("aria_allow", monthIn(r.i)))}">` : money(r.received);
     const cut = r.savedNet < r.saved - 0.004;
-    const sav = cut ? `<b>${money(r.savedNet)}</b><small class="svplan">${t("sv_plan", money(r.saved))}</small>` : pai && !r.done ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
+    const sav = cut ? `<b>${money(r.savedNet)}</b><small class="svplan">${t("sv_plan", money(r.saved))}</small>` : pai && !r.done && !r.skipped ? `<input type="number" step="0.01" min="0" value="${r.saved}" data-f="saved" data-i="${r.i}" aria-label="${esc(t("aria_saved", monthLong(r.i)))}">` : money(r.saved);
     const st = r.done ? `<span class="tag ok">${t("deposited")}</span>${pai?` <button class="x" data-act="unconfirm" data-i="${r.i}">${t("unconfirm").toLowerCase()}</button>`:""}` :
       (pai ? `<button class="btn small ghost" data-act="confirm" data-i="${r.i}">${t("confirm")}</button>` : `<span class="tag wait">${t("on_way")}</span>`);
     cards.push(`<div class="mcard ${r.done?"done":""} ${r.i===ci?"now":""}">
@@ -1373,7 +1384,7 @@ function viewSonhos(){
     const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
     const canUp = !bought && split.slice(0,k).some(d=>!d.bought);
     /* um só estado por quadro: comprado, já dá para comprar ou quanto falta */
-    const note = bought ? t("bought_txt") : d0.ready ? t("gd_buy") :
+    const note = bought ? t("bought_txt") : d0.ready ? t(isPai() ? "gd_buy" : "gd_buy_kid") :
       reach ? t("gd_reach", monthIn(reach.i), money(g.price-d0.have)) : t("dream_no", money(d0.need-c.final));
     let intime = "", late = "";
     if(!bought && !d0.ready && g.by!=null && c.rows[g.by]){
@@ -1956,7 +1967,12 @@ const catName = id => (catList().find(c=>c.id===id) || {name:t("cat_other")}).na
 function viewGastos(){
   const c = calc(S), ci = Math.max(0, Math.min(NM()-1, currentIdx())), st = status(), pai = isPai();
   const totalOut = c.tot.withdrawn, without = calc({...S, expenses:[]}).final, lostGain = Math.max(0, without - c.final - totalOut);
-  const freeGoals = S.goals.filter(g=>!boughtGoal(g.id));
+  /* a compra de um sonho é confirmada aqui, pelo adulto, e só quando o cofre já cobre o sonho */
+  const split = dreamSplit(st.now);
+  const ready = S.goals.map((g,k)=>({g, d:split[k]})).filter(x=>!x.d.bought && x.d.ready);
+  const buyCard = !ready.length ? "" : `<div class="card stack" id="buyCard"><h3>${t("bu_h")}</h3><p class="sub">${pai ? t("bu_p") : t("gd_buy_kid")}</p>
+    ${ready.map(({g})=>`<div class="goal"><div><h4>${esc(g.name)}</h4></div><div class="price">${money(g.price)}</div>
+      ${pai ? `<div class="tk-act"><input type="number" id="buv${g.id}" min="0.01" step="0.01" value="${g.price}" aria-label="${esc(t("bu_aria", g.name))}"><button class="btn small" type="button" data-act="buygoal" data-id="${g.id}">${t("bu_btn")}</button></div>` : ""}</div>`).join("")}</div>`;
   const costTxt = totalOut>0 ? t("wd_cost", money(totalOut), money(without-c.final), money(lostGain)) : t("wd_cost_none");
   const m = spMonth ?? ci, row = c.rows[m];
   const ex = S.expenses || [], mine = ex.filter(e=>e.i===m);
@@ -1980,9 +1996,9 @@ function viewGastos(){
       <button class="btn coral" type="submit">${t("cat_create")}</button>
     </form>
     <button class="btn ghost small" type="button" data-act="closecats" style="margin-top:14px">${t("cat_close")}</button>`;
-  const msg = row.done ? t("sp_paid") : row.spent<=0.004 ? t("sp_allsave") : logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
+  const msg = row.done ? t("sp_paid") : row.skipped ? "" : row.spent<=0.004 ? t("sp_allsave") : logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
   const list = mine.map(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; return `<div class="goal"><div><h4>${e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))}</h4><div class="when">${catName(catOf(e))}${gl ? " · " + t("wd_for_dream", esc(gl.name)) : ""}</div></div>
-      <div class="price">${money(e.amount)}<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button></div></div>`; }).join("");
+      <div class="price">${money(e.amount)}${gl && !pai ? "" : `<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button>`}</div></div>`; }).join("");
   return `
   <div class="sectionhead"><div><h2>${t("sp_h")}</h2><p>${t("sp_p")}</p></div>
     <label class="f" style="min-width:210px">${t("sp_month")}<select data-sp="1" aria-label="${esc(t("sp_month_aria"))}">${c.rows.map(r=>`<option value="${r.i}" ${r.i===m?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select></label></div>
@@ -1990,6 +2006,7 @@ function viewGastos(){
     <div class="card balance"><h3>${t("wd_avail")}</h3><div class="big">${money(st.now)}</div><div class="meta">${t("wd_avail_p")}</div></div>
     <div class="card"><h3>${t("wd_cost_h")}</h3><p class="sub">${costTxt}</p></div>
   </div>
+  ${buyCard}
   <div class="pillrow" style="margin-top:16px">
     ${row.spent>0.004 ? `<div class="pill"><b>${money(row.spent)}</b><span>${t("sp_plan")}</span></div>` : ""}
     <div class="pill"><b>${money(logged)}</b><span>${t("sp_logged")}</span></div>
@@ -2002,7 +2019,6 @@ function viewGastos(){
       <input type="number" id="eAmt" placeholder="${esc(t("wd_amt"))}" min="0.01" step="0.01" required aria-label="${esc(t("wd_amt"))}">
       <select id="eCat" aria-label="${esc(t("sp_cat_aria"))}">${catList().map(c=>`<option value="${c.id}" ${c.id===lastCat?"selected":""}>${c.name}</option>`).join("")}</select>
       <input type="text" id="eNote" placeholder="${esc(t("sp_note"))}" maxlength="60" aria-label="${esc(t("sp_note"))}">
-      ${pai && freeGoals.length ? `<select id="eGoal" aria-label="${esc(t("wd_aria_goal"))}"><option value="">${t("wd_nogoal")}</option>${freeGoals.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>` : ""}
       <button class="btn coral" type="submit">${t("sp_add")}</button>
     </form></div>
   <div class="card stack" id="catCard"><h3>${catsOpen ? t("cat_h") : t("sp_by_cat", monthLong(m))}</h3>
@@ -2063,7 +2079,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.88";
+const APP_VERSION = "2026-12-08.90";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2423,8 +2439,7 @@ function bind(){
     e.preventDefault();
     const amt = parseFloat(document.getElementById("eAmt").value);
     if(!(amt>0)) return;
-    const gsel = document.getElementById("eGoal"), gid = gsel && gsel.value ? +gsel.value : null, gl = gid ? S.goals.find(x=>x.id===gid) : null;
-    S.expenses.push({id:newId(), i:spMonth ?? Math.max(0,Math.min(NM()-1,currentIdx())), cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim() || (gl ? gl.name : ""), goal:gid});
+    S.expenses.push({id:newId(), i:spMonth ?? Math.max(0,Math.min(NM()-1,currentIdx())), cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim(), goal:null});
     save(); render(); toast(t("sp_added"));
   });
   const ec = document.getElementById("eCat");
@@ -2509,7 +2524,13 @@ document.addEventListener("click", e=>{
   else if(a==="editcats" || a==="closecats"){ catsOpen = a==="editcats"; editCat = null; render(); const c = document.getElementById("catCard"); if(c) c.scrollIntoView({block:"nearest"}); }
   else if(a==="cancelcat"){ editCat = null; render(); }
   else if(a==="delcat"){ editCat = null; withUndo(t("rm_done"), ()=>{ S.cats = S.cats.filter(c=>c.id!==el.dataset.id); if(lastCat===el.dataset.id) lastCat=null; }); }
-  else if(a==="delex"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
+  else if(a==="buygoal"){
+    const id = +el.dataset.id, g = S.goals.find(x=>x.id===id), v = parseFloat(document.getElementById("buv"+id).value), have = status().now;
+    if(!isPai() || !g || !(v>0) || boughtGoal(id)) return;
+    if(v > have + 0.004){ toast(t("bu_over", money(have))); return; }
+    spMonth = null;
+    withUndo(t("bu_toast", g.name), ()=>{ delete g.ok; S.expenses.push({id:newId(), i:Math.max(0, Math.min(NM()-1, currentIdx())), cat:"other", amount:v, note:g.name, goal:id}); }); }
+  else if(a==="delex"){ const id=+el.dataset.id; if(!isPai() && S.expenses.some(x=>x.id===id && x.goal)) return; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
   else if(a==="editgoal"){ editGoal = +el.dataset.k; render(); const f = document.getElementById("geName"); if(f) f.focus(); }
   else if(a==="canceledit"){ editGoal = null; render(); }
   else if(a==="okgoal"){ const g = S.goals[+el.dataset.k]; if(g && isPai()){ delete g.ok; save(); render(); toast(t("dr_toast", g.name)); } }
