@@ -659,7 +659,7 @@ const D = {
  fam_now:["Nos cofres agora","In the piggy banks now","En las huchas ahora"], fam_forecast:["Previsão em 12 meses: {0}","Forecast in 12 months: {0}","Previsión en 12 meses: {0}"],
  fam_months:["{0} de 12 meses confirmados","{0} of 12 months confirmed","{0} de 12 meses confirmados"],
  fam_goal:["Próximo sonho: {0} · {1}%","Next dream: {0} · {1}%","Próximo sueño: {0} · {1}%"], fam_nogoal:["Sem sonhos pendentes","No pending dreams","Sin sueños pendientes"],
- fam_open:["Abrir {0}","Open {0}","Abrir {0}"], fam_plan12:["Plano de 12 meses","12-month plan","Plan de 12 meses"],
+ fam_open:["Abrir {0}","Open {0}","Abrir {0}"], fam_plan12:["Plano inteiro","Whole plan","Plan completo"],
  bk_xlsx:["Exportar para Excel","Export to Excel","Exportar a Excel"],
  bk_xlsx_h:["O arquivo Excel (.xlsx) serve para consultar, imprimir e compartilhar, e também restaura o app (a restauração usa uma aba oculta «_backup»: não apague nem edite). Mudar números nas outras abas não altera o app.","The Excel file (.xlsx) is for viewing, printing and sharing, and it also restores the app (restoring uses a hidden “_backup” sheet: don't delete or edit it). Changing numbers in the other sheets does not change the app.","El archivo Excel (.xlsx) sirve para consultar, imprimir y compartir, y también restaura la app (la restauración usa una hoja oculta «_backup»: no la borres ni la edites). Cambiar números en las otras hojas no cambia la app."],
  xl_summary:["Resumo","Summary","Resumen"], xl_name:["Nome","Name","Nombre"], xl_now:["Saldo agora","Balance now","Saldo ahora"], xl_fc:["Previsão em 12 meses","12-month forecast","Previsión en 12 meses"],
@@ -670,6 +670,9 @@ const D = {
  gf_count:["{0} registro(s) · {1}","{0} entry(ies) · {1}","{0} registro(s) · {1}"], gf_h:["Presentes e outros recebimentos","Gifts and other money received","Regalos y otros ingresos"],
  gf_p:["Dinheiro que não são Coins, como o presente de um avô ou uma tia. Quando vai para o cofre, rende juros como a poupança.","Money that isn't allowance, like a gift from a grandparent or aunt. When it goes into the piggy bank, it earns interest like savings.","Dinero que no es paga, como el regalo de un abuelo o una tía. Si va a la hucha, gana intereses como el ahorro."],
  gf_from_ph:["De quem? (ex.: Vovó)","From whom? (e.g. Grandma)","¿De quién? (p. ej.: Abuela)"], gf_amt_ph:["Valor (€)","Amount (€)","Importe (€)"],
+ gf_ok_btn:["Confirmar presente","Confirm gift","Confirmar regalo"], gf_waiting:["{0} aguardando confirmação","{0} waiting for confirmation","{0} esperando confirmación"],
+ gf_wait_p:["O que você anotar aqui só entra no cofre depois que o {d} confirmar.","What you add here only goes into the piggy bank after your {d} confirms it.","Lo que anotes aquí solo entra en la hucha cuando tu {d} lo confirme."],
+ gf_wait_toast:["Anotado. Falta o {d} confirmar.","Added. Waiting for {d} to confirm.","Anotado. Falta que {d} confirme."],
  gf_vault:["Guardar no cofre","Put in the piggy bank","Guardar en la hucha"], gf_add:["Adicionar","Add","Añadir"], gf_added:["Presente adicionado","Gift added","Regalo añadido"],
  gf_default:["Presente","Gift","Regalo"], gf_spend:["para gastar","to spend","para gastar"], gf_in_vault:["guardado no cofre","in the piggy bank","en la hucha"],
  gf_none:["Nenhum presente registrado ainda.","No gifts recorded yet.","Aún no hay regalos."], gf_month_aria:["Mês do presente","Gift month","Mes del regalo"],
@@ -762,6 +765,41 @@ const DEFAULTS = {
 };
 const CHILD_KEYS = ["kidId","filha","mesada","save","bonusPct","bonusCap","bonusGifts","base","tae","initial","sex","start","span","months","goals","withdrawals","expenses","gifts","tasks","seen","years","raise","cats","catNames","btnFilha","cFilha"];
 const pickKid = o => { const r = {}; CHILD_KEYS.forEach(k=>{ r[k] = structuredClone(o[k]); }); return r; };
+/* nada do que vem do armazenamento ou de um arquivo entra na página sem conferir o tipo */
+const isObj = x => !!x && typeof x==="object" && !Array.isArray(x);
+const numOr = (v, d=0) => v!==null && v!=="" && Number.isFinite(+v) ? +v : d;
+const txt = v => v==null ? "" : String(v);
+const idStr = v => txt(v).replace(/[^\w-]/g,"");
+const list = v => (Array.isArray(v) ? v : []).filter(isObj);
+const hex = (v, d) => /^#[0-9a-fA-F]{6}$/.test(v) ? v : d;
+const ymOr = (v, d) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : d;
+let idSeq = 0;
+const numId = v => Number.isFinite(+v) && +v ? +v : ++idSeq;
+const money_ = (o, keys) => keys.forEach(k=>{ o[k] = numOr(o[k]); });
+function cleanKid(c){
+  money_(c, ["mesada","save","bonusPct","bonusCap","tae","initial","raise"]);
+  c.span = numOr(c.span, 12); c.start = ymOr(c.start, todayYM()); c.base = c.base==="month" ? "month" : "acc";
+  c.sex = c.sex==="m" ? "m" : "f"; c.bonusGifts = c.bonusGifts !== false;
+  c.kidId = idStr(c.kidId) || "k" + (++idSeq); c.filha = txt(c.filha); c.btnFilha = txt(c.btnFilha); c.cFilha = hex(c.cFilha, DEFAULTS.cFilha);
+  const ms = isObj(c.months) ? c.months : {};
+  Object.keys(ms).forEach(k=>{
+    const m = ms[k]; if(!isObj(m)){ delete ms[k]; return; }
+    ["received","saved"].forEach(f=>{ const v = numOr(m[f], null); if(v===null) delete m[f]; else m[f] = v; });
+    if(m.rule){ if(!isObj(m.rule)) delete m.rule; else money_(m.rule, ["bonusPct","bonusCap","tae"]); }
+  });
+  c.months = ms;
+  c.goals = list(c.goals).map(g=>({...g, id:numId(g.id), name:txt(g.name), price:numOr(g.price), ...(g.by===undefined ? {} : {by:g.by===null ? null : numOr(g.by, null)})}));
+  c.expenses = list(c.expenses).map(e=>({...e, id:numId(e.id), i:Math.trunc(numOr(e.i)), amount:numOr(e.amount), cat:idStr(e.cat) || "other", note:txt(e.note), goal:e.goal ? numId(e.goal) : null}));
+  c.gifts = list(c.gifts).map(g=>{ const x = {...g, id:numId(g.id), i:Math.trunc(numOr(g.i)), amount:numOr(g.amount), from:txt(g.from)};
+    if(x.note!==undefined) x.note = txt(x.note); if(x.task!==undefined) x.task = numId(x.task); return x; });
+  c.tasks = list(c.tasks).map(k=>({...k, id:numId(k.id), name:txt(k.name), amount:numOr(k.amount)}));
+  c.cats = list(c.cats).map(k=>({...k, id:idStr(k.id), name:txt(k.name)}));
+  c.catNames = Object.fromEntries(Object.entries(isObj(c.catNames) ? c.catNames : {}).map(([k,v])=>[idStr(k), txt(v)]));
+  c.years = list(c.years).map(y=>{ const x = {...y, start:ymOr(y.start, todayYM()), span:numOr(y.span, 12), dreams:(Array.isArray(y.dreams) ? y.dreams : []).map(txt)};
+    money_(x, ["final","saved","bonus","interest","withdrawn"]); return x; });
+  c.seen = Array.isArray(c.seen) ? c.seen.map(txt) : null;
+  return c;
+}
 /* as antigas «retiradas» viram gastos (com o sonho, se houver) */
 function migrateWd(r){
   if(Array.isArray(r.withdrawals) && r.withdrawals.length){
@@ -775,7 +813,9 @@ function normalize(o){
   if(!Array.isArray(s.children) || !s.children.length){ s.children = [pickKid(s)]; s.cur = 0; }
   s.cur = Math.min(Math.max(0, s.cur|0), s.children.length-1);
   const kd = pickKid(DEFAULTS);
-  s.children = s.children.map((c,i)=>freezeDone(migrateWd(Object.assign(structuredClone(kd), c, {kidId: c.kidId || "k"+(i+1)}))));
+  s.children = s.children.map((c,i)=>freezeDone(cleanKid(migrateWd(Object.assign(structuredClone(kd), c, {kidId: (c && c.kidId) || "k"+(i+1)})))));
+  s.lang = ["pt","en","es"].includes(s.lang) ? s.lang : "pt"; s.theme = idStr(s.theme) || "classic"; s.role = s.role==="filha" ? "filha" : "pai";
+  s.cPai = hex(s.cPai, DEFAULTS.cPai); s.pai = txt(s.pai); s.btnPai = txt(s.btnPai);
   Object.assign(s, structuredClone(s.children[s.cur]));
   return s;
 }
@@ -867,7 +907,7 @@ function calc(s, forceSaved, extra){
   let bal = s.initial, cum = s.initial, dcum = s.initial, gbal = 0;
   const rows = [];
   let tot = {received:0, saved:0, savedNet:0, spent:0, interest:0, bonus:0, withdrawn:0, gifts:0};
-  const gf = (s.gifts || []).concat(extra || []);
+  const gf = (s.gifts || []).filter(g=>!g.pending).concat(extra || []);
   /* um mês sem confirmação anterior a um mês pago ficou para trás: não houve pagamento, não entra no cofre */
   const N = spanOf(s);
   let lastPaid = -1;
@@ -876,7 +916,7 @@ function calc(s, forceSaved, extra){
     const o = (forceSaved==null && s.months[i]) || {};
     const skipped = !o.done && i < lastPaid;
     /* mês pago guarda as regras com que foi pago */
-    const unpaid = !!s.realOnly && !o.done;
+    const unpaid = !o.done && (!!s.realOnly || i < (s.from||0));
     const p = (o.done && o.rule) || s, r = unpaid ? 0 : Math.pow(1 + p.tae/100, 1/12) - 1;
     const suggest = o.received ?? s.mesada, received = skipped || unpaid ? 0 : suggest;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
@@ -912,6 +952,9 @@ function calc(s, forceSaved, extra){
   return {rows, tot, final:bal};
 }
 
+/* previsão «daqui para a frente»: mês que já passou sem confirmação não conta como recebido */
+const nextIdx = last => Math.max(0, currentIdx(), last + 1);
+const ahead = last => calc({...S, from:nextIdx(last)});
 /* quanto dos gastos anotados fica sem dinheiro de verdade por trás */
 const shortOf = rec => calc({...rec, realOnly:true}).rows.reduce((a,r)=>a+Math.max(0, r.expV - r.withdrawn), 0);
 /* uma mudança que tira dinheiro já gasto não pode ser feita: avisa e devolve true */
@@ -1143,7 +1186,9 @@ function chart(c){
   const top = Math.max(10, ...pts.map(p=>p.bal));
   const showGoal = goal>0;
   const max = Math.max(top, goal) * 1.08;
-  const hit = goal>0 ? c.rows.findIndex(r=>r.bal >= goal-0.004) : -1;
+  let lastDone = -1; c.rows.forEach(r=>{ if(r.done) lastDone = r.i; });
+  const first = nextIdx(lastDone), fc = ahead(lastDone);
+  const hit = goal>0 ? fc.rows.findIndex(r=>(r.done || r.i >= first) && r.bal >= goal-0.004) : -1;
   const n = c.rows.length, x = k => L + (W-L-R) * (k/n);
   const y = v => T + (H-T-B) * (1 - v/max);
   const line = key => pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(" ");
@@ -1161,7 +1206,7 @@ function chart(c){
   const goalSvg = !showGoal ? "" : `<line x1="${L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" stroke="#7B5CD6" stroke-width="2" stroke-dasharray="7 5"/>
     <text x="${L+6}" y="${y(goal)-7}" font-size="${fv}" font-weight="800" ${halo} fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
     ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text class="hit-month" x="${x(hit+1) + (x(hit+1) > W-R-40 ? -1 : 1) * (y(0)-y(goal) < 32 ? 14 : 5)}" y="${y(0)-y(goal) < 32 ? Math.min(y(0)-4, y(goal)+18) : y(0)-7}" text-anchor="${x(hit+1) > W-R-40 ? "end" : "start"}" font-size="${fa}" font-weight="800" ${halo} fill="#7B5CD6">${monthShort(hit)}</text>`}`;
-  const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthIn(hit)) : t("goal_miss", money(goal), money(goal-end.bal))}</p>`;
+  const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthIn(hit)) : t("goal_miss", money(goal), money(goal-fc.final))}</p>`;
   /* o valor da linha tracejada fica inteiro abaixo dela: mede a altura da linha onde o texto começa */
   const lk = Math.max(0, n * (x(n) - 6 - (m?70:62) - L) / (W-L-R)), lf = Math.floor(lk);
   const lv = pts[lf].dcum + (pts[Math.min(n, lf+1)].dcum - pts[lf].dcum) * (lk-lf);
@@ -1199,17 +1244,17 @@ const TABS = [["sonhos","t_sonhos"],["meses","t_meses"],["inicio","t_inicio"],["
 /* estado de cada sonho no Início: só resultado, o cadastro fica na aba Sonhos */
 function dreamStatus(st){
   if(!S.goals.length) return "";
-  const split = dreamSplit(st.now);
+  const split = dreamSplit(st.now), first = nextIdx(st.last), fc = ahead(st.last);
   const items = S.goals.map((g,k)=>{
     const d0 = split[k], bought = d0.bought, have = d0.ready;
-    const reach = st.c.rows.find(r=>r.i > st.last && r.bal >= d0.need-0.004);
+    const reach = fc.rows.find(r=>r.i >= first && r.bal >= d0.need-0.004);
     const by = (g.by!=null && st.c.rows[g.by]) ? g.by : null;
     const good = have || (!!reach && (by==null || reach.i <= by));
     const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
     const tag = bought ? ["ok","✓ "+t("ds_done")] : have ? ["ok","✓ "+t("ds_ready")] : good ? ["ok","↗ "+t("ds_good")] : ["warn","! "+t("ds_tight")];
     let when = "";
     if(!have){
-      when = reach ? t("ds_pace", monthIn(reach.i)) : t("ds_never", money(d0.need - st.c.final));
+      when = reach ? t("ds_pace", monthIn(reach.i)) : t("ds_never", money(d0.need - fc.final));
       if(reach && by!=null){
         const d = by - reach.i;
         when += ` · <b class="${d<0?"late":"early"}">${d===0 ? t("ds_ontime") : t(d>0?"ds_early":"ds_late", monthsTxt(Math.abs(d)))}</b>`;
@@ -1324,7 +1369,7 @@ function viewMeses(){
   const fi = c.rows.findIndex(r=>!r.done);
   const mv = [];
   c.rows.forEach(r=>{ if(r.done) mv.push({i:r.i, k:0, label:t("mv_deposit"), amt:r.saved}); });
-  (S.gifts||[]).filter(g=>g.vault!==false).forEach(g=>mv.push({i:g.i, k:1, label:t(g.task ? "mv_task" : "mv_gift", g.from ? esc(g.from) : t("gf_default")), amt:g.amount}));
+  (S.gifts||[]).filter(g=>g.vault!==false && !g.pending).forEach(g=>mv.push({i:g.i, k:1, label:t(g.task ? "mv_task" : "mv_gift", g.from ? esc(g.from) : t("gf_default")), amt:g.amount}));
   (S.expenses||[]).forEach(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; mv.push({i:e.i, k:2, label:t("mv_spend", e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))), amt:-e.amount}); });
   mv.sort((a,b)=>a.i-b.i || a.k-b.k);
   const mvList = mv.map(m=>`<div class="goal"><div><h4>${m.label}</h4><div class="when">${monthLong(m.i)}</div></div><div class="price" style="${m.amt<0?"color:var(--coral-ink)":""}">${m.amt<0?"−":"+"}${money(Math.abs(m.amt))}</div></div>`).join("");
@@ -1376,11 +1421,13 @@ function tasksCard(){
 function giftsCard(ci){
   const gifts = (S.gifts||[]).slice().sort((a,b)=>a.i-b.i);
   const sel = Math.max(0, Math.min(NM()-1, ci));
-  const list = gifts.map(g=>`<div class="goal"><div><h4>${g.task ? t("mv_task", esc(g.from)) : g.from ? esc(g.from) : t("gf_default")}${g.note?" · "+esc(g.note):""}</h4><div class="when">${monthLong(g.i)} · ${g.vault===false ? t("gf_spend") : t("gf_in_vault")}</div></div>
-    <div class="price">+${money(g.amount)}${g.task && !isPai() ? "" : `<br><button class="x" data-act="delgift" data-id="${g.id}">${t("remove")}</button>`}</div></div>`).join("");
-  const gTot = gifts.reduce((a,g)=>a+g.amount,0);
-  return `<details class="card stack acc" id="giftsAcc" ${giftsOpen?"open":""}><summary><span><h3>${t("gf_h")}</h3><small>${gifts.length ? t("gf_count", gifts.length, money(gTot)) : t("gf_none")}</small></span><i aria-hidden="true"></i></summary>
-    <p class="sub">${t("gf_p")}</p>
+  const list = gifts.map(g=>`<div class="goal"><div><h4>${g.task ? t("mv_task", esc(g.from)) : g.from ? esc(g.from) : t("gf_default")}${g.note?" · "+esc(g.note):""}</h4><div class="when">${monthLong(g.i)} · ${g.vault===false ? t("gf_spend") : t("gf_in_vault")}${g.pending ? " · <b>" + t("tk_wait") + "</b>" : ""}</div></div>
+    <div class="price">+${money(g.amount)}${!isPai() && !g.pending ? "" : `<br><button class="x" data-act="delgift" data-id="${g.id}">${t("remove")}</button>`}</div>
+    ${g.pending && isPai() ? `<div class="tk-act"><button class="btn small" type="button" data-act="okgift" data-id="${g.id}">${t("gf_ok_btn")}</button></div>` : ""}</div>`).join("");
+  const waiting = gifts.filter(g=>g.pending).length;
+  const gTot = gifts.filter(g=>!g.pending).reduce((a,g)=>a+g.amount,0);
+  return `<details class="card stack acc" id="giftsAcc" ${giftsOpen?"open":""}><summary><span><h3>${t("gf_h")}</h3><small>${gifts.length ? t("gf_count", gifts.length, money(gTot)) : t("gf_none")}${waiting ? " · <b>" + t("gf_waiting", waiting) + "</b>" : ""}</small></span><i aria-hidden="true"></i></summary>
+    <p class="sub">${t("gf_p")}${isPai() ? "" : " " + t("gf_wait_p")}</p>
     <form class="addgoal" id="gfForm" style="margin-top:0">
       <select id="gMonth" aria-label="${esc(t("gf_month_aria"))}">${calc(S).rows.map(r=>`<option value="${r.i}" ${r.i===sel?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select>
       <input type="text" id="gFrom" placeholder="${esc(t("gf_from_ph"))}" maxlength="30" aria-label="${esc(t("gf_from_ph"))}">
@@ -1397,6 +1444,7 @@ function viewSonhos(){
   const st = status(), c = st.c;
   const monthOpts = sel => `<option value="">${t("goal_by_none")}</option>` + Array.from({length:NM()},(_,i)=>`<option value="${i}" ${i===sel?"selected":""}>${monthLong(i)}</option>`).join("");
   const split = dreamSplit(st.now), pending = split.filter(d=>!d.bought).length;
+  const first = nextIdx(st.last), fc = ahead(st.last);
   const items = S.goals.map((g,k)=>{
     if(k===editGoal) return `<div class="goal editing"><form class="addgoal" id="geditForm">
       <input type="text" id="geName" value="${esc(g.name)}" maxlength="60" required aria-label="${esc(t("dream_aria"))}">
@@ -1405,17 +1453,18 @@ function viewSonhos(){
       <button class="btn coral" type="submit">${t("ge_save")}</button><button class="btn ghost" type="button" data-act="canceledit">${t("ge_cancel")}</button>
     </form></div>`;
     const d0 = split[k], bought = d0.bought;
-    const reach = c.rows.find(r=>r.i > st.last && r.bal >= d0.need-0.004);
+    const reach = fc.rows.find(r=>r.i >= first && r.bal >= d0.need-0.004);
     const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
     const canUp = !bought && split.slice(0,k).some(d=>!d.bought);
     /* um só estado por quadro: comprado, já dá para comprar ou quanto falta */
     const note = bought ? t("bought_txt") : d0.ready ? t(isPai() ? "gd_buy" : "gd_buy_kid") :
-      reach ? t("gd_reach", monthIn(reach.i), money(g.price-d0.have)) : t("dream_no", money(d0.need-c.final));
+      reach ? t("gd_reach", monthIn(reach.i), money(g.price-d0.have)) : t("dream_no", money(d0.need-fc.final));
     let intime = "", late = "";
     if(!bought && !d0.ready && g.by!=null && c.rows[g.by]){
-      const nx = Math.min(NM(), st.last+1), proj = c.rows[g.by].bal, lab = monthIn(g.by);
-      if(proj>=d0.need) intime = " " + t("gd_intime", lab);
-      else late = g.by < nx ? t("goal_past", lab) : t("goal_short", lab, money(d0.need - proj));
+      const proj = fc.rows[g.by].bal, lab = monthIn(g.by);
+      if(g.by < first) late = t("goal_past", lab);
+      else if(proj>=d0.need) intime = " " + t("gd_intime", lab);
+      else late = t("goal_short", lab, money(d0.need - proj));
     }
     const waits = !bought && g.ok===false;
     const tag = bought ? `<span class="tag ok">${t("bought_tag")}</span>` : waits ? `<span class="tag wait">${t("dr_wait")}</span>` : `<span class="tag ok">${t("dr_ok")}</span>`;
@@ -1427,7 +1476,7 @@ function viewSonhos(){
         <div class="when">${note}${intime}</div>
         ${late ? `<div class="gd-late">${late}</div>` : ""}
       </div>
-      <div class="gacts">${waits && isPai() ? `<button class="btn small gd-ok" type="button" data-act="okgoal" data-k="${k}">${t("dr_confirm")}</button>` : ""}${canUp ? `<button class="x" data-act="goalup" data-k="${k}">↑ ${t("ge_up")}</button>` : ""}<button class="x" data-act="editgoal" data-k="${k}">${t("ge_edit")}</button><button class="x" data-act="delgoal" data-k="${k}">${t("remove")}</button></div></div>`;
+      <div class="gacts">${waits && isPai() ? `<button class="btn small gd-ok" type="button" data-act="okgoal" data-k="${k}">${t("dr_confirm")}</button>` : ""}${canUp ? `<button class="x" data-act="goalup" data-k="${k}">↑ ${t("ge_up")}</button>` : ""}<button class="x" data-act="editgoal" data-k="${k}">${t("ge_edit")}</button>${bought && !isPai() ? "" : `<button class="x" data-act="delgoal" data-k="${k}">${t("remove")}</button>`}</div></div>`;
   }).join("");
   return `
   <div class="sectionhead"><div><h2>${t("dreams_h")}</h2><p>${t("dreams_p")}</p></div></div>
@@ -1697,7 +1746,7 @@ function exportXlsx(){
     (rec.expenses||[]).slice().sort((a,b)=>a.i-b.i).forEach(e=>{ const g = e.goal ? (rec.goals||[]).find(x=>x.id===e.goal) : null; rows.push([mlabel(rec,e.i), catNm(rec,e.cat), (e.note||"") + (g && e.note!==g.name ? (e.note?" · ":"") + g.name : ""), e.amount]); });
     rows.push([]); rows.push([H(t("gf_h"))]);
     rows.push([H(t("th_month")),H(t("xl_name")),H(t("xl_desc")),H(t("xl_amount"))]);
-    (rec.gifts||[]).slice().sort((a,b)=>a.i-b.i).forEach(g=>rows.push([mlabel(rec,g.i), g.from||"", g.vault===false ? t("gf_spend") : t("gf_in_vault"), g.amount]));
+    (rec.gifts||[]).slice().sort((a,b)=>a.i-b.i).forEach(g=>rows.push([mlabel(rec,g.i), g.from||"", g.pending ? t("tk_wait") : g.vault===false ? t("gf_spend") : t("gf_in_vault"), g.amount]));
     if((rec.tasks||[]).length){
       rows.push([]); rows.push([H(t("tk_h"))]);
       rows.push([H(t("th_month")),H(t("xl_name")),H(t("xl_desc")),H(t("xl_amount"))]);
@@ -1995,7 +2044,7 @@ function startNewYear(){
   S.initial = Math.round(c.final*100)/100;
   const [y,m] = S.start.split("-").map(Number), d = new Date(y, m-1+NM(), 1);
   S.start = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
-  S.tasks = (S.tasks||[]).filter(k=>!taskGift(S,k.id)); S.months = {}; S.withdrawals = []; S.expenses = []; S.gifts = []; sim = null; spMonth = null;
+  S.tasks = (S.tasks||[]).filter(k=>!taskGift(S,k.id)); S.months = {}; S.withdrawals = []; S.expenses = []; S.gifts = (S.gifts||[]).filter(g=>g.pending).map(g=>({...g, i:0})); sim = null; spMonth = null;
   save(); tab = "inicio"; render(); toastUndo(t("ny_done", rangeLabel(S.start)), snap);
 }
 function viewHistory(){
@@ -2054,7 +2103,7 @@ function viewGastos(){
     <button class="btn ghost small" type="button" data-act="closecats" style="margin-top:14px">${t("cat_close")}</button>`;
   const msg = row.done ? t("sp_paid") : row.skipped ? "" : row.spent<=0.004 ? t("sp_allsave") : logged>0 ? (left < -0.005 ? t("sp_over", money(-left)) : t("sp_ok")) : "";
   const list = mine.map(e=>{ const gl = e.goal ? S.goals.find(x=>x.id===e.goal) : null; return `<div class="goal"><div><h4>${e.note ? esc(e.note) : (gl ? esc(gl.name) : catName(catOf(e)))}</h4><div class="when">${catName(catOf(e))}${gl ? " · " + t("wd_for_dream", esc(gl.name)) : ""}</div></div>
-      <div class="price">${money(e.amount)}${gl && !pai ? "" : `<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button>`}</div></div>`; }).join("");
+      <div class="price">${money(e.amount)}${e.goal && !pai ? "" : `<br><button class="x" data-act="delex" data-id="${e.id}">${t("remove")}</button>`}</div></div>`; }).join("");
   return `
   <div class="sectionhead"><div><h2>${t("sp_h")}</h2><p>${t("sp_p")}</p></div>
     <label class="f" style="min-width:210px">${t("sp_month")}<select data-sp="1" aria-label="${esc(t("sp_month_aria"))}">${c.rows.map(r=>`<option value="${r.i}" ${r.i===m?"selected":""}>${monthLong(r.i)}</option>`).join("")}</select></label></div>
@@ -2140,7 +2189,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.94";
+const APP_VERSION = "2026-12-08.95";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2361,10 +2410,9 @@ document.addEventListener("keydown", e=>{ if(!document.getElementById("cover").h
 /* ---------- render ---------- */
 /* o arquivo precisa ter cara de backup do SuperPiggy */
 function isBackup(o){
-  const obj = x => !!x && typeof x==="object" && !Array.isArray(x);
-  if(!obj(o)) return false;
+  if(!isObj(o)) return false;
   const kids = Array.isArray(o.children) && o.children.length ? o.children : [o];
-  return kids.every(c=>obj(c) && (c.months===undefined || obj(c.months)) && ["goals","expenses","gifts","tasks","withdrawals","years","cats"].every(k=>c[k]==null || Array.isArray(c[k])))
+  return kids.every(c=>isObj(c) && (c.months===undefined || isObj(c.months)) && ["goals","expenses","gifts","tasks","withdrawals","years","cats"].every(k=>c[k]==null || (Array.isArray(c[k]) && c[k].every(isObj))))
     && hasKids({children:kids});
 }
 const kidsSummary = o => o.children.map(c=>`${c.filha} (${t("rec_months", Object.values(c.months||{}).filter(m=>m && m.done).length)})`).join(", ");
@@ -2377,7 +2425,11 @@ async function importFile(file){
     const next = normalize(o);
     syncKid();
     if(hasKids(S) && !confirm(t("imp_confirm", kidsSummary(S), kidsSummary(next)))) return;
-    const snap = snapS(); S = next; dataIssue = null; sim = null; inv = null; save(); render(); toastUndo(t("imp_ok"), snap);
+    const snap = snapS(), issue = dataIssue;
+    /* se a tela não abrir com o arquivo, volta tudo como estava */
+    try{ S = next; dataIssue = null; sim = null; inv = null; save(); render(); }
+    catch(e){ S = normalize(JSON.parse(snap)); dataIssue = issue; save(); render(); throw e; }
+    toastUndo(t("imp_ok"), snap);
   }catch(err){ toast(t("imp_bad")); }
 }
 function render(){
@@ -2432,8 +2484,9 @@ function bind(){
     e.preventDefault();
     const amt = parseFloat(document.getElementById("gAmt").value); if(!(amt>0)) return;
     const toVault = document.getElementById("gVault").checked;
-    S.gifts.push({id:newId(), i:+document.getElementById("gMonth").value, amount:amt, from:document.getElementById("gFrom").value.trim(), vault:toVault});
-    save(); render(); toast(t("gf_added")); if(toVault) piggyCheer();
+    const pend = !isPai();
+    S.gifts.push({id:newId(), i:+document.getElementById("gMonth").value, amount:amt, from:document.getElementById("gFrom").value.trim(), vault:toVault, ...(pend ? {pending:true} : {})});
+    giftsOpen = true; save(); render(); toast(t(pend ? "gf_wait_toast" : "gf_added")); if(toVault && !pend) piggyCheer();
   });
   const tkf = document.getElementById("tkForm");
   if(tkf) tkf.addEventListener("submit", e=>{
@@ -2617,7 +2670,9 @@ document.addEventListener("click", e=>{
     save(); render(); toast(t("tk_toast", money(v))); piggyCheer(); }
   else if(a==="tkundo"){ if(!isPai()) return; const id = +el.dataset.id; if(breaksSpent(x=>{ x.gifts = x.gifts.filter(g=>g.task!==id); })) return; withUndo(t("tk_undone"), ()=>{ S.gifts = S.gifts.filter(g=>g.task!==id); }); }
   else if(a==="deltask"){ const id = +el.dataset.id; withUndo(t("rm_done"), ()=>{ S.tasks = S.tasks.filter(x=>x.id!==id); }); }
-  else if(a==="delgift"){ const id=+el.dataset.id; if(!isPai() && S.gifts.some(g=>g.id===id && g.task)) return; if(breaksSpent(x=>{ x.gifts = x.gifts.filter(g=>g.id!==id); })) return; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
+  else if(a==="okgift"){ const g = S.gifts.find(x=>x.id===+el.dataset.id); if(!isPai() || !g || !g.pending) return;
+    delete g.pending; save(); render(); toast(t("gf_added")); if(g.vault!==false) piggyCheer(); }
+  else if(a==="delgift"){ const id=+el.dataset.id; if(!isPai() && S.gifts.some(g=>g.id===id && !g.pending)) return; if(breaksSpent(x=>{ x.gifts = x.gifts.filter(g=>g.id!==id); })) return; withUndo(t("rm_done"), ()=>{ S.gifts = S.gifts.filter(g=>g.id!==id); }); }
   else if(a==="editcat"){ editCat = el.dataset.id; render(); const f = document.getElementById("catEditName"); if(f) f.focus(); }
   else if(a==="editcats" || a==="closecats"){ catsOpen = a==="editcats"; editCat = null; render(); const c = document.getElementById("catCard"); if(c) c.scrollIntoView({block:"nearest"}); }
   else if(a==="cancelcat"){ editCat = null; render(); }
@@ -2634,7 +2689,7 @@ document.addEventListener("click", e=>{
   else if(a==="okgoal"){ const g = S.goals[+el.dataset.k]; if(g && isPai()){ delete g.ok; save(); render(); toast(t("dr_toast", g.name)); } }
   else if(a==="goalup"){ const k = +el.dataset.k; let j = k-1; while(j>=0 && boughtGoal(S.goals[j].id)) j--;
     if(j>=0){ editGoal = null; [S.goals[j], S.goals[k]] = [S.goals[k], S.goals[j]]; save(); render(); } }
-  else if(a==="delgoal"){ editGoal = null; withUndo(t("rm_done"), ()=>{ S.goals.splice(+el.dataset.k,1); }); }
+  else if(a==="delgoal"){ const g = S.goals[+el.dataset.k]; if(g && !isPai() && boughtGoal(g.id)) return; editGoal = null; withUndo(t("rm_done"), ()=>{ S.goals.splice(+el.dataset.k,1); }); }
   else if(a==="theme"){
     if(!isPai()) return;
     S.theme = el.dataset.v;
@@ -2689,6 +2744,16 @@ document.getElementById("btnFilha").onclick = ()=>{ S.role="filha"; save(); rend
 render();
 setTouchIcon();
 dirInit();
+/* outra aba ou janela gravou: esta passa a mostrar (e a gravar por cima de) os dados novos */
+window.addEventListener("storage", e=>{
+  if(e.key!==KEY || !e.newValue) return;
+  let next; try{ next = normalize(JSON.parse(e.newValue)); }catch(x){ return; }
+  const role = S.role, k = next.children.findIndex(c=>c.kidId===S.kidId);
+  if(k>=0 && k!==next.cur){ next.cur = k; Object.assign(next, structuredClone(next.children[k])); }
+  next.role = role; S = next; undoSnap = null; editGoal = null; editCat = null; sim = null;
+  document.getElementById("toast").classList.remove("show","act");
+  render();
+});
 try{ if(S.cover!==false && !sessionStorage.getItem("sp-cover")) showCover(); }catch(e){ if(S.cover!==false) showCover(); }
 </script>
 </body>
