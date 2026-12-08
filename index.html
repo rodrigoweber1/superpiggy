@@ -929,12 +929,14 @@ function applyTheme(){
 
 /* duração do plano em meses: 12, 24, 36, 48 ou 60 */
 const NM = () => spanOf(S);
-/* meses confirmados guardam o que foi depositado: mudar o plano nos Ajustes não reescreve o passado */
+/* meses confirmados guardam o que foi depositado, e todo mês que já passou guarda as regras de bônus e juros da época:
+   mudar o plano nos Ajustes não reescreve o passado. Antes do primeiro mês confirmado ainda não há história a guardar */
 function freezeDone(r){
-  const ms = r.months || {}, idx = Object.keys(ms).filter(k=>ms[k] && ms[k].done);
+  const ms = r.months || (r.months = {}), idx = Object.keys(ms).filter(k=>ms[k] && ms[k].done);
   if(!idx.length) return r;
-  const rows = calc(r).rows;
+  const rows = calc(r).rows, last = Math.max(...idx.map(Number)), now = idxOf(r.start);
   idx.forEach(k=>{ const m = ms[k], row = rows[k]; if(!row) return; if(m.received==null) m.received = row.received; if(m.saved==null) m.saved = row.saved; if(!m.rule) m.rule = ruleOf(r); });
+  rows.forEach(row=>{ const i = row.i; if((i < now || i < last) && !(ms[i] && ms[i].rule)) ms[i] = {...ms[i], rule:ruleOf(r)}; });
   return r;
 }
 /* ---------- cálculo (espelha a planilha Excel) ---------- */
@@ -952,7 +954,7 @@ function calc(s, forceSaved, extra){
     const skipped = !o.done && i < lastPaid;
     /* mês pago guarda as regras com que foi pago */
     const unpaid = !o.done && !skipped && (!!s.realOnly || i < (s.from||0));
-    const p = (o.done && o.rule) || s, r = unpaid ? 0 : Math.pow(1 + p.tae/100, 1/12) - 1;
+    const p = o.rule || s, r = unpaid ? 0 : Math.pow(1 + p.tae/100, 1/12) - 1;
     const suggest = o.received ?? s.mesada, received = skipped || unpaid ? 0 : suggest;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
     /* mês confirmado: o pagamento inteiro está no cofre, seja qual for o plano; dele só saem os gastos anotados.
@@ -2299,7 +2301,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.98";
+const APP_VERSION = "2026-12-08.99";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2692,8 +2694,8 @@ function bind(){
     const num = id => Math.max(0, parseFloat(g(id).replace(",",".")) || 0);
     const next = {bonusPct:Math.min(100, num("bonusPct")), bonusCap:num("bonusCap"), bonusGifts:g("bonusGifts") !== "no", base:g("base"), tae:num("tae")};
     const changed = RULE_KEYS.filter(k=>next[k] !== S[k]);
-    /* meses já pagos que ainda não acabaram; os encerrados nunca mudam */
-    const paid = Object.keys(S.months).filter(k=>S.months[k] && S.months[k].done && +k >= currentIdx()).map(Number).sort((x,y)=>x-y);
+    /* só o mês pago cujo bônus ainda não entrou no cofre pode receber a regra nova; bônus já pago não muda */
+    const om = openMonth(S, calc(S)), paid = om >= 0 ? [om] : [];
     /* início e duração: cada registro continua no seu mês do calendário; nenhum pode ficar de fora */
     const newStart = g("start") || todayYM(), newSpan = spanOf({span:parseInt(g("span"),10) || 12});
     const ym = x => { const [y,m] = x.split("-").map(Number); return y*12 + m - 1; };
@@ -2784,7 +2786,7 @@ document.addEventListener("click", e=>{
     m0.auto = {received: m0.received==null, saved: m0.saved==null};
     S.months[i] = Object.assign(m0, {done:true}); freezeDone(S); save(); render();
     toast(t("toast_deposit", monthIn(i), money(calc(S).rows[i].saved))); piggyCheer(); }
-  else if(a==="unconfirm"){ const m = Object.assign({}, S.months[i], {done:false}); delete m.rule;
+  else if(a==="unconfirm"){ const m = Object.assign({}, S.months[i], {done:false}); if(i >= currentIdx()) delete m.rule; /* mês que já passou mantém a regra da época */
     Object.keys(m.auto || {}).forEach(k=>{ if(m.auto[k]) delete m[k]; }); delete m.auto;
     if(breaksSpent(x=>{ x.months[i] = m; })) return;
     S.months[i] = m; save(); render(); toast(t("toast_unconfirmed", monthLong(i))); }
@@ -2835,8 +2837,12 @@ document.addEventListener("click", e=>{
     const id = +el.dataset.id, g = S.goals.find(x=>x.id===id), v = parseFloat(document.getElementById("buv"+id).value), have = status().now;
     if(!isPai() || !g || !(v>0) || boughtGoal(id)) return;
     if(v > have + 0.004){ toast(t("bu_over", money(have))); return; }
+    /* a mesma conferência do gasto digitado: o dinheiro precisa existir no mês da compra */
+    const mi = Math.max(0, Math.min(NM()-1, currentIdx()));
+    const miss = shortOf({...S, expenses:S.expenses.concat({i:mi, amount:v})}) - shortOf(S);
+    if(miss > 0.005){ toast(t("ex_month_over", monthIn(mi), money(Math.max(0, v - miss)))); return; }
     spMonth = null;
-    withUndo(t("bu_toast", g.name), ()=>{ delete g.ok; S.expenses.push({id:newId(), i:Math.max(0, Math.min(NM()-1, currentIdx())), cat:"other", amount:v, note:g.name, goal:id}); }); }
+    withUndo(t("bu_toast", g.name), ()=>{ delete g.ok; S.expenses.push({id:newId(), i:mi, cat:"other", amount:v, note:g.name, goal:id}); }); }
   else if(a==="delex"){ const id=+el.dataset.id; if(!isPai() && S.expenses.some(x=>x.id===id && x.goal)) return; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
   else if(a==="editgoal"){ editGoal = +el.dataset.k; render(); const f = document.getElementById("geName"); if(f) f.focus(); }
   else if(a==="canceledit"){ editGoal = null; render(); }
@@ -2856,7 +2862,7 @@ document.addEventListener("click", e=>{
     save(); render();
   }
   else if(a==="print"){ window.print(); }
-  else if(a==="resetmonths"){ if(confirm(t("confirm_reset"))){ withUndo(t("rs_done"), ()=>{ Object.keys(S.months).forEach(k=>{ if(!S.months[k].done) delete S.months[k]; }); }); } }
+  else if(a==="resetmonths"){ if(confirm(t("confirm_reset"))){ withUndo(t("rs_done"), ()=>{ Object.keys(S.months).forEach(k=>{ const m = S.months[k]; if(m.done) return; if(m.rule) S.months[k] = {rule:m.rule}; else delete S.months[k]; }); }); } }
   else if(a==="exportxlsx"){ downloadXlsx(); }
   else if(a==="sharexlsx"){ shareXlsx(); }
   else if(a==="pickdir"){ dirPick(); }
