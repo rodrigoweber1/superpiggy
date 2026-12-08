@@ -1051,6 +1051,8 @@ function scene(p){
   const stage = p < 0.35 ? 0 : p < 0.75 ? 1 : 2;
   const k = 1.1 + 1.5*p;
   const pig = piggy(stage).replace(/<svg[^>]*>/, `<g class="grow-pig" data-stage="${stage}" transform="translate(${(cx+32*k).toFixed(1)} ${(base-59*k).toFixed(1)}) scale(${(-k).toFixed(3)} ${k.toFixed(3)})">`).replace("</svg>", "</g>").replace(/(<g class="grow-pig"[^>]*>)([\s\S]*)<\/g>$/, '$1<g class="pig-hop">$2</g></g>');
+  /* ombros da criança: a camisa do menino é mais larga que o alto do vestido */
+  const kl = S.sex==="m" ? 151 : 154, kr = S.sex==="m" ? 179 : 175;
   return `<svg viewBox="0 0 480 250" role="img" aria-label="${esc(t("scene_aria"))}">
     <ellipse cx="240" cy="236" rx="228" ry="10" fill="#E9D49A" opacity=".7"/>
     <rect x="62" y="206" width="14" height="28" rx="5" fill="#2A3A39"/><rect x="82" y="206" width="14" height="28" rx="5" fill="#2A3A39"/>
@@ -1075,8 +1077,17 @@ ${S.sex==="m" ? `
     <circle cx="158" cy="146" r="1.7" fill="#3B2A20"/><circle cx="170" cy="146" r="1.7" fill="#3B2A20"/>
     <path d="M159 152q5 4 10 0" stroke="#3B2A20" stroke-width="2" fill="none" stroke-linecap="round"/>
     `}
-    <path d="M104 166 Q124 184 152 178" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M54 168 q-6 20 0 34" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <!-- braços: os de dentro se encontram nas mãos dadas -->
+    <path d="M101 158Q110 180 127 188" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M95 145L108 167" stroke="${col.pai}" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M56 152Q44 174 47 199" stroke="#E8B894" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M61 145L49 167" stroke="${col.pai}" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M${kl} 172Q142 187 131 189" stroke="#E8B894" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M${kl+1} 170L${kl-5} 177" stroke="${col.filha}" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M${kr} 172Q${kr+11} 182 ${kr+10} 195" stroke="#E8B894" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M${kr-1} 170L${kr+5} 178" stroke="${col.filha}" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="129.5" cy="188.5" r="6.5" fill="#E8B894"/>
+    <path d="M127 186q5-1 6 5" stroke="#C98F6B" stroke-width="1.4" fill="none" stroke-linecap="round"/>
     ${pig}
   </svg>`;
 }
@@ -2052,7 +2063,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.87";
+const APP_VERSION = "2026-12-08.88";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
