@@ -481,6 +481,7 @@ const D = {
  bu_btn:["Confirmar compra","Confirm purchase","Confirmar compra"],
  bu_aria:["Valor pago por {0}","Amount paid for {0}","Importe pagado por {0}"],
  bu_toast:["Sonho comprado: {0}","Dream bought: {0}","Sueño comprado: {0}"],
+ ex_month_over:["Em {0} só havia {1} para gastar. O gasto não foi registrado.","In {0} there was only {1} to spend. The expense was not saved.","En {0} solo había {1} para gastar. El gasto no se guardó."],
  bu_over:["No cofre há só {0}.","There is only {0} in the piggy bank.","En la hucha solo hay {0}."],
  gd_reach:["Faltam {1}: você chega lá em {0}.","{1} to go: you'll get there in {0}.","Faltan {1}: llegas en {0}."],
  gd_intime:["Dentro do prazo ({0}).","On time for {0}.","Dentro del plazo ({0})."],
@@ -578,6 +579,7 @@ const D = {
  bk_h:["Backup","Backup","Copia de seguridad"],
  bk_p:["Os dados ficam salvos neste navegador. Exporte um arquivo para guardar no OneDrive ou levar para outro computador.","Data is stored in this browser. Export a file to keep in OneDrive or move to another computer.","Los datos se guardan en este navegador. Exporta un archivo para guardarlo en OneDrive o llevarlo a otro ordenador."],
  bk_exp:["Exportar dados","Export data","Exportar datos"], bk_imp:["Importar dados","Import data","Importar datos"], bk_wipe:["Apagar tudo","Erase everything","Borrar todo"],
+ per_block:["Não dá para mudar o período: há pagamentos, gastos ou presentes em {0}, que ficariam de fora. Nada foi salvo.","The period can't be changed: there are payments, expenses or gifts in {0} that would be left out. Nothing was saved.","No se puede cambiar el período: hay pagos, gastos o regalos en {0} que quedarían fuera. No se ha guardado nada."],
  imp_ok:["Dados importados","Data imported","Datos importados"], imp_bad:["Este arquivo não é um backup do SuperPiggy. Nada foi alterado.","This file is not a SuperPiggy backup. Nothing was changed.","Este archivo no es una copia de SuperPiggy. No se ha cambiado nada."],
  imp_confirm:["Substituir os dados atuais pelos do arquivo?\n\nAgora: {0}\nArquivo: {1}","Replace the current data with the file?\n\nNow: {0}\nFile: {1}","¿Sustituir los datos actuales por los del archivo?\n\nAhora: {0}\nArchivo: {1}"],
  wipe_confirm:["Apagar todos os dados e recomeçar? Isto não pode ser desfeito.","Erase all data and start over? This cannot be undone.","¿Borrar todos los datos y empezar de nuevo? No se puede deshacer."],
@@ -612,6 +614,8 @@ const D = {
  ct_res:["Em <b>{0}</b>, chegando em {1}.","In <b>{0}</b>, by {1}.","En <b>{0}</b>, llegando en {1}."],
  ct_m1:["1 mês","1 month","1 mes"], ct_mn:["{0} meses","{0} months","{0} meses"],
  ct_split:["Desses {0}: {1} saíram do seu bolso, {2} foram bônus do {d} e {3} juros do banco.","Of that {0}: {1} came from you, {2} was bonus from {d} and {3} bank interest.","De esos {0}: {1} salieron de ti, {2} fueron bono de {d} y {3} intereses del banco."],
+ ct_split_have:["Desses {0}: {4} já estão no cofre, {1} saem do seu bolso, {2} são bônus do {d} e {3} juros do banco.","Of that {0}: {4} is already in the piggy bank, {1} comes from you, {2} is bonus from {d} and {3} bank interest.","De esos {0}: {4} ya están en la hucha, {1} salen de ti, {2} son bono de {d} y {3} intereses del banco."],
+ ct_have:["O cofre já tem o suficiente: há {0}.","The piggy bank already has enough: {0}.","La hucha ya tiene suficiente: hay {0}."],
  ct_nobonus:["Sem o bônus levaria {0}: o bônus encurta a espera em {1}.","Without the bonus it would take {0}: the bonus shortens the wait by {1}.","Sin el bono tardarías {0}: el bono acorta la espera en {1}."],
  ct_never:["Com poupança zero o cofre não cresce. Aumente o valor poupado em Ajustes.","With zero savings the piggy bank doesn't grow. Raise the amount saved in Settings.","Con ahorro cero la hucha no crece. Sube el ahorro en Ajustes."],
  ct_long:["Mais de 20 anos. Tente um valor menor!","More than 20 years. Try a smaller amount!","Más de 20 años. ¡Prueba con una cantidad menor!"],
@@ -2002,6 +2006,7 @@ function viewGastos(){
     ${ready.map(({g})=>`<div class="goal"><div><h4>${esc(g.name)}</h4></div><div class="price">${money(g.price)}</div>
       ${pai ? `<div class="tk-act"><input type="number" id="buv${g.id}" min="0.01" step="0.01" value="${g.price}" aria-label="${esc(t("bu_aria", g.name))}"><button class="btn small" type="button" data-act="buygoal" data-id="${g.id}">${t("bu_btn")}</button></div>` : ""}</div>`).join("")}</div>`;
   const costTxt = totalOut>0 ? t("wd_cost", money(totalOut), money(without-c.final), money(lostGain)) : t("wd_cost_none");
+  if(spMonth != null && !c.rows[spMonth]) spMonth = null;
   const m = spMonth ?? ci, row = c.rows[m];
   const ex = S.expenses || [], mine = ex.filter(e=>e.i===m);
   const logged = mine.reduce((a,e)=>a+e.amount,0), left = row.spent - logged;
@@ -2083,9 +2088,11 @@ function checkBadges(){
 
 /* ---------- quanto tempo leva? ---------- */
 const monthsTxt = n => n===1 ? t("ct_m1") : t("ct_mn", n);
-function timeTo(price, bonusOn){
+function timeTo(price, bonusOn, st){
   const sv = Math.min(S.save, S.mesada); if(sv<=0) return null;
-  const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, saved = 0, bonusT = 0, intT = 0;
+  /* parte do que já está no cofre, mais o bônus e os juros do mês em andamento */
+  const pb = st.pending && bonusOn ? st.pending.bonus : 0, pi = st.pending ? st.pending.interest : 0;
+  const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = st.now + pb + pi, saved = 0, bonusT = pb, intT = pi;
   for(let n=1;n<=240;n++){
     const interest = (bal + sv) * r, base = S.base==="month" ? sv : bal + interest + sv;
     const bonus = bonusOn ? Math.min(S.bonusCap, S.bonusPct/100 * base) : 0;
@@ -2096,18 +2103,21 @@ function timeTo(price, bonusOn){
 }
 function calcOut(price){
   if(!(price>0)) return "";
-  const a = timeTo(price, true);
+  const st = status();
+  if(price <= st.now + 0.005) return `<p style="font-size:1.15rem;margin:0">${t("ct_have", money(st.now))}</p>`;
+  const first = Math.max(0, currentIdx(), st.last + 1);   // próximo mês que ainda vai receber
+  const a = timeTo(price, true, st);
   if(!a) return `<p class="sub">${t("ct_never")}</p>`;
   if(a.n===Infinity) return `<p class="sub">${t("ct_long")}</p>`;
-  const b = timeTo(price, false);
-  let h = `<p style="font-size:1.15rem;margin:0 0 8px">${t("ct_res", monthsTxt(a.n), monthIn(a.n-1))}</p>
-    <p class="sub">${t("ct_split", money(a.bal), money(a.saved), money(a.bonus), money(a.interest))}</p>`;
+  const b = timeTo(price, false, st);
+  let h = `<p style="font-size:1.15rem;margin:0 0 8px">${t("ct_res", monthsTxt(a.n), monthIn(first + a.n - 1))}</p>
+    <p class="sub">${st.now > 0.005 ? t("ct_split_have", money(a.bal), money(a.saved), money(a.bonus), money(a.interest), money(st.now)) : t("ct_split", money(a.bal), money(a.saved), money(a.bonus), money(a.interest))}</p>`;
   if(b && b.n!==Infinity && b.n>a.n) h += `<p class="sub">${t("ct_nobonus", monthsTxt(b.n), monthsTxt(b.n-a.n))}</p>`;
   return h;
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.92";
+const APP_VERSION = "2026-12-08.93";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2454,14 +2464,29 @@ function bind(){
     const changed = RULE_KEYS.filter(k=>next[k] !== S[k]);
     /* meses já pagos que ainda não acabaram; os encerrados nunca mudam */
     const paid = Object.keys(S.months).filter(k=>S.months[k] && S.months[k].done && +k >= currentIdx()).map(Number).sort((x,y)=>x-y);
+    /* início e duração: cada registro continua no seu mês do calendário; nenhum pode ficar de fora */
+    const newStart = g("start") || todayYM(), newSpan = spanOf({span:parseInt(g("span"),10) || 12});
+    const ym = x => { const [y,m] = x.split("-").map(Number); return y*12 + m - 1; };
+    const shift = ym(newStart) - ym(S.start);
+    const used = Object.keys(S.months).filter(k=>S.months[k] && S.months[k].done).map(Number)
+      .concat((S.expenses||[]).map(e=>e.i), (S.gifts||[]).map(x=>x.i));
+    const lost = [...new Set(used.filter(i=>i>=0 && i<NM() && (i-shift<0 || i-shift>=newSpan)))].sort((a,b)=>a-b);
+    if(lost.length){ alert(t("per_block", lost.map(monthIn).join(", "))); return; }
     const applySet = alsoPaid => {
     freezeDone(S);
+    if(shift){
+      S.months = Object.fromEntries(Object.entries(S.months).map(([k,v])=>[+k - shift, v]));
+      (S.expenses||[]).forEach(e=>{ e.i -= shift; });
+      (S.gifts||[]).forEach(x=>{ x.i -= shift; });
+      S.goals.forEach(x=>{ if(x.by!=null){ x.by -= shift; if(x.by<0 || x.by>=newSpan) x.by = null; } });
+    }
+    spMonth = null;
     S.mesada = num("mesada"); S.save = num("save"); S.bonusPct = num("bonusPct"); if(S.bonusPct > 100){ S.bonusPct = 100; toast(t("bpct_cap")); } S.bonusCap = num("bonusCap");
     if(S.save > S.mesada){ S.save = S.mesada; toast(t("save_cap", money(S.mesada))); }
-    S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = g("start") || todayYM(); S.span = parseInt(g("span"),10) || 12;
+    S.bonusGifts = g("bonusGifts") !== "no"; S.base = g("base"); S.tae = num("tae"); S.initial = num("initial"); S.start = newStart; S.span = newSpan;
     sim = null; save(); render(); if(!document.getElementById("toast").classList.contains("show")) toast(t("set_saved"));
     if(alsoPaid){
-      paid.forEach(k=>{ S.months[k].rule = ruleOf(S); });
+      paid.forEach(k=>{ const m = S.months[k - shift]; if(m) m.rule = ruleOf(S); });
       save(); render();
     }
     };
@@ -2479,7 +2504,14 @@ function bind(){
     e.preventDefault();
     const amt = parseFloat(document.getElementById("eAmt").value);
     if(!(amt>0)) return;
-    S.expenses.push({id:newId(), i:spMonth ?? Math.max(0,Math.min(NM()-1,currentIdx())), cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim(), goal:null});
+    const mi = spMonth ?? Math.max(0,Math.min(NM()-1,currentIdx()));
+    /* o gasto precisa caber no cofre de hoje e no que havia no mês escolhido: nada pode sumir na conta */
+    const have = status().now;
+    if(amt > have + 0.005){ toast(t("bu_over", money(have))); return; }
+    const uncovered = list => calc({...S, expenses:list}).rows.reduce((a,r)=>a+Math.max(0, r.expV - r.withdrawn), 0);
+    const miss = uncovered(S.expenses.concat({i:mi, amount:amt})) - uncovered(S.expenses);
+    if(miss > 0.005){ toast(t("ex_month_over", monthIn(mi), money(Math.max(0, amt - miss)))); return; }
+    S.expenses.push({id:newId(), i:mi, cat:(lastCat = document.getElementById("eCat").value), amount:amt, note:document.getElementById("eNote").value.trim(), goal:null});
     save(); render(); toast(t("sp_added"));
   });
   const ec = document.getElementById("eCat");
