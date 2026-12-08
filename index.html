@@ -691,7 +691,7 @@ const D = {
  pj_years:["Período (anos)","Period (years)","Período (años)"], pj_y1:["1 ano","1 year","1 año"], pj_yn:["{0} anos","{0} years","{0} años"],
  pj_raise:["Reajuste anual (%)","Yearly increase (%)","Aumento anual (%)"],
  pj_raise_h:["Aplicado às Coins, à poupança e ao teto do bônus a cada ano.","Applied to the allowance, the savings and the bonus cap each year.","Se aplica a la paga, al ahorro y al tope del bono cada año."],
- pj_use_plan:["Usar valores do plano","Use plan values","Usar valores del plan"],
+ pj_use_plan:["Usar valores dos Ajustes de {0}","Use {0}'s Settings values","Usar valores de Ajustes de {0}"], pj_use_all:["Usar valores dos Ajustes de cada filho","Use each child's Settings values","Usar valores de Ajustes de cada hijo"],
  pj_total_h:["Você vai gastar em {0}","You will spend over {0}","Vas a gastar en {0}"],
  pj_total_sub:["{0} de Coins + {1} de bônus","{0} allowance + {1} bonus","{0} de paga + {1} de bono"],
  pj_avg:["Média por mês","Average per month","Promedio por mes"], pj_allow:["Coins","Allowance","Paga"], pj_bonus_paid:["Bônus pago","Bonus paid","Bono pagado"],
@@ -1895,7 +1895,7 @@ function viewProj(){
     <div style="font-weight:600;font-size:.88rem">${t("pj_years")}</div>
     <div class="swatches">${[1,2,3,4,5].map(n=>`<button type="button" class="sw ${inv.years===n?"on":""}" data-act="invy" data-v="${n}">${n}</button>`).join("")}</div>
     <p class="sub" style="margin:12px 0 0">${t("pj_raise")}: ${t("pj_raise_h")}</p>
-    <div class="row" style="margin-top:14px"><button class="btn ghost small" data-act="invreset">${t("pj_use_plan")}</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost small" data-act="invreset">${multi ? t("pj_use_all") : t("pj_use_plan", esc(S.filha))}</button></div>
   </div>
   ${S.children.map(kidCard).join("")}
   ${parentGuide()}
@@ -2052,7 +2052,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.85";
+const APP_VERSION = "2026-12-08.86";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
