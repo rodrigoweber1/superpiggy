@@ -115,7 +115,10 @@ main{padding:24px 0 60px}
 .chart{width:100%;height:auto;display:block}
 
 .tablewrap{overflow-x:auto;margin:0 -6px;padding:0 6px}
-.gdeal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gd-head{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0} .gd-head h4{overflow-wrap:anywhere}
+.gprog .gp-top{margin:8px 0 0} .gprog .gp-left{margin-top:8px} .gprog .when{margin-top:2px}
+.gd-late{margin-top:8px;padding:8px 12px;border-radius:10px;background:#FDEBD8;color:#8F4A0A;font-size:.86rem}
+.gacts{align-items:center} .gacts .gd-ok{margin-right:auto}
 table.guide{min-width:0;table-layout:fixed;font-size:.86rem}
 table.guide th,table.guide td{text-align:left;vertical-align:top;padding:9px 6px;overflow-wrap:break-word}
 table.guide th:first-child{width:24%}
@@ -463,7 +466,9 @@ const D = {
  dreams_h:["Os sonhos de {k}","{k}'s dreams","Los sueños de {k}"],
  dreams_p:["Escolher um objetivo dá sentido a cada euro poupado.","Choosing a goal gives meaning to every euro saved.","Elegir un objetivo da sentido a cada euro ahorrado."],
  bought_tag:["Comprado","Bought","Comprado"], bought_txt:["Sonho realizado com o dinheiro do cofre!","Dream fulfilled with the piggy bank money!","¡Sueño cumplido con el dinero de la hucha!"],
- dream_have:["Você já tem o dinheiro! Anote o gasto em «Gastos» e escolha o sonho.","You already have the money! Record it under “Spending” and pick the dream.","¡Ya tienes el dinero! Anótalo en «Gastos» y elige el sueño."],
+ gd_buy:["Anote o gasto em «Gastos» e escolha o sonho.","Record it under “Spending” and pick the dream.","Anótalo en «Gastos» y elige el sueño."],
+ gd_reach:["Faltam {1}: você chega lá em {0}.","{1} to go: you'll get there in {0}.","Faltan {1}: llegas en {0}."],
+ gd_intime:["Dentro do prazo ({0}).","On time for {0}.","Dentro del plazo ({0})."],
  dream_reach:["Você chega lá em {0} (faltam {1})","You'll get there in {0} ({1} to go)","Llegas en {0} (faltan {1})"],
  dream_no:["Com este plano não chega em 12 meses. Faltam {0} no fim do ano.","At this pace it won't be enough in 12 months. {0} short at year end.","Con este plan no alcanza en 12 meses. Faltan {0} a fin de año."],
  remove:["remover","remove","quitar"],
@@ -505,7 +510,7 @@ const D = {
  gp_focus:["Foco","Focus","Enfoque"], gp_focus2:["Escolher e planejar","Choosing and planning","Elegir y planificar"],
  gp_dec:["Quem decide","Who decides","Quién decide"], gp_dec2:["O jovem decide e o adulto confirma","The teen decides and the adult confirms","El joven decide y el adulto confirma"],
  gp_goal:["Metas","Goals","Metas"], gp_goal2:["De 3 a 12 meses","3 to 12 months","De 3 a 12 meses"],
- gp_bonus:["Bônus","Bonus","Bono"], gp_bonus2:["Porcentagem sobre o saldo acumulado","A percentage on the accumulated balance","Un porcentaje sobre el saldo acumulado"],
+ gp_bonus:["Bônus","Bonus","Bono"], gp_bonus2:["Porcentagem sobre o saldo acumulado ou sobre a poupança do mês","A percentage on the accumulated balance or on the month's savings","Un porcentaje sobre el saldo acumulado o sobre el ahorro del mes"],
  gp_int:["Juros","Interest","Intereses"], gp_int2:["Juros compostos e simulações","Compound interest and simulations","Interés compuesto y simulaciones"],
  gp_cap_h:["Teto do bônus: quanto mais guarda, mais ganha","Bonus cap: the more they keep, the more they earn","Tope del bono: cuanto más guarda, más gana"],
  gp_cap_p:["Para a regra valer o ano todo, o teto não pode ser atingido por quem guarda a mesada inteira. Cada célula mostra o <b>teto por mês</b> e, abaixo, o bônus pago em 12 meses, a média que o jovem recebe e o mês em que o teto é atingido.","For the rule to hold all year, someone keeping the whole allowance must not hit the cap. Each cell shows the <b>monthly cap</b> and, below it, the bonus paid over 12 months.","Para que la regla valga todo el año, quien guarda toda la paga no debe llegar al tope. Cada celda muestra el <b>tope mensual</b> y, debajo, el bono pagado en 12 meses."],
@@ -622,7 +627,7 @@ const D = {
  kid_edit:["Corrigir nome de {0}","Edit {0}'s name","Corregir el nombre de {0}"], kid_edit_save:["Salvar","Save","Guardar"],
  kid_add_ph:["Nome do filho ou da filha","Child's name","Nombre del hijo o la hija"], kid_add:["Adicionar","Add","Añadir"],
  kid_added:["{0} adicionado(a)","{0} added","{0} añadido(a)"], kid_dup:["Já existe um filho com esse nome","A child with that name already exists","Ya existe un hijo con ese nombre"],
- m_focus:["Mês a confirmar","Month to confirm","Mes por confirmar"], m_focus_done:["Todos os meses confirmados","All months confirmed","Todos los meses confirmados"], m_all:["Todos os meses","All months","Todos los meses"], m_all_n:["{0} de {1} confirmados","{0} of {1} confirmed","{0} de {1} confirmados"], gp_have:["Você tem {0} de {1}","You have {0} of {1}","Tienes {0} de {1}"], gp_left:["Faltam {0}","{0} to go","Faltan {0}"], gp_ready:["Já dá para comprar!","You can buy it now!","¡Ya puedes comprarlo!"], gp_done:["Sonho conquistado","Dream achieved","Sueño cumplido"], kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
+ m_focus:["Mês a confirmar","Month to confirm","Mes por confirmar"], m_focus_done:["Todos os meses confirmados","All months confirmed","Todos los meses confirmados"], m_all:["Todos os meses","All months","Todos los meses"], m_all_n:["{0} de {1} confirmados","{0} of {1} confirmed","{0} de {1} confirmados"], gp_have:["Você tem {0} de {1}","You have {0} of {1}","Tienes {0} de {1}"], gp_ready:["Já dá para comprar!","You can buy it now!","¡Ya puedes comprarlo!"], kid_sync:["Usar o plano de {0} em todos os filhos","Use {0}'s plan for all children","Usar el plan de {0} para todos los hijos"], kid_sync_h:["Copia mesada, poupado por mês, bônus e juros. Meses já confirmados não mudam.","Copies allowance, monthly saving, bonus and interest. Confirmed months don't change.","Copia paga, ahorro mensual, bono e intereses. Los meses confirmados no cambian."], kid_sync_c:["Copiar o plano de {0} para todos os outros filhos? Meses já confirmados não mudam.","Copy {0}'s plan to all other children? Confirmed months won't change.","¿Copiar el plan de {0} a los demás hijos? Los meses confirmados no cambian."], kid_synced:["Plano copiado para todos os filhos","Plan copied to all children","Plan copiado a todos los hijos"], kid_remove:["Remover {0}","Remove {0}","Quitar a {0}"], kid_removed:["{0} removido(a)","{0} removed","{0} quitado(a)"],
  kid_remove_confirm:["Remover {0} e todos os dados dessa criança? Dá para desfazer logo em seguida.","Remove {0} and all of this child's data? You can undo right after.","¿Quitar a {0} y todos sus datos? Puedes deshacerlo justo después."],
  kid_look_h:["Visual de {0}","{0}'s look","Aspecto de {0}"], plan_of:["Plano de {0}","{0}'s plan","Plan de {0}"], ny_of:["Novo ano de {0}","{0}'s new year","Nuevo año de {0}"],
  pj_for:["Valores para {0}","Values for {0}","Valores para {0}"], pj_by_kid:["Por filho","By child","Por hijo"], pj_kid_th:["Filho","Child","Hijo"],
@@ -1354,29 +1359,26 @@ function viewSonhos(){
     const reach = c.rows.find(r=>r.i > st.last && r.bal >= d0.need-0.004);
     const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
     const canUp = !bought && split.slice(0,k).some(d=>!d.bought);
-    const when = bought ? `<span class="tag ok">${t("bought_tag")}</span> ${t("bought_txt")}` :
-      d0.ready ? t("dream_have") :
-      reach ? t("dream_reach", monthIn(reach.i), money(g.price-d0.have)) : t("dream_no", money(d0.need-c.final));
-    let dl = "";
-    if(!bought && g.by!=null && c.rows[g.by]){
+    /* um só estado por quadro: comprado, já dá para comprar ou quanto falta */
+    const note = bought ? t("bought_txt") : d0.ready ? t("gd_buy") :
+      reach ? t("gd_reach", monthIn(reach.i), money(g.price-d0.have)) : t("dream_no", money(d0.need-c.final));
+    let intime = "", late = "";
+    if(!bought && !d0.ready && g.by!=null && c.rows[g.by]){
       const nx = Math.min(NM(), st.last+1), proj = c.rows[g.by].bal, lab = monthIn(g.by);
-      if(d0.ready || proj>=d0.need) dl = t("goal_ok", lab);
-      else if(g.by < nx) dl = t("goal_past", lab);
-      else {
-        dl = t("goal_short", lab, money(d0.need - proj));
-      }
-      dl = `<div class="when" style="margin-top:2px"><b>${dl}</b></div>`;
+      if(proj>=d0.need) intime = " " + t("gd_intime", lab);
+      else late = g.by < nx ? t("goal_past", lab) : t("goal_short", lab, money(d0.need - proj));
     }
     const waits = !bought && g.ok===false;
-    const deal = bought ? "" : `<div class="gdeal">${waits ? `<span class="tag wait">${t("dr_wait")}</span>${isPai() ? ` <button class="btn small" type="button" data-act="okgoal" data-k="${k}">${t("dr_confirm")}</button>` : ""}` : `<span class="tag ok">${t("dr_ok")}</span>`}</div>`;
-    return `<div class="goal"><div><h4>${esc(g.name)}</h4><div class="when">${when}</div>${dl}${deal}</div>
+    const tag = bought ? `<span class="tag ok">${t("bought_tag")}</span>` : waits ? `<span class="tag wait">${t("dr_wait")}</span>` : `<span class="tag ok">${t("dr_ok")}</span>`;
+    return `<div class="goal"><div class="gd-head"><h4>${esc(g.name)}</h4>${tag}</div>
       <div class="price">${money(g.price)}</div>
       <div class="gprog">
-        <div class="gp-top"><span>${bought ? t("gp_done") : t("gp_have", money(d0.have), money(g.price))}</span><b>${Math.floor(pct)}%</b></div>
         <div class="bar big ${pct>=100?"":"coral"}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(pct)}" aria-label="${esc(g.name)}"><i style="width:${pct}%"></i></div>
-        <div class="gp-left">${bought ? "" : d0.ready ? t("gp_ready") : t("gp_left", money(g.price-d0.have))}</div>
+        ${bought ? "" : d0.ready ? `<div class="gp-left">${t("gp_ready")}</div>` : `<div class="gp-top"><span>${t("gp_have", money(d0.have), money(g.price))}</span><b>${Math.floor(pct)}%</b></div>`}
+        <div class="when">${note}${intime}</div>
+        ${late ? `<div class="gd-late">${late}</div>` : ""}
       </div>
-      <div class="gacts">${canUp ? `<button class="x" data-act="goalup" data-k="${k}">↑ ${t("ge_up")}</button>` : ""}<button class="x" data-act="editgoal" data-k="${k}">${t("ge_edit")}</button><button class="x" data-act="delgoal" data-k="${k}">${t("remove")}</button></div></div>`;
+      <div class="gacts">${waits && isPai() ? `<button class="btn small gd-ok" type="button" data-act="okgoal" data-k="${k}">${t("dr_confirm")}</button>` : ""}${canUp ? `<button class="x" data-act="goalup" data-k="${k}">↑ ${t("ge_up")}</button>` : ""}<button class="x" data-act="editgoal" data-k="${k}">${t("ge_edit")}</button><button class="x" data-act="delgoal" data-k="${k}">${t("remove")}</button></div></div>`;
   }).join("");
   return `
   <div class="sectionhead"><div><h2>${t("dreams_h")}</h2><p>${t("dreams_p")}</p></div></div>
@@ -2040,7 +2042,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.79";
+const APP_VERSION = "2026-12-08.81";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
