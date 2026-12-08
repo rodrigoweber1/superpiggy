@@ -115,6 +115,7 @@ main{padding:24px 0 60px}
 .chart{width:100%;height:auto;display:block}
 
 .tablewrap{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.gdeal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 table.guide{min-width:0;table-layout:fixed;font-size:.86rem}
 table.guide th,table.guide td{text-align:left;vertical-align:top;padding:9px 6px;overflow-wrap:break-word}
 table.guide th:first-child{width:24%}
@@ -497,6 +498,7 @@ const D = {
  sim_max:["Você já está poupando o máximo","You're already saving the max","Ya estás ahorrando el máximo"],
  sim_more_h:["Poupar mais compensa","Saving more pays off","Ahorrar más compensa"],
  sim_more_p:["Saldo ao fim de 12 meses, de acordo com o que você poupa todos os meses.","Balance after 12 months, depending on what you save each month.","Saldo al cabo de 12 meses, según lo que ahorres cada mes."],
+ dr_wait:["Aguardando o {d}","Waiting for {d}","Esperando al {d}"], dr_ok:["✓ Combinado","✓ Agreed","✓ Acordado"], dr_confirm:["Confirmar sonho","Confirm dream","Confirmar sueño"], dr_toast:["Sonho combinado: {0}","Dream agreed: {0}","Sueño acordado: {0}"],
  gp_h:["Guia para os pais","Guide for parents","Guía para padres"], gp_sub:["Dinheiro dos 12 aos 17 anos e como calibrar o bônus","Money from 12 to 17 and how to set the bonus","Dinero de los 12 a los 17 años y cómo ajustar el bono"],
  gp_who:["Só aparece no acesso do {d}.","Only shown in {d}'s view.","Solo aparece en el acceso del {d}."],
  gp_age2:["12 a 17 anos","Ages 12 to 17","12 a 17 años"],
@@ -1334,7 +1336,7 @@ function giftsCard(ci){
     </form>
     <div style="margin-top:8px">${list || `<div class="empty">${t("gf_none")}</div>`}</div></details>`;
 }
-let giftsOpen = false, monthsOpen = false, tasksOpen = false, catsOpen = false, planOpen = false, fromOpen = false, mvOpen = false, guideOpen = false;
+let giftsOpen = false, monthsOpen = false, tasksOpen = false, catsOpen = false, planOpen = false, fromOpen = false, mvOpen = false, guideOpen = true;
 document.addEventListener("toggle", e=>{ if(!e.target) return; if(e.target.id==="fromAcc") fromOpen = e.target.open; else if(e.target.id==="guideAcc") guideOpen = e.target.open; else if(e.target.id==="mvAcc") mvOpen = e.target.open; else if(e.target.id==="planAcc") planOpen = e.target.open; else if(e.target.id==="tasksAcc") tasksOpen = e.target.open; else if(e.target.id==="giftsAcc") giftsOpen = e.target.open; else if(e.target.id==="monthsAcc") monthsOpen = e.target.open; }, true);
 
 function viewSonhos(){
@@ -1365,7 +1367,9 @@ function viewSonhos(){
       }
       dl = `<div class="when" style="margin-top:2px"><b>${dl}</b></div>`;
     }
-    return `<div class="goal"><div><h4>${esc(g.name)}</h4><div class="when">${when}</div>${dl}</div>
+    const waits = !bought && g.ok===false;
+    const deal = bought ? "" : `<div class="gdeal">${waits ? `<span class="tag wait">${t("dr_wait")}</span>${isPai() ? ` <button class="btn small" type="button" data-act="okgoal" data-k="${k}">${t("dr_confirm")}</button>` : ""}` : `<span class="tag ok">${t("dr_ok")}</span>`}</div>`;
+    return `<div class="goal"><div><h4>${esc(g.name)}</h4><div class="when">${when}</div>${dl}${deal}</div>
       <div class="price">${money(g.price)}</div>
       <div class="gprog">
         <div class="gp-top"><span>${bought ? t("gp_done") : t("gp_have", money(d0.have), money(g.price))}</span><b>${Math.floor(pct)}%</b></div>
@@ -1485,8 +1489,8 @@ function viewAprender(){
   const c = calc(S);
   const q = t("q" + (1 + new Date().getDate() % 6));
   const dec = n => String(n).replace(".", S.lang==="en" ? "." : ",");
-  /* o guia por idade é só para o adulto */
-  const guide = !isPai() ? "" : `<details class="card stack acc" id="guideAcc" ${guideOpen?"open":""}><summary><span><h3>${t("gp_h")}</h3><small>${t("gp_sub")}</small></span><i aria-hidden="true"></i></summary>
+  /* o adulto vê só o guia; as lições e simulações são da criança */
+  if(isPai()) return `<details class="card acc" id="guideAcc" ${guideOpen?"open":""}><summary><span><h3>${t("gp_h")}</h3><small>${t("gp_sub")}</small></span><i aria-hidden="true"></i></summary>
     <p class="sub">${t("gp_who")}</p>
     <table class="guide"><thead><tr><th></th><th scope="col">${t("gp_age2")}</th></tr></thead><tbody>
     ${["focus","dec","goal","bonus","int"].map(k=>`<tr><th scope="row">${t("gp_"+k)}</th><td>${t("gp_"+k+"2")}</td></tr>`).join("")}
@@ -1509,8 +1513,7 @@ function viewAprender(){
   <div class="card stack"><h3>${t("ct_h")}</h3><p class="sub">${t("ct_p")}</p>
     <input type="number" id="ctPrice" min="1" step="1" placeholder="${esc(t("price_ph"))}" value="${ctPrice||""}" aria-label="${esc(t("price_ph"))}" style="width:160px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#FFFEFB">
     <div id="ctOut" style="margin-top:14px">${calcOut(ctPrice)}</div></div>
-  <div class="q stack"><h3>${t("chat_h")}</h3><p>${q}</p><span style="opacity:.8;font-size:.9rem">${t("chat_note")}</span></div>
-  ${guide}`;
+  <div class="q stack"><h3>${t("chat_h")}</h3><p>${q}</p><span style="opacity:.8;font-size:.9rem">${t("chat_note")}</span></div>`;
 }
 
 let setSec = "geral";
@@ -2037,7 +2040,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.77";
+const APP_VERSION = "2026-12-08.79";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2332,7 +2335,7 @@ function bind(){
     const name = document.getElementById("gName").value.trim(), price = parseFloat(document.getElementById("gPrice").value);
     if(!name || !(price>0)) return;
     const by = document.getElementById("gBy").value;
-    S.goals.push({id:newId(), name, price, by: by===""?null:+by}); save(); render(); toast(t("dream_added"));
+    S.goals.push({id:newId(), name, price, by: by===""?null:+by, ...(isPai() ? {} : {ok:false})}); save(); render(); toast(t("dream_added"));
   });
   const gef = document.getElementById("geditForm");
   if(gef) gef.addEventListener("submit", e=>{
@@ -2342,6 +2345,8 @@ function bind(){
     const by = document.getElementById("geBy").value;
     /* gastos que levavam o nome antigo do sonho acompanham o novo */
     (S.expenses||[]).forEach(x=>{ if(x.goal===g.id && x.note===g.name) x.note = name; });
+    /* mudança de preço ou prazo feita pelo jovem volta a esperar o combinado */
+    if(!isPai() && (price !== g.price || (by===""?null:+by) !== (g.by ?? null))) g.ok = false;
     Object.assign(g, {name, price, by: by===""?null:+by}); editGoal = null; save(); render(); toast(t("ge_done"));
   });
   const kf = document.getElementById("kidForm");
@@ -2483,6 +2488,7 @@ document.addEventListener("click", e=>{
   else if(a==="delex"){ const id=+el.dataset.id; withUndo(t("rm_done"), ()=>{ S.expenses = S.expenses.filter(x=>x.id!==id); }); }
   else if(a==="editgoal"){ editGoal = +el.dataset.k; render(); const f = document.getElementById("geName"); if(f) f.focus(); }
   else if(a==="canceledit"){ editGoal = null; render(); }
+  else if(a==="okgoal"){ const g = S.goals[+el.dataset.k]; if(g && isPai()){ delete g.ok; save(); render(); toast(t("dr_toast", g.name)); } }
   else if(a==="goalup"){ const k = +el.dataset.k; let j = k-1; while(j>=0 && boughtGoal(S.goals[j].id)) j--;
     if(j>=0){ editGoal = null; [S.goals[j], S.goals[k]] = [S.goals[k], S.goals[j]]; save(); render(); } }
   else if(a==="delgoal"){ editGoal = null; withUndo(t("rm_done"), ()=>{ S.goals.splice(+el.dataset.k,1); }); }
