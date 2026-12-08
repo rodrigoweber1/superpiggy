@@ -507,6 +507,10 @@ const D = {
  gp_th_allow:["Mesada","Allowance","Paga"], gp_th_pct:["{0}% ao mês","{0}% a month","{0}% al mes"], gp_year:["{0} no ano","{0} a year","{0} al año"], gp_mine:["Linha destacada: a mesada dos seus Ajustes.","Highlighted row: the allowance in your Settings.","Fila destacada: la paga de tus Ajustes."],
  gp_ex:["Com {0} de mesada e 2% ao mês, o bônus do ano é {1} guardando um quarto, {2} guardando metade e {3} guardando tudo.","With a {0} allowance at 2% a month, the yearly bonus is {1} keeping a quarter, {2} keeping half and {3} keeping it all.","Con {0} de paga y 2% al mes, el bono del año es {1} guardando un cuarto, {2} guardando la mitad y {3} guardándolo todo."],
  gp_how:["<b>Como calibrar:</b> escolha quanto quer pagar de bônus no ano e comece por 2%, que equivale a cerca de 27% ao ano. Reveja todo ano. Dê uma folga no teto se houver saldo inicial ou se presentes e tarefas entrarem no cálculo.","<b>How to set it:</b> decide how much bonus you want to pay in a year and start at 2%, about 27% a year. Review it every year. Leave some room in the cap if there is a starting balance or if gifts and chores count.","<b>Cómo ajustarlo:</b> decide cuánto bono quieres pagar al año y empieza por 2%, cerca de 27% anual. Revísalo cada año. Deja margen en el tope si hay saldo inicial o si cuentan regalos y tareas."],
+ gp_hit:["teto no {0}º mês","cap in month {0}","tope en el mes {0}"],
+ gp_hit_p:["O mês indicado é aquele em que o teto passa a limitar o bônus, guardando toda a mesada e contando só as Coins pagas pelo {d}, sem presentes nem tarefas.","The month shown is when the cap starts limiting the bonus, keeping the whole allowance and counting only what {d} pays, without gifts or chores.","El mes indicado es cuando el tope empieza a limitar el bono, guardando toda la paga y contando solo lo que paga el {d}, sin regalos ni tareas."],
+ gp_now:["<b>Com os seus Ajustes</b> ({0} de mesada, {1}% e teto de {2}), o teto é atingido no <b>{3}º mês</b> ({4}).","<b>With your Settings</b> ({0} allowance, {1}% and a {2} cap), the cap is reached in <b>month {3}</b> ({4}).","<b>Con tus Ajustes</b> ({0} de paga, {1}% y tope de {2}), el tope se alcanza en el <b>mes {3}</b> ({4})."],
+ gp_now_never:["<b>Com os seus Ajustes</b> ({0} de mesada, {1}% e teto de {2}), o teto não é atingido em 5 anos.","<b>With your Settings</b> ({0} allowance, {1}% and a {2} cap), the cap is not reached within 5 years.","<b>Con tus Ajustes</b> ({0} de paga, {1}% y tope de {2}), el tope no se alcanza en 5 años."],
  gp_base:["Contas para 12 meses, começando do zero, sem gastos, com juros do banco de {0}% ao ano.","Worked out for 12 months, starting from zero, with no spending and bank interest of {0}% a year.","Calculado para 12 meses, desde cero, sin gastos y con interés del banco de {0}% anual."],
  gp_note:["São sugestões, não regras: a maturidade varia de um jovem para outro. Referência sobre as fases: CFPB, órgão dos EUA.","These are suggestions, not rules: maturity varies from teen to teen. Reference on the stages: the US CFPB.","Son sugerencias, no reglas: la madurez varía de un joven a otro. Referencia sobre las etapas: el CFPB de EE. UU."],
  gp_src:["Ver a fonte (em inglês)","See the source","Ver la fuente (en inglés)"],
@@ -1437,7 +1441,24 @@ function simOut(){
 function capSim(m, pct){
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, total = 0, last = 0;
   for(let i=0;i<12;i++){ const interest = (bal + m) * r; last = pct/100 * (bal + m + interest); bal += m + interest + last; total += last; }
-  return {cap: Math.ceil(last - 1e-9), total};
+  const cap = Math.ceil(last - 1e-9);
+  return {cap, total, hit: capMonth(m, pct, cap, 0, "acc")};
+}
+/* 1º mês em que o teto passa a limitar o bônus, só com a mesada (sem presentes nem tarefas); null = não em 5 anos */
+function capMonth(m, pct, cap, initial, base){
+  const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = initial;
+  for(let n=1;n<=60;n++){
+    const interest = (bal + m) * r, raw = pct/100 * (base==="month" ? m : bal + m + interest);
+    if(raw > cap + 1e-9) return n;
+    bal += m + interest + raw;
+  }
+  return null;
+}
+/* o mesmo mês para o plano que está nos Ajustes */
+function capNow(){
+  if(!(S.mesada>0 && S.bonusPct>0 && S.bonusCap>0)) return "";
+  const n = capMonth(S.mesada, S.bonusPct, S.bonusCap, S.initial, S.base), pct = String(S.bonusPct).replace(".", S.lang==="en" ? "." : ",");
+  return `<p class="sub">${n ? t("gp_now", money(S.mesada), pct, money(S.bonusCap), n, monthIn(n-1)) : t("gp_now_never", money(S.mesada), pct, money(S.bonusCap))}</p>`;
 }
 function capGuide(){
   const base = [20,30,50,80,100], mine = S.mesada;
@@ -1445,9 +1466,11 @@ function capGuide(){
   const ex = mine>0 ? mine : 50;
   return `<h4>${t("gp_cap_h")}</h4><p class="sub">${t("gp_cap_p")}</p>
     <table class="guide cap"><thead><tr><th scope="col">${t("gp_th_allow")}</th>${[1,2,3].map(p=>`<th scope="col">${t("gp_th_pct", p)}</th>`).join("")}</tr></thead><tbody>
-    ${list.map(m=>`<tr class="${m===mine?"mine":""}"><th scope="row">${money0(m)}</th>${[1,2,3].map(p=>{ const x = capSim(m,p); return `<td><b>${money0(x.cap)}</b><small>${t("gp_year", money0(x.total))}</small></td>`; }).join("")}</tr>`).join("")}
+    ${list.map(m=>`<tr class="${m===mine?"mine":""}"><th scope="row">${money0(m)}</th>${[1,2,3].map(p=>{ const x = capSim(m,p); return `<td><b>${money0(x.cap)}</b><small>${t("gp_year", money0(x.total))}</small>${x.hit ? `<small>${t("gp_hit", x.hit)}</small>` : ""}</td>`; }).join("")}</tr>`).join("")}
     </tbody></table>
     ${mine>0 ? `<p class="sub">${t("gp_mine")}</p>` : ""}
+    <p class="sub">${t("gp_hit_p")}</p>
+    ${capNow()}
     <p class="sub">${t("gp_ex", money0(ex), money0(capSim(ex/4,2).total), money0(capSim(ex/2,2).total), money0(capSim(ex,2).total))}</p>
     <p class="sub">${t("gp_how")}</p>
     <p class="sub">${t("gp_base", String(S.tae).replace(".", S.lang==="en" ? "." : ","))}</p>`;
@@ -2008,7 +2031,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.74";
+const APP_VERSION = "2026-12-08.75";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
