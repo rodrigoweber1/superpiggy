@@ -154,6 +154,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 button.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
 dialog.ask{border:0;border-radius:20px;padding:22px;width:min(420px,calc(100vw - 32px));color:var(--ink);box-shadow:0 24px 60px -16px #0007}
 dialog.ask::backdrop{background:#1B2B2A80}
+dialog.ask.gone::backdrop{background:#1B2B2A}
 dialog.ask form{display:grid;gap:10px} dialog.ask h3,dialog.ask p{margin:0} dialog.ask p{margin-bottom:6px}
 dialog.ask .x{justify-self:center;padding:8px 12px}
 .appver{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 12px;padding:18px 16px 8px;font-size:.78rem;color:var(--muted)}
@@ -437,6 +438,7 @@ const D = {
  progress_txt:["{0}% do objetivo de {1}","{0}% of the {1} goal","{0}% del objetivo de {1}"],
  goal_line:["Meta dos sonhos: {0}","Dreams goal: {0}","Meta de los sueños: {0}"],
  goal_hit:["Todos os seus sonhos juntos custam {0}. Neste ritmo, você chega lá em {1}.","All your dreams together cost {0}. At this pace you get there in {1}.","Todos tus sueños juntos cuestan {0}. A este ritmo, llegas en {1}."],
+ goal_have:["Todos os seus sonhos juntos custam {0}. O cofre já tem o suficiente.","All your dreams together cost {0}. The piggy bank already has enough.","Todos tus sueños juntos cuestan {0}. La hucha ya tiene suficiente."],
  goal_miss:["Todos os seus sonhos juntos custam {0}. No fim do plano ainda faltam {1}.","All your dreams together cost {0}. At the end of the plan you still need {1}.","Todos tus sueños juntos cuestan {0}. Al final del plan aún faltan {1}."],
  ds_prio:["{0}ª prioridade","Priority {0}","Prioridad {0}"],
  ds_h:["Estado dos sonhos","Dream progress","Estado de los sueños"],
@@ -582,6 +584,9 @@ const D = {
  bk_p:["Os dados ficam salvos neste navegador. Exporte um arquivo para guardar no OneDrive ou levar para outro computador.","Data is stored in this browser. Export a file to keep in OneDrive or move to another computer.","Los datos se guardan en este navegador. Exporta un archivo para guardarlo en OneDrive o llevarlo a otro ordenador."],
  bk_exp:["Exportar dados","Export data","Exportar datos"], bk_imp:["Importar dados","Import data","Importar datos"], bk_wipe:["Apagar tudo","Erase everything","Borrar todo"],
  per_block:["Não dá para mudar o período: há pagamentos, gastos ou presentes em {0}, que ficariam de fora. Nada foi salvo.","The period can't be changed: there are payments, expenses or gifts in {0} that would be left out. Nothing was saved.","No se puede cambiar el período: hay pagos, gastos o regalos en {0} que quedarían fuera. No se ha guardado nada."],
+ kg_h:["Esta conta foi removida","This account was removed","Esta cuenta se ha eliminado"],
+ kg_p:["A conta que estava aberta aqui foi removida em outra janela. Peça ajuda a um adulto.","The account open here was removed in another window. Ask an adult for help.","La cuenta abierta aquí se eliminó en otra ventana. Pide ayuda a un adulto."],
+ kg_btn:["Entrar como adulto","Continue as the adult","Entrar como adulto"],
  imp_ok:["Dados importados","Data imported","Datos importados"], imp_bad:["Este arquivo não é um backup do SuperPiggy. Nada foi alterado.","This file is not a SuperPiggy backup. Nothing was changed.","Este archivo no es una copia de SuperPiggy. No se ha cambiado nada."],
  imp_confirm:["Substituir os dados atuais pelos do arquivo?\n\nAgora: {0}\nArquivo: {1}","Replace the current data with the file?\n\nNow: {0}\nFile: {1}","¿Sustituir los datos actuales por los del archivo?\n\nAhora: {0}\nArchivo: {1}"],
  wipe_confirm:["Apagar todos os dados e recomeçar? Isto não pode ser desfeito.","Erase all data and start over? This cannot be undone.","¿Borrar todos los datos y empezar de nuevo? No se puede deshacer."],
@@ -916,7 +921,7 @@ function calc(s, forceSaved, extra){
     const o = (forceSaved==null && s.months[i]) || {};
     const skipped = !o.done && i < lastPaid;
     /* mês pago guarda as regras com que foi pago */
-    const unpaid = !o.done && (!!s.realOnly || i < (s.from||0));
+    const unpaid = !o.done && !skipped && (!!s.realOnly || i < (s.from||0));
     const p = (o.done && o.rule) || s, r = unpaid ? 0 : Math.pow(1 + p.tae/100, 1/12) - 1;
     const suggest = o.received ?? s.mesada, received = skipped || unpaid ? 0 : suggest;
     const want = forceSaved!=null ? forceSaved : (o.saved ?? s.save);
@@ -955,6 +960,10 @@ function calc(s, forceSaved, extra){
 /* previsão «daqui para a frente»: mês que já passou sem confirmação não conta como recebido */
 const nextIdx = last => Math.max(0, currentIdx(), last + 1);
 const ahead = last => calc({...S, from:nextIdx(last)});
+/* mês em que o cofre chega a «need». Se nenhum mês à frente serve mas o saldo final do plano cobre
+   (plano no fim, bônus do último mês ainda por entrar), vale o último mês */
+const reachAt = (fc, first, need) => fc.rows.find(r=>r.i >= first && r.bal >= need-0.004)
+  || (fc.final >= need-0.004 ? fc.rows[fc.rows.length-1] : undefined);
 /* quanto dos gastos anotados fica sem dinheiro de verdade por trás */
 const shortOf = rec => calc({...rec, realOnly:true}).rows.reduce((a,r)=>a+Math.max(0, r.expV - r.withdrawn), 0);
 /* uma mudança que tira dinheiro já gasto não pode ser feita: avisa e devolve true */
@@ -1006,6 +1015,19 @@ function askScope(months, done){
   d.addEventListener("close", ()=>{ const v = d.returnValue; d.remove(); if(v) done(v==="paid"); });
   document.body.appendChild(d); d.showModal();
 }
+/* a conta aberta no modo filho deixou de existir: tampa a tela até um adulto entrar */
+let goneKid = null;
+function showGone(){
+  if(document.getElementById("goneDlg")) return;
+  const d = document.createElement("dialog"); d.id = "goneDlg"; d.className = "ask gone";
+  d.innerHTML = `<form method="dialog"><h3>${t("kg_h")}</h3><p>${t("kg_p")}</p><button class="btn" value="pai">${t("kg_btn")}</button></form>`;
+  d.addEventListener("cancel", e=>e.preventDefault());
+  d.addEventListener("close", ()=>{ d.remove(); if(!goneKid) return;
+    if(d.returnValue!=="pai"){ showGone(); return; }
+    goneKid = null; S.role = "pai"; save(); render(); });
+  document.body.appendChild(d); d.showModal();
+}
+function hideGone(){ goneKid = null; const d = document.getElementById("goneDlg"); if(d) d.close(); }
 function toast(x){ const el=document.getElementById("toast"); el.classList.remove("act"); el.textContent=x; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); }
 let undoSnap = null;
 function toastUndo(x, snap){
@@ -1188,7 +1210,9 @@ function chart(c){
   const max = Math.max(top, goal) * 1.08;
   let lastDone = -1; c.rows.forEach(r=>{ if(r.done) lastDone = r.i; });
   const first = nextIdx(lastDone), fc = ahead(lastDone);
-  const hit = goal>0 ? fc.rows.findIndex(r=>(r.done || r.i >= first) && r.bal >= goal-0.004) : -1;
+  const enough = goal>0 && status().now >= goal-0.004;
+  let hit = goal>0 ? fc.rows.findIndex(r=>(r.done || r.i >= first) && r.bal >= goal-0.004) : -1;
+  if(hit<0 && goal>0 && !enough && fc.final >= goal-0.004) hit = fc.rows.length-1;
   const n = c.rows.length, x = k => L + (W-L-R) * (k/n);
   const y = v => T + (H-T-B) * (1 - v/max);
   const line = key => pts.map((p,k)=>`${k?"L":"M"}${x(k).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(" ");
@@ -1206,7 +1230,7 @@ function chart(c){
   const goalSvg = !showGoal ? "" : `<line x1="${L}" x2="${W-R}" y1="${y(goal)}" y2="${y(goal)}" stroke="#7B5CD6" stroke-width="2" stroke-dasharray="7 5"/>
     <text x="${L+6}" y="${y(goal)-7}" font-size="${fv}" font-weight="800" ${halo} fill="#7B5CD6">★ ${t("goal_line", money(goal))}</text>
     ${hit<0 ? "" : `<line x1="${x(hit+1)}" x2="${x(hit+1)}" y1="${y(goal)}" y2="${y(0)}" stroke="#7B5CD6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${x(hit+1)}" cy="${y(goal)}" r="11" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><text x="${x(hit+1)}" y="${y(goal)+4.5}" text-anchor="middle" font-size="13" fill="#fff">★</text><text class="hit-month" x="${x(hit+1) + (x(hit+1) > W-R-40 ? -1 : 1) * (y(0)-y(goal) < 32 ? 14 : 5)}" y="${y(0)-y(goal) < 32 ? Math.min(y(0)-4, y(goal)+18) : y(0)-7}" text-anchor="${x(hit+1) > W-R-40 ? "end" : "start"}" font-size="${fa}" font-weight="800" ${halo} fill="#7B5CD6">${monthShort(hit)}</text>`}`;
-  const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthIn(hit)) : t("goal_miss", money(goal), money(goal-fc.final))}</p>`;
+  const goalTxt = goal<=0 ? "" : `<p class="sub goalnote">★ ${hit>=0 ? t("goal_hit", money(goal), monthIn(hit)) : enough ? t("goal_have", money(goal)) : t("goal_miss", money(goal), money(goal-fc.final))}</p>`;
   /* o valor da linha tracejada fica inteiro abaixo dela: mede a altura da linha onde o texto começa */
   const lk = Math.max(0, n * (x(n) - 6 - (m?70:62) - L) / (W-L-R)), lf = Math.floor(lk);
   const lv = pts[lf].dcum + (pts[Math.min(n, lf+1)].dcum - pts[lf].dcum) * (lk-lf);
@@ -1247,7 +1271,7 @@ function dreamStatus(st){
   const split = dreamSplit(st.now), first = nextIdx(st.last), fc = ahead(st.last);
   const items = S.goals.map((g,k)=>{
     const d0 = split[k], bought = d0.bought, have = d0.ready;
-    const reach = fc.rows.find(r=>r.i >= first && r.bal >= d0.need-0.004);
+    const reach = reachAt(fc, first, d0.need);
     const by = (g.by!=null && st.c.rows[g.by]) ? g.by : null;
     const good = have || (!!reach && (by==null || reach.i <= by));
     const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
@@ -1453,7 +1477,7 @@ function viewSonhos(){
       <button class="btn coral" type="submit">${t("ge_save")}</button><button class="btn ghost" type="button" data-act="canceledit">${t("ge_cancel")}</button>
     </form></div>`;
     const d0 = split[k], bought = d0.bought;
-    const reach = fc.rows.find(r=>r.i >= first && r.bal >= d0.need-0.004);
+    const reach = reachAt(fc, first, d0.need);
     const pct = bought ? 100 : Math.min(100, d0.have/g.price*100);
     const canUp = !bought && split.slice(0,k).some(d=>!d.bought);
     /* um só estado por quadro: comprado, já dá para comprar ou quanto falta */
@@ -2189,7 +2213,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.95";
+const APP_VERSION = "2026-12-08.96";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2748,11 +2772,12 @@ dirInit();
 window.addEventListener("storage", e=>{
   if(e.key!==KEY || !e.newValue) return;
   let next; try{ next = normalize(JSON.parse(e.newValue)); }catch(x){ return; }
-  const role = S.role, k = next.children.findIndex(c=>c.kidId===S.kidId);
+  const role = S.role, want = goneKid || S.kidId, k = next.children.findIndex(c=>c.kidId===want);
   if(k>=0 && k!==next.cur){ next.cur = k; Object.assign(next, structuredClone(next.children[k])); }
   next.role = role; S = next; undoSnap = null; editGoal = null; editCat = null; sim = null;
   document.getElementById("toast").classList.remove("show","act");
   render();
+  if(k<0 && role!=="pai" && !noKid()){ goneKid = want; showGone(); } else hideGone();
 });
 try{ if(S.cover!==false && !sessionStorage.getItem("sp-cover")) showCover(); }catch(e){ if(S.cover!==false) showCover(); }
 </script>
