@@ -787,6 +787,8 @@ const D = {
  pj_raise:["Reajuste anual (%)","Yearly increase (%)","Aumento anual (%)"],
  pj_bgrp:["Bônus do pai","Dad's bonus","Bono del padre"], pj_tae:["Juros da conta (% ao ano)","Account interest (% per year)","Intereses de la cuenta (% anual)"], pj_initial:["Saldo inicial do cofre (€)","Starting balance (€)","Saldo inicial de la hucha (€)"],
  pj_raise_h:["Aplicado às Coins, à poupança e ao teto do bônus a cada ano.","Applied to the allowance, the savings and the bonus cap each year.","Se aplica a la paga, al ahorro y al tope del bono cada año."],
+ pj_save_plan:["Salvar nos Ajustes de {0}","Save to {0}'s Settings","Guardar en Ajustes de {0}"], pj_save_all:["Salvar nos Ajustes de cada filho","Save to each child's Settings","Guardar en Ajustes de cada hijo"],
+ pj_save_c:["Gravar nos Ajustes os valores desta simulação ({0})? Os valores atuais dos Ajustes serão substituídos. Meses já pagos não mudam.","Write this simulation's values to Settings ({0})? The current Settings values will be replaced. Months already paid don't change.","¿Guardar en Ajustes los valores de esta simulación ({0})? Se reemplazarán los valores actuales de Ajustes. Los meses ya pagados no cambian."], pj_saved:["Ajustes atualizados: {0}.","Settings updated: {0}.","Ajustes actualizados: {0}."],
  pj_use_plan:["Usar valores dos Ajustes de {0}","Use {0}'s Settings values","Usar valores de Ajustes de {0}"], pj_use_all:["Usar valores dos Ajustes de cada filho","Use each child's Settings values","Usar valores de Ajustes de cada hijo"],
  pj_total_h:["Você vai gastar em {0}","You will spend over {0}","Vas a gastar en {0}"],
  pj_total_sub:["{0} de Coins + {1} de bônus","{0} allowance + {1} bonus","{0} de paga + {1} de bono"],
@@ -2183,7 +2185,7 @@ function viewProj(){
     <div style="font-weight:600;font-size:.88rem">${t("pj_years")}</div>
     <div class="swatches">${[1,2,3,4,5].map(n=>`<button type="button" class="sw ${inv.years===n?"on":""}" data-act="invy" data-v="${n}">${n}</button>`).join("")}</div>
     ${more?`<p class="sub" style="margin:12px 0 0">${t("pj_raise")}: ${t("pj_raise_h")}</p>`:""}
-    <div class="row" style="margin-top:14px"><button class="btn ghost small" data-act="invreset">${multi ? t("pj_use_all") : t("pj_use_plan", esc(S.filha))}</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost small" data-act="invsave">${multi ? t("pj_save_all") : t("pj_save_plan", esc(S.filha))}</button></div>
   </div>
   ${S.children.map(kidCard).join("")}
   ${parentGuide()}
@@ -2361,7 +2363,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-21.108";
+const APP_VERSION = "2026-12-21.109";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2919,6 +2921,21 @@ document.addEventListener("click", e=>{
   else if(a==="cover"){ showCover(); }
   else if(a==="invy"){ inv.years = +el.dataset.v; render(); }
   else if(a==="invreset"){ invInit(); render(); }
+  else if(a==="invsave"){
+    ensureInv(); syncKid();
+    const ids = S.children.map(c=>c.kidId), names = ids.map(id=>kidRec(id).filha).join(", ");
+    const nv = o => ({mesada:o.mesada, save:Math.min(o.save, o.mesada), bonusPct:Math.min(100, o.bonusPct), bonusCap:o.bonusCap, base:o.base==="month"?"month":"acc", tae:o.tae, initial:o.initial});
+    const cur = id => id===S.kidId ? pickKid(S) : kidRec(id);
+    for(const id of ids){
+      const miss = shortOf({...cur(id), ...nv(inv.kids[id])}) - shortOf(cur(id));
+      if(miss > 0.005){ alert(t("dep_block", money(miss))); return; }
+    }
+    if(!confirm(t("pj_save_c", names))) return;
+    withUndo(t("pj_saved", names), ()=>{
+      ids.forEach(id=>{ const r = kidRec(id); freezeDone(r); Object.assign(r, nv(inv.kids[id])); });
+      syncKid(); sim = null;
+    });
+  }
   else if(a==="newyear"){ startNewYear(); }
   else if(a==="undo"){ doUndo(); }
   else if(a==="openkid"){ tab = "inicio"; if(+el.dataset.i===S.cur) render(); else switchKid(+el.dataset.i); }
