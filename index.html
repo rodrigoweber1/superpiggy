@@ -279,6 +279,7 @@ input[type=range]{width:100%;accent-color:var(--coral-ink);height:28px}
 .bonusgrp legend{font-weight:700;padding:0 6px}
 .fields.five{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
 .fields.five label.f{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+@media(min-width:900px){.fields.five{grid-template-columns:repeat(4,1fr);gap:16px 18px}}
 .kidsrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .kidsrow::-webkit-scrollbar{display:none}
 .people{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
@@ -2355,7 +2356,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-21.105";
+const APP_VERSION = "2026-12-21.106";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
