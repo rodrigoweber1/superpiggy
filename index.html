@@ -2096,7 +2096,7 @@ function viewFamilia(){
 
 /* ---------- projeção do pai (1 a 5 anos) ---------- */
 let inv = null;
-const invKidInit = c => ({mesada:c.mesada, save:c.mesada, bonusPct:c.bonusPct, bonusCap:c.bonusCap, raise:c.raise||0, tae:c.tae||0, initial:c.initial||0});
+const invKidInit = c => ({mesada:c.mesada, save:c.mesada, bonusPct:c.bonusPct, bonusCap:c.bonusCap, raise:c.raise||0, tae:c.tae||0, initial:c.initial||0, base:c.base==="month"?"month":"acc"});
 function invInit(){
   syncKid(); const years = inv ? inv.years : 1; inv = {years, kids:{}};
   S.children.forEach(c=>{ inv.kids[c.kidId] = invKidInit(kidRec(c.kidId)); });
@@ -2113,7 +2113,7 @@ function projectYears(p, kid){
     const f = Math.pow(1 + p.raise/100, y), m = p.mesada*f, sv = Math.min(p.save*f, m), cap = p.bonusCap*f;
     const Y = {allow:0, bonus:0, saved:0, spent:0, interest:0};
     for(let k=0;k<12;k++){
-      const interest = (bal + sv) * r, base = kid.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
+      const interest = (bal + sv) * r, base = p.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
       bal += sv + interest + bonus; Y.allow += m; Y.bonus += bonus; Y.saved += sv; Y.spent += m - sv; Y.interest += interest;
     }
     Y.bal = bal; out.push(Y);
@@ -2168,7 +2168,7 @@ function viewProj(){
   const kidCard = c => {
     const id = c.kidId, o = inv.kids[id], f = (k,label,step,hint="") => `<label class="f">${label}<input type="number" data-inv="${id}:${k}" value="${o[k]}" step="${step}" min="0">${hint?`<small>${hint}</small>`:""}</label>`;
     return `<div class="card">${multi?`<h3>${t("pj_for", esc(kidRec(id).filha))}</h3>`:""}<div class="fields five">
-      ${f("mesada",t("f_allow"),"0.01")}${f("save",t("f_save"),"0.01")}${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01")}${f("raise",t("pj_raise"),"0.5")}${f("tae",t("pj_tae"),"0.01")}${f("initial",t("pj_initial"),"0.01")}
+      ${f("mesada",t("f_allow"),"0.01")}${f("save",t("f_save"),"0.01")}${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01")}${f("raise",t("pj_raise"),"0.5")}${f("tae",t("pj_tae"),"0.01")}${f("initial",t("pj_initial"),"0.01")}<label class="f">${t("f_base")}<select data-inv="${id}:base"><option value="acc" ${o.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${o.base==="month"?"selected":""}>${t("base_month")}</option></select></label>
     </div></div>`;
   };
   return `
@@ -2355,7 +2355,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-21.104";
+const APP_VERSION = "2026-12-21.105";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
@@ -2840,7 +2840,9 @@ function bind(){
     else applySet(false);
   });
   document.querySelectorAll("[data-inv]").forEach(el=>el.addEventListener("input", e=>{
-    const [id,k] = e.target.dataset.inv.split(":"), o = inv.kids[id]; o[k] = Math.max(0, parseFloat(e.target.value) || 0);
+    const [id,k] = e.target.dataset.inv.split(":"), o = inv.kids[id];
+    if(k==="base"){ o.base = e.target.value==="month" ? "month" : "acc"; document.getElementById("invOut").innerHTML = invOut(); return; }
+    o[k] = Math.max(0, parseFloat(e.target.value) || 0);
     if(k==="bonusPct" && o[k] > 100){ o[k] = 100; e.target.value = 100; }
     if(k==="raise"){ const rec = kidRec(id); if(rec){ rec.raise = o.raise; save(); } }
     document.getElementById("invOut").innerHTML = invOut();
