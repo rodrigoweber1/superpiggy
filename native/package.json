@@ -1,0 +1,10 @@
+{
+  "name": "superpiggy-native",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Experimento: SuperPiggy em React Native. Por enquanto só a lógica de cálculo, provada contra o app web.",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
