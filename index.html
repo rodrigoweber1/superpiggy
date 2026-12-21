@@ -782,6 +782,7 @@ const D = {
  pj_p:["Simule o custo das Coins e do bônus em 1 a 5 anos. É só uma simulação: não altera o plano.","Simulate the cost of allowance and bonus over 1 to 5 years. It's only a simulation: it doesn't change the plan.","Simula el costo de la paga y del bono de 1 a 5 años. Es solo una simulación: no cambia el plan."],
  pj_years:["Período (anos)","Period (years)","Período (años)"], pj_y1:["1 ano","1 year","1 año"], pj_yn:["{0} anos","{0} years","{0} años"],
  pj_raise:["Reajuste anual (%)","Yearly increase (%)","Aumento anual (%)"],
+ pj_tae:["Juros da conta (% ao ano)","Account interest (% per year)","Intereses de la cuenta (% anual)"], pj_initial:["Saldo inicial do cofre (€)","Starting balance (€)","Saldo inicial de la hucha (€)"],
  pj_raise_h:["Aplicado às Coins, à poupança e ao teto do bônus a cada ano.","Applied to the allowance, the savings and the bonus cap each year.","Se aplica a la paga, al ahorro y al tope del bono cada año."],
  pj_use_plan:["Usar valores dos Ajustes de {0}","Use {0}'s Settings values","Usar valores de Ajustes de {0}"], pj_use_all:["Usar valores dos Ajustes de cada filho","Use each child's Settings values","Usar valores de Ajustes de cada hijo"],
  pj_total_h:["Você vai gastar em {0}","You will spend over {0}","Vas a gastar en {0}"],
@@ -793,7 +794,7 @@ const D = {
  pj_end:["Saldo final do cofre","Final piggy bank balance","Saldo final de la hucha"],
  pj_end_p:["Coins + bônus + {0} de juros do banco, que não saem do seu bolso.","Coins + bonus + {0} of bank interest, which doesn't come from your pocket.","Coins + bono + {0} de intereses del banco, que no salen de tu bolsillo."],
  pj_th_year:["Ano","Year","Año"], pj_th_cost:["Custo para você","Cost to you","Costo para ti"], pj_year_n:["Ano {0}","Year {0}","Año {0}"],
- pj_note:["Considera que não haverá gastos do cofre e que os valores se mantêm, exceto pelo reajuste anual. O saldo inicial do cofre é o do plano.","Assumes no spending from the piggy bank and that amounts stay the same apart from the yearly increase. The starting balance is the plan's.","Supone que no habrá gastos de la hucha y que los importes se mantienen salvo el aumento anual. El saldo inicial es el del plan."],
+ pj_note:["Considera que não haverá gastos do cofre e que os valores se mantêm, exceto pelo reajuste anual. Os juros e o saldo inicial são os que você informa acima.","Assumes no spending from the piggy bank and that amounts stay the same apart from the yearly increase. The interest and starting balance are the ones you enter above.","Supone que no habrá gastos de la hucha y que los importes se mantienen salvo el aumento anual. Los intereses y el saldo inicial son los que indicas arriba."],
  cat_h:["Suas categorias de gasto","Your spending categories","Tus categorías de gasto"], cat_edit_link:["editar categorias","edit categories","editar categorías"], cat_close:["Concluir","Done","Listo"], cat_saved:["Categoria atualizada","Category updated","Categoría actualizada"], cat_edit_aria:["Novo nome de {0}","New name for {0}","Nuevo nombre de {0}"],
  cat_hint:["Toque em «editar» para mudar um nome, ou crie tipos do seu jeito: livros, passeios, cabelo…","Tap “edit” to rename one, or create your own: books, outings, haircut…","Toca «editar» para cambiar un nombre o crea los tuyos: libros, paseos, peluquería…"],
  cat_ph:["Nova categoria (ex.: Livros)","New category (e.g. Books)","Nueva categoría (p. ej.: Libros)"], cat_create:["Criar categoria","Create category","Crear categoría"],
@@ -2095,7 +2096,7 @@ function viewFamilia(){
 
 /* ---------- projeção do pai (1 a 5 anos) ---------- */
 let inv = null;
-const invKidInit = c => ({mesada:c.mesada, save:c.mesada, bonusPct:c.bonusPct, bonusCap:c.bonusCap, raise:c.raise||0});
+const invKidInit = c => ({mesada:c.mesada, save:c.mesada, bonusPct:c.bonusPct, bonusCap:c.bonusCap, raise:c.raise||0, tae:c.tae||0, initial:c.initial||0});
 function invInit(){
   syncKid(); const years = inv ? inv.years : 1; inv = {years, kids:{}};
   S.children.forEach(c=>{ inv.kids[c.kidId] = invKidInit(kidRec(c.kidId)); });
@@ -2107,7 +2108,7 @@ function ensureInv(){
   Object.keys(inv.kids).forEach(id=>{ if(!ids.includes(id)) delete inv.kids[id]; });
 }
 function projectYears(p, kid){
-  const r = Math.pow(1 + kid.tae/100, 1/12) - 1; let bal = kid.initial; const out = [];
+  const r = Math.pow(1 + p.tae/100, 1/12) - 1; let bal = p.initial; const out = [];
   for(let y=0;y<p.years;y++){
     const f = Math.pow(1 + p.raise/100, y), m = p.mesada*f, sv = Math.min(p.save*f, m), cap = p.bonusCap*f;
     const Y = {allow:0, bonus:0, saved:0, spent:0, interest:0};
@@ -2167,7 +2168,7 @@ function viewProj(){
   const kidCard = c => {
     const id = c.kidId, o = inv.kids[id], f = (k,label,step,hint="") => `<label class="f">${label}<input type="number" data-inv="${id}:${k}" value="${o[k]}" step="${step}" min="0">${hint?`<small>${hint}</small>`:""}</label>`;
     return `<div class="card">${multi?`<h3>${t("pj_for", esc(kidRec(id).filha))}</h3>`:""}<div class="fields five">
-      ${f("mesada",t("f_allow"),"0.01")}${f("save",t("f_save"),"0.01")}${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01")}${f("raise",t("pj_raise"),"0.5")}
+      ${f("mesada",t("f_allow"),"0.01")}${f("save",t("f_save"),"0.01")}${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01")}${f("raise",t("pj_raise"),"0.5")}${f("tae",t("pj_tae"),"0.01")}${f("initial",t("pj_initial"),"0.01")}
     </div></div>`;
   };
   return `
@@ -2354,7 +2355,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-08.103";
+const APP_VERSION = "2026-12-21.104";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
