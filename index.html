@@ -785,7 +785,7 @@ const D = {
  pj_p:["Simule o custo das Coins e do bônus em 1 a 5 anos. É só uma simulação: não altera o plano.","Simulate the cost of allowance and bonus over 1 to 5 years. It's only a simulation: it doesn't change the plan.","Simula el costo de la paga y del bono de 1 a 5 años. Es solo una simulación: no cambia el plan."],
  pj_years:["Período (anos)","Period (years)","Período (años)"], pj_y1:["1 ano","1 year","1 año"], pj_yn:["{0} anos","{0} years","{0} años"],
  pj_raise:["Reajuste anual (%)","Yearly increase (%)","Aumento anual (%)"],
- pj_bgrp:["Bônus do pai","Dad's bonus","Bono del padre"], pj_tae:["Juros da conta (% ao ano)","Account interest (% per year)","Intereses de la cuenta (% anual)"], pj_initial:["Saldo inicial do cofre (€)","Starting balance (€)","Saldo inicial de la hucha (€)"],
+ pj_bgrp:["Bônus do pai","Dad's bonus","Bono del padre"], pj_tae:["Juros pagos pelo banco (% ao ano)","Interest paid by the bank (% per year)","Intereses que paga el banco (% anual)"], pj_initial:["Saldo inicial do cofre (€)","Starting balance (€)","Saldo inicial de la hucha (€)"],
  pj_raise_h:["Aplicado às Coins, à poupança e ao teto do bônus a cada ano.","Applied to the allowance, the savings and the bonus cap each year.","Se aplica a la paga, al ahorro y al tope del bono cada año."],
  pj_save_plan:["Salvar nos Ajustes de {0}","Save to {0}'s Settings","Guardar en Ajustes de {0}"], pj_save_all:["Salvar nos Ajustes de cada filho","Save to each child's Settings","Guardar en Ajustes de cada hijo"],
  pj_save_c:["Gravar nos Ajustes os valores desta simulação ({0})? Os valores atuais dos Ajustes serão substituídos. Meses já pagos não mudam.","Write this simulation's values to Settings ({0})? The current Settings values will be replaced. Months already paid don't change.","¿Guardar en Ajustes los valores de esta simulación ({0})? Se reemplazarán los valores actuales de Ajustes. Los meses ya pagados no cambian."], pj_saved:["Ajustes atualizados: {0}.","Settings updated: {0}.","Ajustes actualizados: {0}."],
@@ -2363,7 +2363,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-21.109";
+const APP_VERSION = "2026-12-21.110";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
