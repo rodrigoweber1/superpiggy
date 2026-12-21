@@ -6,3 +6,4 @@ export * from "./vault.ts";
 export * from "./dreams.ts";
 export * from "./planning.ts";
 export * from "./badges.ts";
+export * from "./actions.ts";

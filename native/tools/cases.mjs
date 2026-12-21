@@ -13,68 +13,71 @@ function mulberry32(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const rng = mulberry32(20261221);
-const pick = (a) => a[Math.floor(rng() * a.length)];
-const ri = (a, b) => a + Math.floor(rng() * (b - a + 1));
-const rc = (a, b) => Math.round((a + rng() * (b - a)) * 100) / 100;
-const chance = (p) => rng() < p;
-
-const NOWS = ["2026-12-15T12:00:00", "2027-03-10T12:00:00", "2026-06-01T12:00:00"];
+export const NOWS = ["2026-12-15T12:00:00", "2027-03-10T12:00:00", "2026-06-01T12:00:00"];
 const ym = (d, add) => { const x = new Date(d.getFullYear(), d.getMonth() + add, 1); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0"); };
 
-let nextId = 1000;
-function rawKid(now, k) {
-  const d = new Date(now);
-  const span = pick([12, 12, 12, 24, 36, 60]);
-  const back = pick([-2, 0, 0, 1, 2, 3, 5, 8, 11, 13, 20]);       /* quantos meses atrás o plano começou */
-  const mesada = pick([0, rc(5, 60), rc(10, 120), 20, 50, 100]);
-  const save = pick([0, rc(0, mesada), mesada, mesada * 1.5, 10]);
-  const kid = {
-    kidId: "k" + (k + 1), filha: pick(["Ana", "Maria Luiza", "Pedro", "Lia"]), sex: pick(["f", "m"]),
-    mesada, save, bonusPct: pick([0, 1, 2.5, 5, 10, 20]), bonusCap: pick([0, 1, 3, 5, 100]),
-    tae: pick([0, 1.5, 3, 4.5, 10]), base: pick(["acc", "month"]), bonusGifts: chance(0.7), initial: pick([0, 0, rc(0, 200)]),
-    start: ym(d, -back), span, months: {}, goals: [], expenses: [], gifts: [], tasks: [], dsplit: pick(["one", "pct"]),
-  };
-  /* meses confirmados: um bloco contínuo, às vezes com buracos, às vezes com valores diferentes do sugerido */
-  const upTo = Math.min(span - 1, Math.max(-1, back - pick([0, 0, 1, 2])));
-  const gap = chance(0.25) ? ri(0, Math.max(0, upTo)) : -1;
-  for (let i = 0; i <= upTo; i++) {
-    if (i === gap) continue;
-    const m = { done: true };
-    if (chance(0.25)) m.received = rc(0, mesada * 1.3);
-    if (chance(0.2)) m.saved = rc(0, mesada);
-    if (chance(0.3)) m.rule = { bonusPct: pick([0, 2, 5]), bonusCap: pick([1, 3, 10]), base: pick(["acc", "month"]), bonusGifts: chance(0.5), tae: pick([0, 3]) };
-    kid.months[i] = m;
-  }
-  if (chance(0.2)) kid.months[Math.min(span - 1, upTo + 2)] = { received: rc(0, mesada), saved: rc(0, mesada) };
-  const ng = ri(0, 3);
-  for (let g = 0; g < ng; g++) {
-    const goal = { id: nextId++, name: "Sonho " + (g + 1), price: rc(15, 400) };
-    if (chance(0.6)) goal.pct = ri(0, 100);
-    if (chance(0.2)) goal.by = ri(0, span - 1);
-    kid.goals.push(goal);
-  }
-  const ne = pick([0, 0, 1, 2, 4, 6, 11]);
-  for (let e = 0; e < ne; e++) {
-    kid.expenses.push({ id: nextId++, i: ri(0, Math.min(span - 1, Math.max(0, back + 1))), amount: rc(1, 80), cat: pick(["toys", "food", "other", "books"]),
-      note: "", goal: kid.goals.length && chance(0.25) ? pick(kid.goals).id : null });
-  }
-  const nf = pick([0, 0, 1, 3]);
-  for (let f = 0; f < nf; f++) {
-    const g = { id: nextId++, i: ri(0, Math.min(span - 1, Math.max(0, back + 1))), amount: rc(2, 100), from: pick(["avó", "tio", "tarefa"]) };
-    if (chance(0.3)) g.vault = false;
-    if (chance(0.15)) g.pending = true;
-    kid.gifts.push(g);
-  }
-  if (chance(0.3)) kid.tasks.push({ id: nextId++, name: "Lavar o carro", amount: rc(1, 15) });
-  return kid;
-}
+export function makeGen(seed) {
+  const rng = mulberry32(seed);
+  const pick = (a) => a[Math.floor(rng() * a.length)];
+  const ri = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const rc = (a, b) => Math.round((a + rng() * (b - a)) * 100) / 100;
+  const chance = (p) => rng() < p;
 
-function rawState(now) {
-  const nk = pick([1, 1, 1, 2, 3]);
-  const kids = Array.from({ length: nk }, (_, k) => rawKid(now, k));
-  if (nk === 1 && chance(0.5)) return kids[0];                     /* formato antigo: um filho na raiz, sem lista */
-  return { children: kids, cur: ri(0, nk - 1), lang: pick(["pt", "en", "es"]), pai: pick(["", "Papai"]) };
+  let nextId = 1000;
+  function rawKid(now, k) {
+    const d = new Date(now);
+    const span = pick([12, 12, 12, 24, 36, 60]);
+    const back = pick([-2, 0, 0, 1, 2, 3, 5, 8, 11, 13, 20]);       /* quantos meses atrás o plano começou */
+    const mesada = pick([0, rc(5, 60), rc(10, 120), 20, 50, 100]);
+    const save = pick([0, rc(0, mesada), mesada, mesada * 1.5, 10]);
+    const kid = {
+      kidId: "k" + (k + 1), filha: pick(["Ana", "Maria Luiza", "Pedro", "Lia"]), sex: pick(["f", "m"]),
+      mesada, save, bonusPct: pick([0, 1, 2.5, 5, 10, 20]), bonusCap: pick([0, 1, 3, 5, 100]),
+      tae: pick([0, 1.5, 3, 4.5, 10]), base: pick(["acc", "month"]), bonusGifts: chance(0.7), initial: pick([0, 0, rc(0, 200)]),
+      start: ym(d, -back), span, months: {}, goals: [], expenses: [], gifts: [], tasks: [], dsplit: pick(["one", "pct"]),
+    };
+    /* meses confirmados: um bloco contínuo, às vezes com buracos, às vezes com valores diferentes do sugerido */
+    const upTo = Math.min(span - 1, Math.max(-1, back - pick([0, 0, 1, 2])));
+    const gap = chance(0.25) ? ri(0, Math.max(0, upTo)) : -1;
+    for (let i = 0; i <= upTo; i++) {
+      if (i === gap) continue;
+      const m = { done: true };
+      if (chance(0.25)) m.received = rc(0, mesada * 1.3);
+      if (chance(0.2)) m.saved = rc(0, mesada);
+      if (chance(0.3)) m.rule = { bonusPct: pick([0, 2, 5]), bonusCap: pick([1, 3, 10]), base: pick(["acc", "month"]), bonusGifts: chance(0.5), tae: pick([0, 3]) };
+      kid.months[i] = m;
+    }
+    if (chance(0.2)) kid.months[Math.min(span - 1, upTo + 2)] = { received: rc(0, mesada), saved: rc(0, mesada) };
+    const ng = ri(0, 3);
+    for (let g = 0; g < ng; g++) {
+      const goal = { id: nextId++, name: "Sonho " + (g + 1), price: rc(15, 400) };
+      if (chance(0.6)) goal.pct = ri(0, 100);
+      if (chance(0.2)) goal.by = ri(0, span - 1);
+      kid.goals.push(goal);
+    }
+    const ne = pick([0, 0, 1, 2, 4, 6, 11]);
+    for (let e = 0; e < ne; e++) {
+      kid.expenses.push({ id: nextId++, i: ri(0, Math.min(span - 1, Math.max(0, back + 1))), amount: rc(1, 80), cat: pick(["toys", "food", "other", "books"]),
+        note: "", goal: kid.goals.length && chance(0.25) ? pick(kid.goals).id : null });
+    }
+    const nf = pick([0, 0, 1, 3]);
+    for (let f = 0; f < nf; f++) {
+      const g = { id: nextId++, i: ri(0, Math.min(span - 1, Math.max(0, back + 1))), amount: rc(2, 100), from: pick(["avó", "tio", "tarefa"]) };
+      if (chance(0.3)) g.vault = false;
+      if (chance(0.15)) g.pending = true;
+      kid.gifts.push(g);
+    }
+    if (chance(0.3)) kid.tasks.push({ id: nextId++, name: "Lavar o carro", amount: rc(1, 15) });
+    return kid;
+  }
+
+  function rawState(now) {
+    const nk = pick([1, 1, 1, 2, 3]);
+    const kids = Array.from({ length: nk }, (_, k) => rawKid(now, k));
+    if (nk === 1 && chance(0.5)) return kids[0];                     /* formato antigo: um filho na raiz, sem lista */
+    return { children: kids, cur: ri(0, nk - 1), lang: pick(["pt", "en", "es"]), pai: pick(["", "Papai"]) };
+  }
+  return { rng, pick, ri, rc, chance, rawState };
 }
 
 /* entradas hostis ou antigas: o app não pode quebrar nem inventar números */
@@ -133,6 +136,7 @@ function evaluate(o, input) {
 }
 
 export function buildCases() {
+  const { rawState } = makeGen(20261221);
   const cases = [];
   let id = 0;
   for (const now of NOWS) {

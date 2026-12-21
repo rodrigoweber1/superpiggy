@@ -2,7 +2,7 @@
    Porte fiel de DEFAULTS, cleanKid, migrateWd, normalize e freezeDone do index.html. */
 
 import { calc, ruleOf } from "./calc.ts";
-import { idxOf, todayYM } from "./clock.ts";
+import { idxOf, nowDate, todayYM } from "./clock.ts";
 import type { AppState, CalcInput, Kid } from "./types.ts";
 
 export const DEFAULT_C_PAI = "#1F5C5A";
@@ -41,6 +41,11 @@ const idStr = (v: unknown): string => txt(v).replace(/[^\w-]/g, "");
 const list = (v: unknown): Record<string, any>[] => (Array.isArray(v) ? v : []).filter(isObj);
 const hex = (v: any, d: string): string => (/^#[0-9a-fA-F]{6}$/.test(v) ? v : d);
 const ymOr = (v: any, d: string): string => (/^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : d);
+
+/* Identificador de itens novos (gasto, presente, sonho...). A fonte do acaso é trocável para os testes. */
+let random: () => number = Math.random;
+export const setRandom = (fn: () => number): void => { random = fn; };
+export const newId = (): number => nowDate().getTime() * 1000 + Math.floor(random() * 1000);
 
 let idSeq = 0;
 /** Para testes: reinicia a sequência de ids gerados quando o dado não traz id. */

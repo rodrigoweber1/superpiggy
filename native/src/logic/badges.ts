@@ -30,3 +30,14 @@ export function badges(rec: Kid): Badge[] {
     { id: "year", ok: done.length >= 12, g: "12" },
   ];
 }
+
+/** Conquistas novas desde a última vez que o app olhou (guarda em «seen» as que já foram mostradas).
+    O app web faz isto a cada redesenho; a primeira vez só registra o que já existe, sem avisar. */
+export function checkBadges(S: Kid): string[] {
+  const earned = badges(S).filter((b) => b.ok).map((b) => b.id);
+  if (!S.seen) { S.seen = earned; return []; }
+  const seen = S.seen;
+  const fresh = earned.filter((id) => !seen.includes(id));
+  if (fresh.length) S.seen = seen.concat(fresh);
+  return fresh;
+}

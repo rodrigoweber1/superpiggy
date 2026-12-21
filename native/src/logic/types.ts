@@ -15,6 +15,8 @@ export interface MonthRec {
   received?: number;
   saved?: number;
   rule?: Rule;
+  /** Marca o que veio da sugestão dos Ajustes (ao desfazer a confirmação, volta a seguir a sugestão). */
+  auto?: { received: boolean; saved: boolean };
 }
 
 export interface Goal {
@@ -23,6 +25,8 @@ export interface Goal {
   price: number;
   by?: number | null;
   pct?: number;
+  /** false = criada ou alterada pelo jovem, esperando o combinado com o adulto. */
+  ok?: boolean;
   [extra: string]: unknown;
 }
 
@@ -52,6 +56,7 @@ export interface Task {
   id: number;
   name: string;
   amount: number;
+  by?: string;
   [extra: string]: unknown;
 }
 
