@@ -51,7 +51,7 @@ export function calc(s: CalcInput, forceSaved?: number | null, extra?: ExtraGift
     gbal = (gbal + gv) * (1 + r);
     const base0 = p.base === "month" ? Math.max(0, saved + (p.bonusGifts === false ? 0 : gvAll) - over) : bal + dep + interest;
     const base = (p.bonusGifts === false && p.base !== "month") ? Math.max(0, base0 - gbal) : base0;
-    const bonus = unpaid ? 0 : Math.min(p.bonusCap, p.bonusPct / 100 * base);
+    const bonus = unpaid ? 0 : Math.min(p.bonusCap > 0 ? p.bonusCap : Infinity, p.bonusPct / 100 * base);
     bal = bal + interest + dep + bonus;
     cum = Math.max(0, cum - fromBal) + dep;
     dcum = Math.max(0, dcum - fromBal) + savedNet;

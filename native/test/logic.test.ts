@@ -80,9 +80,9 @@ for (const c of cases) {
     ]);
 
     const proj = e.projection as { params: Parameters<typeof projectYears>[0][]; out: unknown };
-    check("projection", { params: proj.params, out: proj.params.map((p) => projectYears(p, S)) });
+    check("projection", { params: proj.params, out: proj.params.map((p) => projectYears(p)) });
     /* os parâmetros vêm do gabarito; só a saída precisa bater */
-    assert.equal(diff(j(proj.params.map((p) => projectYears(p, S))), proj.out, "projection.out"), null);
+    assert.equal(diff(j(proj.params.map((p) => projectYears(p))), proj.out, "projection.out"), null);
 
     check("timeTo", [10, 80, 400, 1e5].flatMap((price) => [true, false].map((on) => timeTo(S, price, on, st))));
     check("to100", [[1, 1, 1], [3, 2, 1], [0, 0], [5], [1, 2, 3, 4, 5, 6, 7]].map((w) => to100(w)));

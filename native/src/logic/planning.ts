@@ -49,6 +49,9 @@ export interface ProjectionInput {
   save: number;
   bonusPct: number;
   bonusCap: number;
+  tae: number;
+  initial: number;
+  base: "acc" | "month";
 }
 
 export interface ProjectionYear {
@@ -61,15 +64,15 @@ export interface ProjectionYear {
 }
 
 /** Projeção de 1 a 5 anos de custo para os pais, com reajuste anual. */
-export function projectYears(p: ProjectionInput, kid: Pick<Kid, "tae" | "initial" | "base">): ProjectionYear[] {
-  const r = monthlyRate(kid.tae);
-  let bal = kid.initial;
+export function projectYears(p: ProjectionInput): ProjectionYear[] {
+  const r = monthlyRate(p.tae);
+  let bal = p.initial;
   const out: ProjectionYear[] = [];
   for (let y = 0; y < p.years; y++) {
-    const f = Math.pow(1 + p.raise / 100, y), m = p.mesada * f, sv = Math.min(p.save * f, m), cap = p.bonusCap * f;
+    const f = Math.pow(1 + p.raise / 100, y), m = p.mesada * f, sv = Math.min(p.save * f, m), cap = p.bonusCap > 0 ? p.bonusCap * f : Infinity;
     const Y = { allow: 0, bonus: 0, saved: 0, spent: 0, interest: 0, bal: 0 };
     for (let k = 0; k < 12; k++) {
-      const interest = (bal + sv) * r, base = kid.base === "month" ? sv : bal + interest + sv;
+      const interest = (bal + sv) * r, base = p.base === "month" ? sv : bal + interest + sv;
       const bonus = Math.min(cap, p.bonusPct / 100 * base);
       bal += sv + interest + bonus; Y.allow += m; Y.bonus += bonus; Y.saved += sv; Y.spent += m - sv; Y.interest += interest;
     }
@@ -90,7 +93,7 @@ export function timeTo(rec: Kid, price: number, bonusOn: boolean, st: Pick<Statu
   let bal = st.now + pb + pi, saved = 0, bonusT = pb, intT = pi;
   for (let n = 1; n <= 240; n++) {
     const interest = (bal + sv) * r, base = rec.base === "month" ? sv : bal + interest + sv;
-    const bonus = bonusOn ? Math.min(rec.bonusCap, rec.bonusPct / 100 * base) : 0;
+    const bonus = bonusOn ? Math.min(rec.bonusCap > 0 ? rec.bonusCap : Infinity, rec.bonusPct / 100 * base) : 0;
     bal += sv + interest + bonus; saved += sv; bonusT += bonus; intT += interest;
     if (bal >= price - 1e-9) return { n, saved, bonus: bonusT, interest: intT, bal };
   }

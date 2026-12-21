@@ -595,6 +595,8 @@ const D = {
  l1_h:["Poupar primeiro","Save first","Ahorrar primero"],
  l1_p:["Antes de decidir sobre um gasto, pense nos seus sonhos. Quanto mais gastar, mais tempo levará para conquistá-los.","Before deciding to spend, think about your dreams. The more you spend, the longer it will take to reach them.","Antes de decidir un gasto, piensa en tus sueños. Cuanto más gastes, más tardarás en conseguirlos."],
  l2_h:["O bônus do {d}","The bonus from {d}","El bono de {d}"],
+ no_cap:["Sem teto","No cap","Sin tope"], cap_h:["0 = sem teto","0 = no cap","0 = sin tope"],
+ l2_p0:["O {d} acrescenta {0}% (sem limite por mês) a quem poupa. É como um prêmio por ter paciência: em 12 meses somam <b>{1}</b>.","Your {d} adds {0}% (no monthly limit) for saving. It's a reward for patience: over 12 months it adds up to <b>{1}</b>.","Tu {d} añade un {0}% (sin límite al mes) a quien ahorra. Es un premio por tener paciencia: en 12 meses suman <b>{1}</b>."],
  l2_p:["O {d} acrescenta {0}% (até {1} por mês) a quem poupa. É como um prêmio por ter paciência: em 12 meses somam <b>{2}</b>.","Your {d} adds {0}% (up to {1} a month) for saving. It's a reward for patience: over 12 months it adds up to <b>{2}</b>.","Tu {d} añade un {0}% (hasta {1} al mes) a quien ahorra. Es un premio por tener paciencia: en 12 meses suman <b>{2}</b>."],
  l3_h:["Juros: o dinheiro trabalhando","Interest: money at work","Intereses: el dinero trabajando"],
  l3_p:["O banco paga {0}% ao ano por você guardar lá o dinheiro. Parece pouco, mas o saldo cresce todos os meses: <b>{1}</b> em 12 meses.","The bank pays {0}% a year for keeping your money there. It seems small, but the balance grows every month: <b>{1}</b> in 12 months.","El banco paga un {0}% al año por guardar allí el dinero. Parece poco, pero el saldo crece cada mes: <b>{1}</b> en 12 meses."],
@@ -1030,7 +1032,7 @@ function calc(s, forceSaved, extra){
     gbal = (gbal + gv) * (1 + r);
     const base0 = p.base==="month" ? Math.max(0, saved + (p.bonusGifts===false ? 0 : gvAll) - over) : bal + dep + interest;
     const base = (p.bonusGifts===false && p.base!=="month") ? Math.max(0, base0 - gbal) : base0;
-    const bonus = unpaid ? 0 : Math.min(p.bonusCap, p.bonusPct/100 * base);
+    const bonus = unpaid ? 0 : Math.min(p.bonusCap > 0 ? p.bonusCap : Infinity, p.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
     cum = Math.max(0, cum - fromBal) + dep;
     dcum = Math.max(0, dcum - fromBal) + savedNet;
@@ -1452,7 +1454,7 @@ function planMini(){
   const pct = v => (+v).toLocaleString(loc(),{maximumFractionDigits:2}) + "%";
   const row = (v, k) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`;
   return `<details class="planmini acc" id="planAcc" ${planOpen?"open":""}><summary><h4>${t("pk_h", esc(S.filha))}</h4><i aria-hidden="true"></i></summary><dl>
-    ${row(money(S.mesada), "pk_coins")}${row(pct(S.bonusPct), "pk_bonus")}${row(money(S.bonusCap), "pk_cap")}${row(pct(S.tae), "pk_int")}${row(spanOf(S), "pk_span")}
+    ${row(money(S.mesada), "pk_coins")}${row(pct(S.bonusPct), "pk_bonus")}${row(S.bonusCap > 0 ? money(S.bonusCap) : t("no_cap"), "pk_cap")}${row(pct(S.tae), "pk_int")}${row(spanOf(S), "pk_span")}
   </dl></details>`;
 }
 
@@ -1772,7 +1774,7 @@ function viewAprender(){
     <div class="card"><h3><span class="ico" style="background:var(--teal)">1</span>${t("l1_h")}</h3>
       <p class="sub">${t("l1_p")}</p></div>
     <div class="card"><h3><span class="ico" style="background:var(--gold);color:var(--ink)">2</span>${t("l2_h")}</h3>
-      <p class="sub">${t("l2_p", dec(S.bonusPct), money(S.bonusCap), money(c.tot.bonus))}</p></div>
+      <p class="sub">${S.bonusCap > 0 ? t("l2_p", dec(S.bonusPct), money(S.bonusCap), money(c.tot.bonus)) : t("l2_p0", dec(S.bonusPct), money(c.tot.bonus))}</p></div>
     <div class="card"><h3><span class="ico" style="background:var(--coral-ink)">3</span>${t("l3_h")}</h3>
       <p class="sub">${t("l3_p", dec(S.tae), money(c.tot.interest))}</p></div>
     <div class="card"><h3><span class="ico" style="background:var(--muted)">4</span>${t("l4_h")}</h3>
@@ -1850,7 +1852,7 @@ function viewAjustes(){
       ${f("save",t("f_save"),S.save,'type="number" step="0.01" min="0"',t("f_save_h"))}
       <fieldset class="bonusgrp"><legend>${t("g_bonus")}</legend><div class="fields">
       ${f("bonusPct",t("g_pct"),S.bonusPct,'type="number" step="0.1" min="0" max="100"')}
-      ${f("bonusCap",t("g_cap"),S.bonusCap,'type="number" step="0.01" min="0"')}
+      ${f("bonusCap",t("g_cap"),S.bonusCap,'type="number" step="0.01" min="0"',t("cap_h"))}
       <label class="f">${t("g_gifts")}<select id="s_bonusGifts"><option value="yes" ${S.bonusGifts!==false?"selected":""}>${t("bg_yes")}</option><option value="no" ${S.bonusGifts===false?"selected":""}>${t("bg_no")}</option></select><small>${t("f_bgifts_h")}</small></label>
       <label class="f">${t("g_base")}<select id="s_base"><option value="acc" ${S.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${S.base==="month"?"selected":""}>${t("base_month")}</option></select><small>${t("f_base_h")}</small></label>
       </div></fieldset>
@@ -2115,7 +2117,7 @@ function ensureInv(){
 function projectYears(p, kid){
   const r = Math.pow(1 + p.tae/100, 1/12) - 1; let bal = p.initial; const out = [];
   for(let y=0;y<p.years;y++){
-    const f = Math.pow(1 + p.raise/100, y), m = p.mesada*f, sv = Math.min(p.save*f, m), cap = p.bonusCap*f;
+    const f = Math.pow(1 + p.raise/100, y), m = p.mesada*f, sv = Math.min(p.save*f, m), cap = p.bonusCap > 0 ? p.bonusCap*f : Infinity;
     const Y = {allow:0, bonus:0, saved:0, spent:0, interest:0};
     for(let k=0;k<12;k++){
       const interest = (bal + sv) * r, base = p.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
@@ -2176,7 +2178,7 @@ function viewProj(){
       ${f("initial",t("pj_initial"),"0.01")}${f("mesada",t("f_allow"),"0.01")}${f("save",t("f_save"),"0.01")}${f("tae",t("pj_tae"),"0.01")}${more?f("raise",t("pj_raise"),"0.5"):""}
     </div>
     <div class="bgrp"><div class="bgrp-h">${t("pj_bgrp")}</div><div class="fields five" style="--n:3">
-      ${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01")}<label class="f">${t("f_base")}<select data-inv="${id}:base"><option value="acc" ${o.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${o.base==="month"?"selected":""}>${t("base_month")}</option></select></label>
+      ${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01",t("cap_h"))}<label class="f">${t("f_base")}<select data-inv="${id}:base"><option value="acc" ${o.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${o.base==="month"?"selected":""}>${t("base_month")}</option></select></label>
     </div></div></div>`;
   };
   return `
@@ -2341,7 +2343,7 @@ function timeTo(price, bonusOn, st){
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = st.now + pb + pi, saved = 0, bonusT = pb, intT = pi;
   for(let n=1;n<=240;n++){
     const interest = (bal + sv) * r, base = S.base==="month" ? sv : bal + interest + sv;
-    const bonus = bonusOn ? Math.min(S.bonusCap, S.bonusPct/100 * base) : 0;
+    const bonus = bonusOn ? Math.min(S.bonusCap > 0 ? S.bonusCap : Infinity, S.bonusPct/100 * base) : 0;
     bal += sv + interest + bonus; saved += sv; bonusT += bonus; intT += interest;
     if(bal >= price - 1e-9) return {n, saved, bonus:bonusT, interest:intT, bal};
   }
@@ -2363,7 +2365,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-21.110";
+const APP_VERSION = "2026-12-21.111";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;

@@ -126,7 +126,7 @@ function evaluate(o, input) {
     capSim: [[mid, pct], [mid * 2, pct * 2]].map(([m, p]) => o.capSim(m, p)),
     capMonth: [[mid, pct, 3, 0, "acc"], [mid, pct, 1, 50, "month"], [mid, pct, 1e6, 0, "acc"]].map((a) => o.capMonth(...a)),
     projection: (() => {
-      const params = [1, 3, 5].map((years, k) => ({ years, raise: [0, 3, 10][k], mesada: mid, save: S.save, bonusPct: pct, bonusCap: S.bonusCap }));
+      const params = [1, 3, 5].map((years, k) => ({ years, raise: [0, 3, 10][k], mesada: mid, save: S.save, bonusPct: pct, bonusCap: S.bonusCap, tae: S.tae, initial: S.initial, base: S.base }));
       return { params, out: params.map((p) => o.projectYears(p, S)) };
     })(),
     timeTo: [10, 80, 400, 1e5].flatMap((price) => [true, false].map((on) => o.timeTo(price, on, st))),
