@@ -2169,7 +2169,7 @@ function viewProj(){
   const kidCard = c => {
     const id = c.kidId, o = inv.kids[id], f = (k,label,step,hint="") => `<label class="f">${label}<input type="number" data-inv="${id}:${k}" value="${o[k]}" step="${step}" min="0">${hint?`<small>${hint}</small>`:""}</label>`;
     return `<div class="card">${multi?`<h3>${t("pj_for", esc(kidRec(id).filha))}</h3>`:""}<div class="fields five">
-      ${f("mesada",t("f_allow"),"0.01")}${f("save",t("f_save"),"0.01")}${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01")}${f("raise",t("pj_raise"),"0.5")}${f("tae",t("pj_tae"),"0.01")}${f("initial",t("pj_initial"),"0.01")}<label class="f">${t("f_base")}<select data-inv="${id}:base"><option value="acc" ${o.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${o.base==="month"?"selected":""}>${t("base_month")}</option></select></label>
+      ${f("initial",t("pj_initial"),"0.01")}${f("mesada",t("f_allow"),"0.01")}${f("save",t("f_save"),"0.01")}${f("bonusPct",t("f_bpct"),"0.1")}${f("bonusCap",t("f_bcap"),"0.01")}${f("raise",t("pj_raise"),"0.5")}${f("tae",t("pj_tae"),"0.01")}<label class="f">${t("f_base")}<select data-inv="${id}:base"><option value="acc" ${o.base==="acc"?"selected":""}>${t("base_acc")}</option><option value="month" ${o.base==="month"?"selected":""}>${t("base_month")}</option></select></label>
     </div></div>`;
   };
   return `
@@ -2356,7 +2356,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-21.106";
+const APP_VERSION = "2026-12-21.107";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
