@@ -12,15 +12,15 @@ export const HTML_PATH = resolve(here, "..", "..", "index.html");
 /* trechos do <script> usados (linhas 1-based, inclusive). Cada um confere o texto da primeira linha,
    para o gerador falhar alto se o index.html mudar de lugar. */
 const SEGMENTS = [
-  [834, 960, "/* ---------- estado ---------- */"],
-  [980, 1093, "/* duração do plano em meses: 12, 24, 36, 48 ou 60 */"],
-  [1137, 1137, "const kidRec ="],
-  [1162, 1210, "const boughtGoal ="],
-  [1233, 1247, "function status(){"],
-  [1722, 1743, "const CAP_MONTH = 10;"],
-  [2117, 2129, "function projectYears(p, kid){"],
-  [2312, 2324, "function badges(){"],
-  [2339, 2351, "function timeTo(price, bonusOn, st){"],
+  [837, 963, "/* ---------- estado ---------- */"],
+  [983, 1096, "/* duração do plano em meses: 12, 24, 36, 48 ou 60 */"],
+  [1140, 1140, "const kidRec ="],
+  [1165, 1213, "const boughtGoal ="],
+  [1236, 1250, "function status(){"],
+  [1725, 1746, "const CAP_MONTH = 10;"],
+  [2120, 2132, "function projectYears(p, kid){"],
+  [2315, 2327, "function badges(){"],
+  [2342, 2354, "function timeTo(price, bonusOn, st){"],
 ];
 
 const API = `

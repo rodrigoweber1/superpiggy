@@ -804,7 +804,7 @@ const D = {
  pj_end:["Saldo final do cofre","Final piggy bank balance","Saldo final de la hucha"],
  pj_end_p:["Coins + bônus + {0} de juros do banco, que não saem do seu bolso.","Coins + bonus + {0} of bank interest, which doesn't come from your pocket.","Coins + bono + {0} de intereses del banco, que no salen de tu bolsillo."],
  pj_th_year:["Ano","Year","Año"], pj_th_cost:["Custo para você","Cost to you","Costo para ti"], pj_year_n:["Ano {0}","Year {0}","Año {0}"],
- pj_note:["Considera que não haverá gastos do cofre e que os valores se mantêm, exceto pelo reajuste anual. Os juros e o saldo inicial são os que você informa acima.","Assumes no spending from the piggy bank and that amounts stay the same apart from the yearly increase. The interest and starting balance are the ones you enter above.","Supone que no habrá gastos de la hucha y que los importes se mantienen salvo el aumento anual. Los intereses y el saldo inicial son los que indicas arriba."],
+ pj_note:["Juros da conta e bônus do pai são calculados separadamente sobre o saldo anterior + mesada, e somados ao saldo final. Considera que não haverá gastos do cofre e que os valores se mantêm, exceto pelo reajuste anual. Os juros e o saldo inicial são os que você informa acima.","Account interest and Dad's bonus are calculated separately on the previous balance + allowance, and added to the final balance. Assumes no spending from the piggy bank and that amounts stay the same apart from the yearly increase. The interest and starting balance are the ones you enter above.","Los intereses de la cuenta y el bono del padre se calculan por separado sobre el saldo anterior + la paga, y se suman al saldo final. Supone que no habrá gastos de la hucha y que los importes se mantienen salvo el aumento anual. Los intereses y el saldo inicial son los que indicas arriba."],
  cat_h:["Suas categorias de gasto","Your spending categories","Tus categorías de gasto"], cat_edit_link:["editar categorias","edit categories","editar categorías"], cat_close:["Concluir","Done","Listo"], cat_saved:["Categoria atualizada","Category updated","Categoría actualizada"], cat_edit_aria:["Novo nome de {0}","New name for {0}","Nuevo nombre de {0}"],
  cat_hint:["Toque em «editar» para mudar um nome, ou crie tipos do seu jeito: livros, passeios, cabelo…","Tap “edit” to rename one, or create your own: books, outings, haircut…","Toca «editar» para cambiar un nombre o crea los tuyos: libros, paseos, peluquería…"],
  cat_ph:["Nova categoria (ex.: Livros)","New category (e.g. Books)","Nueva categoría (p. ej.: Libros)"], cat_create:["Criar categoria","Create category","Crear categoría"],
@@ -1033,7 +1033,7 @@ function calc(s, forceSaved, extra){
     const dep = savedNet + gv;
     const interest = (bal + dep) * r;
     gbal = (gbal + gv) * (1 + r);
-    const base0 = p.base==="month" ? Math.max(0, saved + (p.bonusGifts===false ? 0 : gvAll) - over) : bal + dep + interest;
+    const base0 = p.base==="month" ? Math.max(0, saved + (p.bonusGifts===false ? 0 : gvAll) - over) : bal + dep;
     const base = (p.bonusGifts===false && p.base!=="month") ? Math.max(0, base0 - gbal) : base0;
     const bonus = unpaid ? 0 : Math.min(p.bonusCap > 0 ? p.bonusCap : Infinity, p.bonusPct/100 * base);
     bal = bal + interest + dep + bonus;
@@ -1725,20 +1725,20 @@ function simOut(){
 const CAP_MONTH = 10;
 function capFor(m, pct){
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, raw = 0;
-  for(let n=1;n<=CAP_MONTH;n++){ const interest = (bal + m) * r; raw = pct/100 * (bal + m + interest); bal += m + interest + raw; }
+  for(let n=1;n<=CAP_MONTH;n++){ const interest = (bal + m) * r; raw = pct/100 * (bal + m); bal += m + interest + raw; }
   return Math.floor(raw*10 - 1e-6) / 10;
 }
 /* bônus pago em 12 meses guardando «m» por mês, já com o teto */
 function capSim(m, pct, cap = capFor(m, pct)){
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = 0, total = 0;
-  for(let i=0;i<12;i++){ const interest = (bal + m) * r, bonus = Math.min(cap, pct/100 * (bal + m + interest)); bal += m + interest + bonus; total += bonus; }
+  for(let i=0;i<12;i++){ const interest = (bal + m) * r, bonus = Math.min(cap, pct/100 * (bal + m)); bal += m + interest + bonus; total += bonus; }
   return {cap, total, hit: capMonth(m, pct, cap, 0, "acc")};
 }
 /* 1º mês em que o teto passa a limitar o bônus, só com a mesada (sem presentes nem tarefas); null = não em 5 anos */
 function capMonth(m, pct, cap, initial, base){
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = initial;
   for(let n=1;n<=60;n++){
-    const interest = (bal + m) * r, raw = pct/100 * (base==="month" ? m : bal + m + interest);
+    const interest = (bal + m) * r, raw = pct/100 * (base==="month" ? m : bal + m);
     if(raw > cap + 1e-9) return n;
     bal += m + interest + raw;
   }
@@ -2123,7 +2123,7 @@ function projectYears(p, kid){
     const f = Math.pow(1 + p.raise/100, y), m = p.mesada*f, sv = Math.min(p.save*f, m), cap = p.bonusCap > 0 ? p.bonusCap*f : Infinity;
     const Y = {allow:0, bonus:0, saved:0, spent:0, interest:0};
     for(let k=0;k<12;k++){
-      const interest = (bal + sv) * r, base = p.base==="month" ? sv : bal + interest + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
+      const interest = (bal + sv) * r, base = p.base==="month" ? sv : bal + sv, bonus = Math.min(cap, p.bonusPct/100 * base);
       bal += sv + interest + bonus; Y.allow += m; Y.bonus += bonus; Y.saved += sv; Y.spent += m - sv; Y.interest += interest;
     }
     Y.bal = bal; out.push(Y);
@@ -2345,7 +2345,7 @@ function timeTo(price, bonusOn, st){
   const pb = st.pending && bonusOn ? st.pending.bonus : 0, pi = st.pending ? st.pending.interest : 0;
   const r = Math.pow(1 + S.tae/100, 1/12) - 1; let bal = st.now + pb + pi, saved = 0, bonusT = pb, intT = pi;
   for(let n=1;n<=240;n++){
-    const interest = (bal + sv) * r, base = S.base==="month" ? sv : bal + interest + sv;
+    const interest = (bal + sv) * r, base = S.base==="month" ? sv : bal + sv;
     const bonus = bonusOn ? Math.min(S.bonusCap > 0 ? S.bonusCap : Infinity, S.bonusPct/100 * base) : 0;
     bal += sv + interest + bonus; saved += sv; bonusT += bonus; intT += interest;
     if(bal >= price - 1e-9) return {n, saved, bonus:bonusT, interest:intT, bal};
@@ -2368,7 +2368,7 @@ function calcOut(price){
 }
 
 /* ---------- aviso de nova versão ---------- */
-const APP_VERSION = "2026-12-21.114";
+const APP_VERSION = "2026-12-24.115";
 let updDismissed = null;
 function showUpdate(v){
   if(updDismissed===v) return;
